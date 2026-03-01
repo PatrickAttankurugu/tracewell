@@ -1,0 +1,88 @@
+import json
+import logging
+from datetime import datetime, timezone
+from typing import Any
+
+from backend.agents.base import BaseAgent
+from backend.agents.prompts import REGULATORY_AGENT_PROMPT
+
+logger = logging.getLogger(__name__)
+
+
+class RegulatoryAgent(BaseAgent):
+    def __init__(self):
+        super().__init__("RegulatoryAgent", REGULATORY_AGENT_PROMPT)
+
+    async def check_compliance(self, customer_data: dict, alert_data: dict) -> dict[str, Any]:
+        """Check regulatory compliance for the investigation."""
+        # Get relevant regulations from knowledge base
+        from backend.services.knowledge_base import KnowledgeBase
+
+        kb = KnowledgeBase()
+        jurisdiction = customer_data.get("jurisdiction", "NG")
+        alert_type = alert_data.get("type", "transaction_monitoring")
+
+        relevant_regs = kb.get_regulations(jurisdiction, alert_type)
+        reporting_thresholds = kb.get_reporting_thresholds(jurisdiction)
+
+        prompt = f"""Analyze the following case for regulatory compliance:
+
+CUSTOMER DATA:
+{json.dumps(customer_data, indent=2, default=str)}
+
+ALERT DATA:
+{json.dumps(alert_data, indent=2, default=str)}
+
+APPLICABLE REGULATIONS:
+{json.dumps(relevant_regs, indent=2, default=str)}
+
+REPORTING THRESHOLDS:
+{json.dumps(reporting_thresholds, indent=2, default=str)}
+
+Determine:
+1. Required due diligence level (SDD/CDD/EDD)
+2. Applicable reporting obligations
+3. Any compliance gaps
+4. Regulatory risk assessment
+Provide your findings as structured JSON."""
+
+        findings = await self.query_llm_json(prompt)
+
+        # Add local regulatory check results
+        local_check = self._determine_due_diligence(customer_data, alert_data)
+        findings["local_regulatory_check"] = local_check
+        findings["applicable_regulations_source"] = relevant_regs
+        findings["agent"] = "regulatory"
+        findings["timestamp"] = datetime.now(timezone.utc).isoformat()
+
+        return findings
+
+    def _determine_due_diligence(self, customer_data: dict, alert_data: dict) -> dict:
+        """Determine required due diligence level based on rules."""
+        customer_type = customer_data.get("customer_type", "individual")
+        risk_rating = customer_data.get("risk_rating", "unrated")
+        alert_priority = alert_data.get("priority", "medium")
+
+        # EDD triggers
+        edd_triggers = []
+        if customer_type == "corporate":
+            edd_triggers.append("Corporate customer requires enhanced scrutiny")
+        if risk_rating == "high":
+            edd_triggers.append("Customer has existing high risk rating")
+        if alert_priority in ("high", "critical"):
+            edd_triggers.append("High priority alert")
+
+        # Determine level
+        if len(edd_triggers) >= 2:
+            level = "EDD"
+        elif len(edd_triggers) == 1 or risk_rating == "medium":
+            level = "CDD"
+        else:
+            level = "SDD"
+
+        return {
+            "due_diligence_level": level,
+            "edd_triggers": edd_triggers,
+            "customer_type": customer_type,
+            "risk_rating": risk_rating,
+        }
