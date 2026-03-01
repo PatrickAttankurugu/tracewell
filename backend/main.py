@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.config import settings
 from backend.database import engine, Base
 from backend.models import *  # noqa: F401 - register all models with Base
-from backend.api import alerts, investigations, dashboard, sar
+from backend.api import alerts, investigations, dashboard, sar, customers, websocket
 
 logger = logging.getLogger(__name__)
 
@@ -43,6 +43,8 @@ app.include_router(alerts.router)
 app.include_router(investigations.router)
 app.include_router(dashboard.router)
 app.include_router(sar.router)
+app.include_router(customers.router)
+app.include_router(websocket.router)
 
 
 @app.get("/health", tags=["health"])
