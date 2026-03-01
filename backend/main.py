@@ -5,6 +5,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.config import settings
+from backend.database import engine, Base
+from backend.models import *  # noqa: F401 - register all models with Base
 from backend.api import alerts, investigations, dashboard, sar
 
 logger = logging.getLogger(__name__)
@@ -13,8 +15,11 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("SENTINEL starting up...")
-    # Database table creation will be added when models are defined
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    logger.info("Database tables created.")
     yield
+    await engine.dispose()
     logger.info("SENTINEL shutting down...")
 
 
