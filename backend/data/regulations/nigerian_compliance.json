@@ -1,0 +1,49 @@
+{
+  "source": "Nigerian Compliance Framework",
+  "jurisdiction": "NG",
+  "laws": [
+    {
+      "name": "Money Laundering (Prevention and Prohibition) Act, 2022",
+      "key_provisions": [
+        "Criminalizes money laundering with penalties up to 14 years imprisonment",
+        "Requires financial institutions to report suspicious transactions",
+        "Mandates customer identification and verification",
+        "Prohibits anonymous accounts and fictitious names"
+      ]
+    },
+    {
+      "name": "Terrorism (Prevention and Prohibition) Act, 2022",
+      "key_provisions": [
+        "Criminalizes terrorism financing",
+        "Mandates freezing of terrorist assets without delay",
+        "Requires reporting of suspected terrorist financing",
+        "Penalties include life imprisonment for financing terrorism"
+      ]
+    },
+    {
+      "name": "Nigerian Financial Intelligence Unit (NFIU) Act, 2018",
+      "key_provisions": [
+        "Establishes NFIU as the national centre for receipt and analysis of financial disclosures",
+        "Mandates direct reporting from financial institutions to NFIU",
+        "Prohibits state and local governments from making cash withdrawals exceeding NGN 500,000"
+      ]
+    }
+  ],
+  "reporting_thresholds": {
+    "NG": {
+      "str_threshold": "No minimum - report all suspicious activity",
+      "ctr_individual": 5000000,
+      "ctr_corporate": 10000000,
+      "cross_border_threshold_usd": 10000,
+      "currency": "NGN",
+      "reporting_deadline_hours": 24,
+      "reporting_entity": "NFIU"
+    }
+  },
+  "penalties": {
+    "non_compliance_fine_range": "NGN 2,000,000 - NGN 50,000,000",
+    "individual_imprisonment_max_years": 3,
+    "license_revocation": true,
+    "regulatory_bodies": ["CBN", "NFIU", "SEC", "NAICOM", "EFCC"]
+  }
+}

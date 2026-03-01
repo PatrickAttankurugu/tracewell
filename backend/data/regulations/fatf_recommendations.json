@@ -1,0 +1,52 @@
+{
+  "source": "Financial Action Task Force (FATF)",
+  "framework": "FATF 40 Recommendations (2023 Update)",
+  "key_recommendations": [
+    {
+      "id": "FATF-R10",
+      "title": "Customer Due Diligence",
+      "summary": "Financial institutions should undertake CDD measures when establishing business relationships, carrying out occasional transactions above USD/EUR 15,000, when there is suspicion of ML/TF, or when there are doubts about previously obtained customer identification data."
+    },
+    {
+      "id": "FATF-R12",
+      "title": "Politically Exposed Persons",
+      "summary": "In addition to normal CDD, financial institutions should be required to have appropriate risk management systems for PEPs, obtain senior management approval, establish source of wealth and source of funds, and conduct enhanced ongoing monitoring."
+    },
+    {
+      "id": "FATF-R13",
+      "title": "Correspondent Banking",
+      "summary": "Financial institutions should gather sufficient information about a respondent institution, assess the institution's AML/CFT controls, and obtain approval from senior management before establishing new correspondent banking relationships."
+    },
+    {
+      "id": "FATF-R15",
+      "title": "New Technologies",
+      "summary": "Countries and financial institutions should identify and assess ML/TF risks that may arise in relation to the development of new products, new business practices, and new or developing technologies."
+    },
+    {
+      "id": "FATF-R20",
+      "title": "Reporting of Suspicious Transactions",
+      "summary": "If a financial institution suspects or has reasonable grounds to suspect that funds are the proceeds of a criminal activity or are related to terrorist financing, it should be required to report promptly its suspicions to the FIU."
+    },
+    {
+      "id": "FATF-R24",
+      "title": "Transparency of Legal Persons",
+      "summary": "Countries should take measures to prevent the misuse of legal persons for ML/TF. Countries should ensure that there is adequate, accurate and timely information on the beneficial ownership of legal persons."
+    }
+  ],
+  "risk_based_approach": {
+    "high_risk_factors": [
+      "Non-face-to-face business relationships",
+      "Correspondent banking relationships",
+      "PEPs and their associates",
+      "Complex ownership structures",
+      "Cash-intensive businesses",
+      "High-risk jurisdictions (FATF grey/black list)"
+    ],
+    "low_risk_factors": [
+      "Low-value occasional transactions",
+      "Publicly listed companies with transparent ownership",
+      "Government entities",
+      "Regulated financial institutions"
+    ]
+  }
+}

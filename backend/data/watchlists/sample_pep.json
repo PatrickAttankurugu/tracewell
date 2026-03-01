@@ -1,0 +1,56 @@
+{
+  "description": "Sample PEP database for testing. In production, integrate with commercial PEP databases.",
+  "last_updated": "2026-03-01",
+  "entries": [
+    {
+      "name": "Emeka Okafor",
+      "position": "Former Minister of Finance",
+      "country": "NG",
+      "category": "national_government",
+      "risk_level": "high",
+      "start_date": "2019-08-01",
+      "end_date": "2023-05-30",
+      "associates": ["Chidi Okafor", "Ngozi Enterprises Ltd"]
+    },
+    {
+      "name": "Amina Bello",
+      "position": "Governor, State Central Bank",
+      "country": "NG",
+      "category": "central_bank",
+      "risk_level": "high",
+      "start_date": "2021-01-15",
+      "end_date": null,
+      "associates": ["Bello Holdings Ltd"]
+    },
+    {
+      "name": "Jean-Pierre Mbeki",
+      "position": "Member of Parliament",
+      "country": "ZA",
+      "category": "legislature",
+      "risk_level": "medium",
+      "start_date": "2020-06-01",
+      "end_date": null,
+      "associates": ["Mbeki Family Trust"]
+    },
+    {
+      "name": "Fatima Hassan",
+      "position": "Director, National Oil Corporation",
+      "country": "KE",
+      "category": "state_owned_enterprise",
+      "risk_level": "high",
+      "start_date": "2022-03-01",
+      "end_date": null,
+      "associates": ["Hassan Trading Co"]
+    },
+    {
+      "name": "Ibrahim Toure",
+      "position": "Former Ambassador to the UN",
+      "country": "GH",
+      "category": "diplomatic",
+      "risk_level": "medium",
+      "start_date": "2018-01-01",
+      "end_date": "2024-12-31",
+      "associates": ["Toure Investments"]
+    }
+  ]
+}

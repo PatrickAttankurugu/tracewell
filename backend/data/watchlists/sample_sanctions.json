@@ -1,0 +1,56 @@
+{
+  "description": "Sample sanctions data for testing. In production, integrate with OFAC SDN, UN, EU sanctions APIs.",
+  "last_updated": "2026-03-01",
+  "entries": [
+    {
+      "name": "Ahmed Al-Rashid",
+      "aliases": ["Ahmed Rashid", "A. Al-Rashid"],
+      "type": "individual",
+      "source": "UN Security Council",
+      "list": "UN-1267",
+      "reason": "Associated with designated terrorist organization",
+      "jurisdiction": "International",
+      "date_listed": "2023-06-15"
+    },
+    {
+      "name": "Golden Horizon Trading LLC",
+      "aliases": ["GHT LLC", "Golden Horizon"],
+      "type": "entity",
+      "source": "OFAC SDN",
+      "list": "OFAC-SDN",
+      "reason": "Sanctions evasion network",
+      "jurisdiction": "UAE",
+      "date_listed": "2024-01-20"
+    },
+    {
+      "name": "Dmitri Volkov",
+      "aliases": ["D. Volkov", "Dmitry Volkov"],
+      "type": "individual",
+      "source": "EU Sanctions",
+      "list": "EU-CFSP",
+      "reason": "Involvement in illicit financial flows",
+      "jurisdiction": "RU",
+      "date_listed": "2023-11-05"
+    },
+    {
+      "name": "Petro-Chem Industries Ltd",
+      "aliases": ["PCI Ltd", "Petro-Chem"],
+      "type": "entity",
+      "source": "OFAC SDN",
+      "list": "OFAC-SDN",
+      "reason": "Petroleum sanctions violations",
+      "jurisdiction": "IR",
+      "date_listed": "2024-03-10"
+    },
+    {
+      "name": "Kwame Mensah",
+      "aliases": ["K. Mensah"],
+      "type": "individual",
+      "source": "ECOWAS",
+      "list": "ECOWAS-SANCTIONS",
+      "reason": "Political corruption and money laundering",
+      "jurisdiction": "GH",
+      "date_listed": "2025-02-28"
+    }
+  ]
+}
