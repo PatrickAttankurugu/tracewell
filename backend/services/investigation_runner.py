@@ -1,0 +1,212 @@
+import logging
+from datetime import datetime, timezone
+from uuid import UUID
+
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+
+from backend.models.investigation import Investigation
+from backend.models.alert import Alert
+from backend.models.customer import Customer
+from backend.models.finding import Finding
+from backend.models.sar_report import SARReport
+from backend.models.audit_log import AuditLog
+from backend.graph.state import InvestigationState
+from backend.graph.workflow import investigation_graph
+
+logger = logging.getLogger(__name__)
+
+
+async def run_investigation(investigation_id: UUID, db: AsyncSession):
+    """Run the full LangGraph investigation workflow for an investigation."""
+    # Load investigation, alert, and customer data
+    inv_result = await db.execute(
+        select(Investigation).where(Investigation.id == investigation_id)
+    )
+    investigation = inv_result.scalar_one_or_none()
+    if not investigation:
+        logger.error(f"Investigation {investigation_id} not found")
+        return
+
+    alert_result = await db.execute(
+        select(Alert).where(Alert.id == investigation.alert_id)
+    )
+    alert = alert_result.scalar_one_or_none()
+
+    customer_result = await db.execute(
+        select(Customer).where(Customer.id == investigation.customer_id)
+    )
+    customer = customer_result.scalar_one_or_none()
+
+    # Update investigation status
+    investigation.status = "in_progress"
+    investigation.started_at = datetime.now(timezone.utc)
+    await db.commit()
+
+    # Log start
+    audit = AuditLog(
+        investigation_id=investigation_id,
+        agent="system",
+        action="investigation_started",
+        details={"alert_id": str(investigation.alert_id)},
+    )
+    db.add(audit)
+    await db.commit()
+
+    # Build initial state
+    alert_data = {
+        "id": str(alert.id) if alert else "",
+        "type": alert.type if alert else "unknown",
+        "source": alert.source if alert else "unknown",
+        "priority": alert.priority if alert else "medium",
+        "raw_data": alert.raw_data if alert else {},
+    }
+
+    customer_data = {
+        "id": str(customer.id) if customer else "",
+        "name": customer.name if customer else "Unknown",
+        "customer_type": customer.customer_type if customer else "individual",
+        "jurisdiction": customer.jurisdiction if customer else "NG",
+        "risk_rating": customer.risk_rating if customer else "unrated",
+        "kyc_data": customer.kyc_data if customer else {},
+    }
+
+    initial_state: InvestigationState = {
+        "investigation_id": str(investigation_id),
+        "alert_data": alert_data,
+        "customer_data": customer_data,
+        "triage_result": None,
+        "research_findings": None,
+        "document_findings": None,
+        "regulatory_findings": None,
+        "risk_assessment": None,
+        "risk_level": None,
+        "risk_score": None,
+        "sar_draft": None,
+        "decision": None,
+        "errors": [],
+        "current_agent": None,
+        "status_updates": [],
+    }
+
+    try:
+        # Run the LangGraph workflow
+        final_state = await investigation_graph.ainvoke(initial_state)
+
+        # Save findings to database
+        await _save_findings(db, investigation_id, final_state)
+
+        # Update investigation with results
+        investigation.risk_score = final_state.get("risk_score")
+        investigation.risk_level = final_state.get("risk_level")
+        investigation.findings_summary = {
+            "decision": final_state.get("decision"),
+            "risk_factors": final_state.get("risk_assessment", {}).get("risk_factors", []),
+            "summary": final_state.get("risk_assessment", {}).get("summary", ""),
+        }
+
+        decision = final_state.get("decision", "low")
+        if decision == "low":
+            investigation.status = "closed"
+            investigation.completed_at = datetime.now(timezone.utc)
+        elif decision == "medium":
+            investigation.status = "escalated"
+        else:
+            investigation.status = "completed"
+            # Create SAR report
+            await _create_sar(db, investigation_id, final_state)
+
+        # Mark alert as processed
+        if alert:
+            alert.processed = True
+
+        await db.commit()
+
+        # Log completion
+        audit = AuditLog(
+            investigation_id=investigation_id,
+            agent="system",
+            action="investigation_completed",
+            details={
+                "risk_score": final_state.get("risk_score"),
+                "risk_level": final_state.get("risk_level"),
+                "decision": final_state.get("decision"),
+            },
+        )
+        db.add(audit)
+        await db.commit()
+
+        logger.info(
+            f"Investigation {investigation_id} completed: "
+            f"risk={final_state.get('risk_score')}, decision={final_state.get('decision')}"
+        )
+
+    except Exception as e:
+        logger.error(f"Investigation {investigation_id} failed: {e}")
+        investigation.status = "escalated"
+        investigation.findings_summary = {"error": str(e)}
+
+        audit = AuditLog(
+            investigation_id=investigation_id,
+            agent="system",
+            action="investigation_error",
+            details={"error": str(e)},
+        )
+        db.add(audit)
+        await db.commit()
+
+
+async def _save_findings(db: AsyncSession, investigation_id: UUID, state: dict):
+    """Save agent findings to the database."""
+    agent_findings = [
+        ("research", state.get("research_findings")),
+        ("document_analysis", state.get("document_findings")),
+        ("regulatory", state.get("regulatory_findings")),
+        ("risk_assessment", state.get("risk_assessment")),
+    ]
+
+    for agent_type, findings in agent_findings:
+        if findings:
+            finding = Finding(
+                investigation_id=investigation_id,
+                agent_type=agent_type,
+                finding_type=f"{agent_type}_report",
+                evidence=findings,
+                confidence_score=findings.get("confidence_score", 0.5),
+            )
+            db.add(finding)
+
+            # Log each agent's work
+            audit = AuditLog(
+                investigation_id=investigation_id,
+                agent=agent_type,
+                action=f"{agent_type}_completed",
+                details={"has_findings": True},
+            )
+            db.add(audit)
+
+    await db.flush()
+
+
+async def _create_sar(db: AsyncSession, investigation_id: UUID, state: dict):
+    """Create a SAR report from investigation findings."""
+    sar_draft = state.get("sar_draft", {})
+    if not sar_draft:
+        return
+
+    sar = SARReport(
+        investigation_id=investigation_id,
+        narrative=sar_draft.get("narrative", "SAR narrative pending review."),
+        risk_indicators=sar_draft.get("risk_indicators", []),
+        status="draft",
+    )
+    db.add(sar)
+
+    audit = AuditLog(
+        investigation_id=investigation_id,
+        agent="sar_generation",
+        action="sar_draft_created",
+        details={"filing_priority": sar_draft.get("filing_priority", "routine")},
+    )
+    db.add(audit)
+    await db.flush()

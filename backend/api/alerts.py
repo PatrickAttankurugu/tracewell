@@ -1,10 +1,11 @@
+import asyncio
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.database import get_db
+from backend.database import get_db, async_session
 from backend.models.alert import Alert
 from backend.models.customer import Customer
 from backend.models.investigation import Investigation, InvestigationStatus
@@ -13,8 +14,19 @@ from backend.schemas.alert import AlertCreate, AlertResponse, AlertList
 router = APIRouter(prefix="/api/v1/alerts", tags=["Alerts"])
 
 
+async def _run_investigation_background(investigation_id: UUID):
+    """Run investigation in background with its own DB session."""
+    from backend.services.investigation_runner import run_investigation
+    async with async_session() as db:
+        await run_investigation(investigation_id, db)
+
+
 @router.post("/", response_model=AlertResponse, status_code=201)
-async def create_alert(alert_in: AlertCreate, db: AsyncSession = Depends(get_db)):
+async def create_alert(
+    alert_in: AlertCreate,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+):
     # Verify customer exists
     result = await db.execute(select(Customer).where(Customer.id == alert_in.customer_id))
     customer = result.scalar_one_or_none()
@@ -40,6 +52,10 @@ async def create_alert(alert_in: AlertCreate, db: AsyncSession = Depends(get_db)
     db.add(investigation)
     await db.commit()
     await db.refresh(alert)
+
+    # Trigger LangGraph investigation workflow in background
+    background_tasks.add_task(_run_investigation_background, investigation.id)
+
     return alert
 
 
