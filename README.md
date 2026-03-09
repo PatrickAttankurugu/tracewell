@@ -85,18 +85,10 @@ docker exec sentinel-backend-1 python -m scripts.seed
 - Nigerian Financial Intelligence Unit (NFIU) reporting requirements
 - ECOWAS sanctions screening
 
-## Target Market
+## Contributing
 
-- Tier 1 & 2 banks across Africa (Nigeria, South Africa, Kenya, Ghana, Egypt)
-- Major fintechs (Flutterwave, OPay, Chipper Cash)
-- Insurance companies and asset managers
-
-## Revenue Model
-
-- **Outcome-Based:** Per investigation closed
-- **SaaS Subscription:** Monthly fee for banks
-- **Hybrid:** Base subscription + per-case overage
+Contributions are welcome! Please open an issue or submit a pull request.
 
 ## License
 
-Proprietary - All rights reserved.
+MIT License - see [LICENSE](LICENSE) for details.
