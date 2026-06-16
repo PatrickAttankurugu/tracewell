@@ -8,6 +8,7 @@ from backend.graph.nodes import (
     research_node,
     document_node,
     regulatory_node,
+    network_analysis_node,
     risk_assessment_node,
     decision_node,
     sar_node,
@@ -20,14 +21,15 @@ logger = logging.getLogger(__name__)
 
 
 def build_investigation_graph():
-    """Build the LangGraph investigation workflow."""
+    """Build the LangGraph investigation workflow with network analysis."""
     graph = StateGraph(InvestigationState)
 
-    # Add all nodes
+    # Add all nodes (now 10 nodes including network analysis)
     graph.add_node("triage", triage_node)
     graph.add_node("research", research_node)
     graph.add_node("document_analysis", document_node)
     graph.add_node("regulatory", regulatory_node)
+    graph.add_node("network_analysis", network_analysis_node)
     graph.add_node("risk_assessment", risk_assessment_node)
     graph.add_node("decision", decision_node)
     graph.add_node("sar_generation", sar_node)
@@ -37,15 +39,17 @@ def build_investigation_graph():
     # Entry point
     graph.set_entry_point("triage")
 
-    # After triage, fan out to 3 parallel agents
+    # After triage, fan out to 4 parallel agents (added network_analysis)
     graph.add_edge("triage", "research")
     graph.add_edge("triage", "document_analysis")
     graph.add_edge("triage", "regulatory")
+    graph.add_edge("triage", "network_analysis")
 
-    # All 3 agents converge to risk assessment
+    # All 4 agents converge to risk assessment
     graph.add_edge("research", "risk_assessment")
     graph.add_edge("document_analysis", "risk_assessment")
     graph.add_edge("regulatory", "risk_assessment")
+    graph.add_edge("network_analysis", "risk_assessment")
 
     # Risk assessment leads to decision
     graph.add_edge("risk_assessment", "decision")

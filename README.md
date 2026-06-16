@@ -8,20 +8,21 @@ Banks assign 10-15% of full-time equivalents to KYC/AML compliance, yet only 2% 
 
 ## The Solution
 
-Five specialized AI agents orchestrated by LangGraph work in concert to perform autonomous compliance investigations:
+Six specialized AI agents orchestrated by LangGraph work in concert to perform autonomous compliance investigations:
 
 | Agent | Role |
 |-------|------|
 | **Research Agent** | Searches sanctions lists, PEP databases, and adverse media |
 | **Document Agent** | Analyzes KYC documents using Gemini's multimodal AI |
 | **Regulatory Agent** | RAG over compliance rules (CBN, FATF, Nigerian regulations) |
+| **Network Analysis Agent** | Graph-based analysis of the transaction network to surface laundering typologies (structuring, layering, fan-in/fan-out) |
 | **Risk Assessment Agent** | Synthesizes findings with explainable risk scoring |
 | **SAR Agent** | Drafts Suspicious Activity Reports when risk threshold is met |
 
 ## Architecture
 
 ```
-Alert → Triage → [Research | Document | Regulatory] (parallel) → Risk Assessment → Decision
+Alert → Triage → [Research | Document | Regulatory | Network Analysis] (parallel) → Risk Assessment → Decision
                                                                                       ├─ Low → Auto-close
                                                                                       ├─ Medium → Escalate
                                                                                       └─ High → SAR Draft

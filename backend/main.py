@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.config import settings
 from backend.database import engine, Base
 from backend.models import *  # noqa: F401 - register all models with Base
-from backend.api import alerts, investigations, dashboard, sar, customers, websocket
+from backend.api import alerts, investigations, dashboard, sar, customers, websocket, network
 
 logger = logging.getLogger(__name__)
 
@@ -25,8 +25,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title=settings.APP_NAME,
-    description="Autonomous Compliance AI System",
-    version="0.1.0",
+    description="Autonomous Compliance AI System - Multi-Agent Financial Crime Investigation Platform",
+    version="0.2.0",
     lifespan=lifespan,
 )
 
@@ -44,9 +44,18 @@ app.include_router(investigations.router)
 app.include_router(dashboard.router)
 app.include_router(sar.router)
 app.include_router(customers.router)
+app.include_router(network.router)
 app.include_router(websocket.router)
 
 
 @app.get("/health", tags=["health"])
 async def health_check():
-    return {"status": "healthy", "service": settings.APP_NAME}
+    return {"status": "healthy", "service": settings.APP_NAME, "version": "0.2.0"}
+
+
+@app.post("/api/v1/seed", tags=["admin"])
+async def seed_data():
+    """Seed the database with demo data for testing."""
+    from backend.seed import seed_database
+    await seed_database()
+    return {"status": "seeded", "message": "Demo data created successfully"}

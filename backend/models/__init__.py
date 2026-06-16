@@ -5,6 +5,7 @@ from backend.models.investigation import Investigation, InvestigationStatus, Ris
 from backend.models.finding import Finding, AgentType
 from backend.models.sar_report import SARReport, SARStatus
 from backend.models.audit_log import AuditLog
+from backend.models.transaction import Transaction, TransactionType, TransactionStatus
 
 __all__ = [
     "Base",
@@ -22,4 +23,7 @@ __all__ = [
     "SARReport",
     "SARStatus",
     "AuditLog",
+    "Transaction",
+    "TransactionType",
+    "TransactionStatus",
 ]

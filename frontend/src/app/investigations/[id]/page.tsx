@@ -8,11 +8,15 @@ import {
   Clock,
   Shield,
   FileSearch,
+  Network,
+  AlertTriangle,
+  ChevronRight,
+  Brain,
 } from "lucide-react";
 import { getInvestigation, getTimeline, approveInvestigation } from "@/lib/api";
-import type { InvestigationDetail, AuditLog } from "@/types";
+import type { InvestigationDetail, AuditLog, Finding } from "@/types";
 
-type TabId = "overview" | "findings" | "timeline";
+type TabId = "overview" | "findings" | "explainability" | "timeline";
 
 function StatusBadge({ status }: { status: string }) {
   const colors: Record<string, string> = {
@@ -20,6 +24,7 @@ function StatusBadge({ status }: { status: string }) {
     in_progress: "bg-blue-100 text-blue-800",
     completed: "bg-green-100 text-green-800",
     escalated: "bg-red-100 text-red-800",
+    closed: "bg-gray-100 text-gray-600",
   };
   return (
     <span
@@ -35,17 +40,269 @@ function StatusBadge({ status }: { status: string }) {
 function RiskScoreGauge({ score }: { score: number | null }) {
   if (score == null) return <span className="text-gray-400">N/A</span>;
   const color =
-    score >= 80
+    score >= 75
       ? "text-red-600"
-      : score >= 60
+      : score >= 50
       ? "text-orange-500"
-      : score >= 40
+      : score >= 25
       ? "text-yellow-500"
       : "text-green-600";
+  const bgColor =
+    score >= 75
+      ? "bg-red-100"
+      : score >= 50
+      ? "bg-orange-100"
+      : score >= 25
+      ? "bg-yellow-100"
+      : "bg-green-100";
+
   return (
-    <div className="flex items-center gap-2">
-      <span className={`text-4xl font-bold ${color}`}>{score.toFixed(1)}</span>
-      <span className="text-sm text-gray-500">/ 100</span>
+    <div className="flex items-center gap-4">
+      <div className={`relative w-24 h-24 rounded-full ${bgColor} flex items-center justify-center`}>
+        <span className={`text-3xl font-bold ${color}`}>{score.toFixed(0)}</span>
+        <svg className="absolute inset-0 w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#e5e7eb" strokeWidth="6" />
+          <circle
+            cx="50" cy="50" r="42" fill="none"
+            stroke={score >= 75 ? "#dc2626" : score >= 50 ? "#f97316" : score >= 25 ? "#eab308" : "#22c55e"}
+            strokeWidth="6"
+            strokeDasharray={`${(score / 100) * 264} 264`}
+            strokeLinecap="round"
+          />
+        </svg>
+      </div>
+      <div>
+        <p className="text-sm text-gray-500">Risk Score</p>
+        <p className={`text-lg font-bold ${color}`}>
+          {score >= 75 ? "Critical" : score >= 50 ? "High" : score >= 25 ? "Medium" : "Low"}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function ReasoningChain({ chain }: { chain: string[] }) {
+  if (!chain || chain.length === 0) return null;
+
+  const getIcon = (step: string) => {
+    if (step.startsWith("CRITICAL")) return <AlertTriangle size={14} className="text-red-500" />;
+    if (step.startsWith("HIGH")) return <Shield size={14} className="text-orange-500" />;
+    if (step.startsWith("MEDIUM")) return <Shield size={14} className="text-yellow-500" />;
+    if (step.startsWith("CLEAR")) return <CheckCircle size={14} className="text-green-500" />;
+    if (step.startsWith("FINAL")) return <Brain size={14} className="text-blue-600" />;
+    return <ChevronRight size={14} className="text-gray-400" />;
+  };
+
+  const getColor = (step: string) => {
+    if (step.startsWith("CRITICAL")) return "border-red-200 bg-red-50";
+    if (step.startsWith("HIGH")) return "border-orange-200 bg-orange-50";
+    if (step.startsWith("MEDIUM")) return "border-yellow-200 bg-yellow-50";
+    if (step.startsWith("CLEAR")) return "border-green-200 bg-green-50";
+    if (step.startsWith("FINAL")) return "border-blue-200 bg-blue-50";
+    return "border-gray-200 bg-gray-50";
+  };
+
+  return (
+    <div className="space-y-2">
+      {chain.map((step, i) => (
+        <div
+          key={i}
+          className={`flex items-start gap-3 p-3 rounded-lg border ${getColor(step)}`}
+        >
+          <div className="mt-0.5">{getIcon(step)}</div>
+          <p className="text-sm text-gray-700 flex-1">{step}</p>
+          <span className="text-xs text-gray-400 shrink-0">Step {i + 1}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RiskFactorPanel({ factors }: { factors: Array<Record<string, unknown>> }) {
+  if (!factors || factors.length === 0) return null;
+
+  const categoryIcons: Record<string, React.ReactNode> = {
+    watchlist: <Shield size={14} className="text-red-500" />,
+    document: <FileSearch size={14} className="text-orange-500" />,
+    regulatory: <Brain size={14} className="text-blue-500" />,
+    network_analysis: <Network size={14} className="text-purple-500" />,
+    alert: <AlertTriangle size={14} className="text-yellow-500" />,
+  };
+
+  const severityColors: Record<string, string> = {
+    critical: "bg-red-100 text-red-700",
+    high: "bg-orange-100 text-orange-700",
+    medium: "bg-yellow-100 text-yellow-700",
+    low: "bg-green-100 text-green-700",
+  };
+
+  return (
+    <div className="space-y-3">
+      {factors.map((factor, i) => (
+        <div
+          key={i}
+          className="bg-white border border-gray-200 rounded-lg p-4"
+        >
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              {categoryIcons[String(factor.category)] || <Shield size={14} className="text-gray-400" />}
+              <span className="text-sm font-semibold text-gray-900">
+                {String(factor.factor)}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className={`text-xs px-2 py-0.5 rounded-full ${severityColors[String(factor.severity)] || "bg-gray-100 text-gray-600"}`}>
+                {String(factor.severity)}
+              </span>
+              <span className="text-xs font-mono text-gray-500">
+                +{String(factor.weight)} pts
+              </span>
+            </div>
+          </div>
+          <p className="text-xs text-gray-600">{String(factor.evidence)}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AgentFindingCard({ finding }: { finding: Finding }) {
+  const [expanded, setExpanded] = useState(false);
+
+  const agentIcons: Record<string, React.ReactNode> = {
+    research: <Shield size={18} className="text-blue-600" />,
+    document_analysis: <FileSearch size={18} className="text-orange-600" />,
+    regulatory: <Brain size={18} className="text-green-600" />,
+    network_analysis: <Network size={18} className="text-purple-600" />,
+    risk_assessment: <AlertTriangle size={18} className="text-red-600" />,
+  };
+
+  const agentColors: Record<string, string> = {
+    research: "bg-blue-50",
+    document_analysis: "bg-orange-50",
+    regulatory: "bg-green-50",
+    network_analysis: "bg-purple-50",
+    risk_assessment: "bg-red-50",
+  };
+
+  // Extract key info from evidence
+  const evidence = finding.evidence || {};
+  const typologies = (evidence as Record<string, unknown>).typologies_detected as Array<Record<string, unknown>> | undefined;
+  const networkStats = (evidence as Record<string, unknown>).network_stats as Record<string, unknown> | undefined;
+
+  return (
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div
+        className="p-4 flex items-center justify-between cursor-pointer hover:bg-gray-50"
+        onClick={() => setExpanded(!expanded)}
+      >
+        <div className="flex items-center gap-3">
+          <div className={`p-2 rounded-lg ${agentColors[finding.agent_type] || "bg-gray-50"}`}>
+            {agentIcons[finding.agent_type] || <FileSearch size={18} className="text-gray-600" />}
+          </div>
+          <div>
+            <h4 className="text-sm font-semibold text-gray-900 capitalize">
+              {finding.agent_type.replace(/_/g, " ")}
+            </h4>
+            <p className="text-xs text-gray-500">
+              {finding.finding_type.replace(/_/g, " ")}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          {finding.agent_type === "network_analysis" && typologies && typologies.length > 0 && (
+            <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+              {typologies.length} typolog{typologies.length !== 1 ? "ies" : "y"}
+            </span>
+          )}
+          <div className="text-right">
+            <div className="text-sm font-semibold text-gray-900">
+              {(finding.confidence_score * 100).toFixed(0)}%
+            </div>
+            <div className="text-xs text-gray-500">confidence</div>
+          </div>
+        </div>
+      </div>
+
+      {expanded && (
+        <div className="border-t border-gray-100 p-4 bg-gray-50 space-y-3">
+          {/* Network analysis special rendering */}
+          {finding.agent_type === "network_analysis" && typologies && (
+            <div className="space-y-2">
+              <h5 className="text-xs font-medium text-gray-500 uppercase">
+                Detected Typologies
+              </h5>
+              {typologies.map((t, i) => (
+                <div
+                  key={i}
+                  className={`p-3 rounded-lg border ${
+                    t.detected
+                      ? "border-red-200 bg-red-50"
+                      : "border-gray-200 bg-white"
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-sm font-medium text-gray-900 capitalize">
+                      {String(t.typology).replace(/_/g, " ")}
+                    </span>
+                    <span
+                      className={`text-xs px-2 py-0.5 rounded-full ${
+                        t.severity === "critical"
+                          ? "bg-red-100 text-red-700"
+                          : t.severity === "high"
+                          ? "bg-orange-100 text-orange-700"
+                          : "bg-yellow-100 text-yellow-700"
+                      }`}
+                    >
+                      {String(t.severity)}
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-600">
+                    {String(t.description)}
+                  </p>
+                  {t.regulatory_reference && (
+                    <p className="text-xs text-blue-600 mt-1">
+                      Ref: {String(t.regulatory_reference)}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Network stats */}
+          {finding.agent_type === "network_analysis" && networkStats && (
+            <div>
+              <h5 className="text-xs font-medium text-gray-500 uppercase mb-2">
+                Network Statistics
+              </h5>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                {Object.entries(networkStats).map(([key, val]) => (
+                  <div key={key} className="bg-white p-2 rounded border border-gray-200">
+                    <p className="text-xs text-gray-500">{key.replace(/_/g, " ")}</p>
+                    <p className="text-sm font-semibold text-gray-900">
+                      {typeof val === "number" ? (val > 10000 ? `${(val / 1000000).toFixed(1)}M` : val) : String(val)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* General evidence */}
+          {finding.agent_type !== "network_analysis" && (
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
+              <pre className="text-xs text-gray-700 whitespace-pre-wrap overflow-auto max-h-48">
+                {JSON.stringify(finding.evidence, null, 2)}
+              </pre>
+            </div>
+          )}
+
+          <p className="text-xs text-gray-400">
+            {new Date(finding.created_at).toLocaleString()}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
@@ -66,12 +323,14 @@ export default function InvestigationDetailPage() {
   useEffect(() => {
     async function load() {
       try {
-        const [inv, tl] = await Promise.all([
-          getInvestigation(id),
-          getTimeline(id),
-        ]);
+        const inv = await getInvestigation(id);
         setInvestigation(inv);
-        setTimeline(tl);
+        try {
+          const tl = await getTimeline(id);
+          setTimeline(tl);
+        } catch {
+          // Timeline might fail, that's ok
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to load");
       } finally {
@@ -119,9 +378,15 @@ export default function InvestigationDetailPage() {
     );
   }
 
+  const summary = investigation.findings_summary as Record<string, unknown> | null;
+  const riskFactors = (summary?.risk_factors as Array<Record<string, unknown>>) || [];
+  const reasoningChain = (summary?.reasoning_chain as string[]) || [];
+  const typologiesDetected = (summary?.typologies_detected as string[]) || [];
+
   const tabs: { id: TabId; label: string }[] = [
     { id: "overview", label: "Overview" },
     { id: "findings", label: `Findings (${investigation.findings.length})` },
+    { id: "explainability", label: "AI Reasoning" },
     { id: "timeline", label: "Timeline" },
   ];
 
@@ -141,7 +406,7 @@ export default function InvestigationDetailPage() {
           <p className="text-sm text-gray-500 font-mono mt-1">{id}</p>
         </div>
         <StatusBadge status={investigation.status} />
-        {investigation.status !== "completed" && (
+        {investigation.status === "escalated" && (
           <button
             onClick={handleApprove}
             disabled={approving}
@@ -174,18 +439,7 @@ export default function InvestigationDetailPage() {
       {activeTab === "overview" && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <h3 className="text-sm font-medium text-gray-500 mb-3">
-              Risk Score
-            </h3>
             <RiskScoreGauge score={investigation.risk_score} />
-            {investigation.risk_level && (
-              <p className="mt-2 text-sm text-gray-500">
-                Level:{" "}
-                <span className="font-medium text-gray-900 capitalize">
-                  {investigation.risk_level}
-                </span>
-              </p>
-            )}
           </div>
 
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
@@ -204,6 +458,12 @@ export default function InvestigationDetailPage() {
                 </dd>
               </div>
               <div className="flex justify-between">
+                <dt className="text-gray-500">Decision</dt>
+                <dd className="font-semibold text-gray-900 capitalize">
+                  {String(summary?.decision || "--")}
+                </dd>
+              </div>
+              <div className="flex justify-between">
                 <dt className="text-gray-500">Started</dt>
                 <dd className="text-gray-900">
                   {investigation.started_at
@@ -211,76 +471,88 @@ export default function InvestigationDetailPage() {
                     : "--"}
                 </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-gray-500">Completed</dt>
-                <dd className="text-gray-900">
-                  {investigation.completed_at
-                    ? new Date(investigation.completed_at).toLocaleString()
-                    : "--"}
-                </dd>
-              </div>
             </dl>
           </div>
 
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <h3 className="text-sm font-medium text-gray-500 mb-3">Summary</h3>
-            {investigation.findings_summary ? (
-              <pre className="text-xs text-gray-700 whitespace-pre-wrap">
-                {JSON.stringify(investigation.findings_summary, null, 2)}
-              </pre>
+            <h3 className="text-sm font-medium text-gray-500 mb-3">Typologies</h3>
+            {typologiesDetected.length > 0 ? (
+              <div className="space-y-2">
+                {typologiesDetected.map((t, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center gap-2 p-2 rounded-lg bg-red-50 border border-red-200"
+                  >
+                    <AlertTriangle size={14} className="text-red-500" />
+                    <span className="text-sm text-red-700 capitalize">
+                      {t.replace(/_/g, " ")}
+                    </span>
+                  </div>
+                ))}
+              </div>
             ) : (
-              <p className="text-sm text-gray-400">No summary available</p>
+              <p className="text-sm text-gray-400">No typologies detected</p>
+            )}
+            {summary?.summary && (
+              <p className="mt-3 text-xs text-gray-600">
+                {String(summary.summary)}
+              </p>
             )}
           </div>
         </div>
       )}
 
       {activeTab === "findings" && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {investigation.findings.length === 0 ? (
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center text-gray-500 text-sm">
               No findings recorded yet
             </div>
           ) : (
             investigation.findings.map((finding) => (
-              <div
-                key={finding.id}
-                className="bg-white rounded-lg shadow-sm border border-gray-200 p-6"
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-blue-50">
-                      <FileSearch size={18} className="text-blue-600" />
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-semibold text-gray-900 capitalize">
-                        {finding.agent_type.replace(/_/g, " ")}
-                      </h4>
-                      <p className="text-xs text-gray-500">
-                        {finding.finding_type.replace(/_/g, " ")}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-sm font-semibold text-gray-900">
-                      {(finding.confidence_score * 100).toFixed(0)}%
-                    </div>
-                    <div className="text-xs text-gray-500">confidence</div>
-                  </div>
-                </div>
-                {finding.evidence && (
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <pre className="text-xs text-gray-700 whitespace-pre-wrap overflow-auto max-h-48">
-                      {JSON.stringify(finding.evidence, null, 2)}
-                    </pre>
-                  </div>
-                )}
-                <p className="mt-3 text-xs text-gray-400">
-                  {new Date(finding.created_at).toLocaleString()}
-                </p>
-              </div>
+              <AgentFindingCard key={finding.id} finding={finding} />
             ))
           )}
+        </div>
+      )}
+
+      {activeTab === "explainability" && (
+        <div className="space-y-6">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 className="text-sm font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <Brain size={16} className="text-blue-600" />
+              AI Reasoning Chain
+            </h3>
+            <p className="text-xs text-gray-500 mb-4">
+              Step-by-step explanation of how the risk score was calculated.
+              Each step shows the evidence evaluated and its contribution to the final score.
+            </p>
+            {reasoningChain.length > 0 ? (
+              <ReasoningChain chain={reasoningChain} />
+            ) : (
+              <p className="text-sm text-gray-400">
+                No reasoning chain available. Run the investigation to generate explainable results.
+              </p>
+            )}
+          </div>
+
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 className="text-sm font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <Shield size={16} className="text-orange-600" />
+              Risk Factor Breakdown
+            </h3>
+            <p className="text-xs text-gray-500 mb-4">
+              Individual risk factors contributing to the composite risk score.
+              Each factor is categorized and weighted based on its severity.
+            </p>
+            {riskFactors.length > 0 ? (
+              <RiskFactorPanel factors={riskFactors} />
+            ) : (
+              <p className="text-sm text-gray-400">
+                No risk factors available.
+              </p>
+            )}
+          </div>
         </div>
       )}
 

@@ -8,14 +8,11 @@ logger = logging.getLogger(__name__)
 
 async def triage_node(state: InvestigationState) -> dict:
     """Quick pre-screen to determine investigation priority."""
-    from backend.agents.research import ResearchAgent
-
     logger.info(f"Triage: Investigation {state['investigation_id']}")
 
     alert_data = state["alert_data"]
     customer_data = state["customer_data"]
 
-    # Simple triage logic based on alert priority and customer risk
     priority = alert_data.get("priority", "medium")
     existing_risk = customer_data.get("risk_rating", "unrated")
 
@@ -29,13 +26,15 @@ async def triage_node(state: InvestigationState) -> dict:
         "priority": priority,
         "existing_risk": existing_risk,
         "recommended_depth": "full" if triage_score >= 4 else "standard",
+        "has_transactions": len(state.get("transactions", [])) > 0,
+        "transaction_count": len(state.get("transactions", [])),
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
     return {
         "triage_result": triage_result,
         "current_agent": "triage",
-        "status_updates": state.get("status_updates", []) + [
+        "status_updates": [
             {"agent": "triage", "status": "completed", "timestamp": datetime.now(timezone.utc).isoformat()}
         ],
     }
@@ -56,7 +55,7 @@ async def research_node(state: InvestigationState) -> dict:
     return {
         "research_findings": findings,
         "current_agent": "research",
-        "status_updates": state.get("status_updates", []) + [
+        "status_updates": [
             {"agent": "research", "status": "completed", "timestamp": datetime.now(timezone.utc).isoformat()}
         ],
     }
@@ -77,7 +76,7 @@ async def document_node(state: InvestigationState) -> dict:
     return {
         "document_findings": findings,
         "current_agent": "document_analysis",
-        "status_updates": state.get("status_updates", []) + [
+        "status_updates": [
             {"agent": "document_analysis", "status": "completed", "timestamp": datetime.now(timezone.utc).isoformat()}
         ],
     }
@@ -98,14 +97,36 @@ async def regulatory_node(state: InvestigationState) -> dict:
     return {
         "regulatory_findings": findings,
         "current_agent": "regulatory",
-        "status_updates": state.get("status_updates", []) + [
+        "status_updates": [
             {"agent": "regulatory", "status": "completed", "timestamp": datetime.now(timezone.utc).isoformat()}
         ],
     }
 
 
+async def network_analysis_node(state: InvestigationState) -> dict:
+    """Network analysis agent: graph-based transaction pattern detection."""
+    from backend.agents.network import NetworkAnalysisAgent
+
+    logger.info(f"Network Analysis: Investigation {state['investigation_id']}")
+
+    agent = NetworkAnalysisAgent()
+    findings = await agent.analyze(
+        customer_data=state["customer_data"],
+        alert_data=state["alert_data"],
+        transactions=state.get("transactions", []),
+    )
+
+    return {
+        "network_findings": findings,
+        "current_agent": "network_analysis",
+        "status_updates": [
+            {"agent": "network_analysis", "status": "completed", "timestamp": datetime.now(timezone.utc).isoformat()}
+        ],
+    }
+
+
 async def risk_assessment_node(state: InvestigationState) -> dict:
-    """Risk assessment agent: synthesizes all findings."""
+    """Risk assessment agent: synthesizes all findings including network analysis."""
     from backend.agents.risk_assessment import RiskAssessmentAgent
 
     logger.info(f"Risk Assessment: Investigation {state['investigation_id']}")
@@ -117,6 +138,7 @@ async def risk_assessment_node(state: InvestigationState) -> dict:
         regulatory_findings=state.get("regulatory_findings", {}),
         customer_data=state["customer_data"],
         alert_data=state["alert_data"],
+        network_findings=state.get("network_findings", {}),
     )
 
     return {
@@ -124,7 +146,7 @@ async def risk_assessment_node(state: InvestigationState) -> dict:
         "risk_score": assessment.get("risk_score", 0),
         "risk_level": assessment.get("risk_level", "low"),
         "current_agent": "risk_assessment",
-        "status_updates": state.get("status_updates", []) + [
+        "status_updates": [
             {"agent": "risk_assessment", "status": "completed", "timestamp": datetime.now(timezone.utc).isoformat()}
         ],
     }
@@ -143,7 +165,7 @@ async def decision_node(state: InvestigationState) -> dict:
 
     return {
         "decision": decision,
-        "status_updates": state.get("status_updates", []) + [
+        "status_updates": [
             {"agent": "decision", "status": "completed", "decision": decision,
              "timestamp": datetime.now(timezone.utc).isoformat()}
         ],
@@ -170,7 +192,7 @@ async def sar_node(state: InvestigationState) -> dict:
     return {
         "sar_draft": sar_draft,
         "current_agent": "sar_generation",
-        "status_updates": state.get("status_updates", []) + [
+        "status_updates": [
             {"agent": "sar_generation", "status": "completed", "timestamp": datetime.now(timezone.utc).isoformat()}
         ],
     }
@@ -180,7 +202,7 @@ async def auto_close_node(state: InvestigationState) -> dict:
     """Auto-close low risk investigations."""
     logger.info(f"Auto-closing: Investigation {state['investigation_id']}")
     return {
-        "status_updates": state.get("status_updates", []) + [
+        "status_updates": [
             {"agent": "auto_close", "status": "completed",
              "detail": "Investigation auto-closed due to low risk",
              "timestamp": datetime.now(timezone.utc).isoformat()}
@@ -192,7 +214,7 @@ async def escalation_node(state: InvestigationState) -> dict:
     """Escalate medium risk cases for human review."""
     logger.info(f"Escalating: Investigation {state['investigation_id']}")
     return {
-        "status_updates": state.get("status_updates", []) + [
+        "status_updates": [
             {"agent": "escalation", "status": "completed",
              "detail": "Investigation escalated for human review",
              "timestamp": datetime.now(timezone.utc).isoformat()}
@@ -208,8 +230,3 @@ def route_decision(state: InvestigationState) -> str:
     elif decision == "medium":
         return "escalation"
     return "auto_close"
-
-
-def fan_out_agents(state: InvestigationState) -> list[str]:
-    """Fan out to parallel agents after triage."""
-    return ["research", "document_analysis", "regulatory"]

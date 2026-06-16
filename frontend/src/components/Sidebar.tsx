@@ -8,11 +8,13 @@ import {
   FileText,
   AlertTriangle,
   Users,
+  Network,
 } from "lucide-react";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/investigations", label: "Investigations", icon: Search },
+  { href: "/network", label: "Network Graph", icon: Network },
   { href: "/sar", label: "SAR Queue", icon: FileText },
   { href: "/alerts", label: "Alerts", icon: AlertTriangle },
   { href: "/customers", label: "Customers", icon: Users },
@@ -59,10 +61,13 @@ export default function Sidebar() {
         })}
       </nav>
 
-      <div className="px-4 py-4 border-t border-slate-700">
+      <div className="px-4 py-3 border-t border-slate-700 space-y-2">
         <div className="flex items-center gap-2 text-xs text-slate-400">
           <div className="w-2 h-2 rounded-full bg-green-500" />
           System Operational
+        </div>
+        <div className="text-xs text-slate-500">
+          v0.2.0 | Multi-Agent | Graph AI
         </div>
       </div>
     </aside>

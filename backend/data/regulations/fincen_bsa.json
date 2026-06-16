@@ -1,0 +1,108 @@
+{
+  "framework": "US Bank Secrecy Act (BSA) / FinCEN Regulations",
+  "jurisdiction": "US",
+  "authority": "Financial Crimes Enforcement Network (FinCEN)",
+  "regulations": [
+    {
+      "id": "BSA-CTR",
+      "title": "Currency Transaction Report",
+      "category": "reporting",
+      "description": "Financial institutions must file CTR for cash transactions exceeding $10,000.",
+      "key_requirements": [
+        "File CTR for cash transactions over $10,000",
+        "Aggregation of related transactions in single business day",
+        "Filed within 15 calendar days",
+        "No customer notification of CTR filing"
+      ],
+      "threshold": {
+        "amount": 10000,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "BSA-SAR",
+      "title": "Suspicious Activity Report",
+      "category": "reporting",
+      "description": "File SAR for suspicious transactions of $5,000 or more.",
+      "key_requirements": [
+        "File for suspicious transactions >= $5,000",
+        "File within 30 days of initial detection",
+        "Extension of 30 days if no suspect identified",
+        "No disclosure to subject of SAR",
+        "Continuing activity: file every 90 days"
+      ],
+      "threshold": {
+        "amount": 5000,
+        "currency": "USD"
+      },
+      "filing_deadline_days": 30
+    },
+    {
+      "id": "BSA-CDD",
+      "title": "Customer Due Diligence Rule",
+      "category": "due_diligence",
+      "description": "CDD requirements including beneficial ownership identification.",
+      "key_requirements": [
+        "Identify and verify customer identity (CIP)",
+        "Identify beneficial owners (25% ownership threshold)",
+        "Understand nature and purpose of relationship",
+        "Ongoing monitoring for suspicious activity",
+        "Risk-based approach to CDD"
+      ]
+    },
+    {
+      "id": "BSA-TRAVEL",
+      "title": "Travel Rule (Funds Transfer)",
+      "category": "wire_transfer",
+      "description": "Transmittal order requirements for fund transfers >= $3,000.",
+      "key_requirements": [
+        "Transmitter name, address, account number",
+        "Transmitter financial institution identifier",
+        "Execution date and payment instruction",
+        "Recipient identity for transactions >= $3,000"
+      ],
+      "threshold": {
+        "amount": 3000,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "GENIUS-ACT",
+      "title": "GENIUS Act - Stablecoin Regulation",
+      "category": "virtual_assets",
+      "description": "Brings stablecoins under BSA reporting requirements.",
+      "key_requirements": [
+        "Stablecoin issuers subject to BSA",
+        "AML/KYC requirements for stablecoin transactions",
+        "1:1 reserve backing requirements",
+        "Federal and state licensing framework"
+      ]
+    },
+    {
+      "id": "FINCEN-BOI",
+      "title": "Beneficial Ownership Information Reporting",
+      "category": "due_diligence",
+      "description": "Beneficial ownership information reporting to FinCEN.",
+      "key_requirements": [
+        "Companies must report beneficial owners to FinCEN",
+        "25% ownership or substantial control threshold",
+        "Initial report within 90 days of formation",
+        "Updates within 30 days of changes"
+      ]
+    }
+  ],
+  "reporting_thresholds": {
+    "CTR": {"amount": 10000, "currency": "USD"},
+    "SAR": {"amount": 5000, "currency": "USD"},
+    "FBAR": {"amount": 10000, "currency": "USD", "note": "Foreign bank accounts"},
+    "Travel_Rule": {"amount": 3000, "currency": "USD"},
+    "beneficial_ownership": "25% direct or indirect ownership"
+  },
+  "ofac_programs": [
+    "SDN List (Specially Designated Nationals)",
+    "Consolidated Sanctions List",
+    "Sectoral Sanctions Identifications",
+    "Non-SDN Menu-Based Sanctions",
+    "Foreign Sanctions Evaders"
+  ]
+}

@@ -1,5 +1,4 @@
 import json
-import os
 import logging
 from pathlib import Path
 from typing import Any
@@ -10,7 +9,7 @@ DATA_DIR = Path(__file__).parent.parent / "data"
 
 
 class KnowledgeBase:
-    """Local regulatory knowledge base for compliance checks."""
+    """Multi-jurisdiction regulatory knowledge base for compliance checks."""
 
     def __init__(self):
         self._sanctions = None
@@ -51,12 +50,10 @@ class KnowledgeBase:
         matches = []
 
         for entry in self.sanctions:
-            # Check primary name
             if self._fuzzy_match(name_lower, entry.get("name", "").lower()):
                 matches.append({**entry, "match_type": "primary_name"})
                 continue
 
-            # Check aliases
             for alias in entry.get("aliases", []):
                 if self._fuzzy_match(name_lower, alias.lower()):
                     matches.append({**entry, "match_type": "alias", "matched_alias": alias})
@@ -86,7 +83,6 @@ class KnowledgeBase:
                     "jurisdiction_match": jurisdiction_match,
                 })
 
-            # Check associates
             for associate in entry.get("associates", []):
                 if self._fuzzy_match(name_lower, associate.lower()):
                     matches.append({
@@ -99,18 +95,22 @@ class KnowledgeBase:
         return matches
 
     def get_regulations(self, jurisdiction: str, alert_type: str) -> list[dict]:
-        """Get applicable regulations for a jurisdiction and alert type."""
+        """Get applicable regulations for a jurisdiction and alert type.
+
+        Now supports multi-jurisdiction: NG (Nigeria), US, EU, GB, and FATF global baseline.
+        """
         regs = []
 
-        # Always include FATF
+        # Always include FATF (global baseline)
         fatf = self._load_json("regulations/fatf_recommendations.json")
         regs.extend(fatf.get("key_recommendations", []))
 
-        # Add jurisdiction-specific regulations
-        if jurisdiction.upper() in ("NG", "NGA", "NIGERIA"):
+        jurisdiction_upper = jurisdiction.upper() if jurisdiction else ""
+
+        # Nigerian regulations
+        if jurisdiction_upper in ("NG", "NGA", "NIGERIA", ""):
             cbn = self._load_json("regulations/cbn_aml_cft.json")
             for reg in cbn.get("regulations", []):
-                # Filter by relevance to alert type
                 if alert_type == "transaction_monitoring" and reg.get("category") in (
                     "reporting", "due_diligence", "wire_transfer"
                 ):
@@ -125,24 +125,76 @@ class KnowledgeBase:
             ng_compliance = self._load_json("regulations/nigerian_compliance.json")
             regs.extend(ng_compliance.get("laws", []))
 
+        # EU regulations (6AMLD + AMLA)
+        if jurisdiction_upper in ("EU", "DE", "FR", "IT", "ES", "NL", "BE", "AT", "IE", "PT", ""):
+            eu = self._load_json("regulations/eu_amld.json")
+            for reg in eu.get("regulations", []):
+                if alert_type == "transaction_monitoring" and reg.get("category") in (
+                    "reporting", "due_diligence", "criminal_liability"
+                ):
+                    regs.append(reg)
+                else:
+                    regs.append(reg)
+
+        # US regulations (BSA/FinCEN)
+        if jurisdiction_upper in ("US", "USA", ""):
+            bsa = self._load_json("regulations/fincen_bsa.json")
+            for reg in bsa.get("regulations", []):
+                if alert_type == "transaction_monitoring" and reg.get("category") in (
+                    "reporting", "due_diligence", "wire_transfer"
+                ):
+                    regs.append(reg)
+                else:
+                    regs.append(reg)
+
         return regs
 
     def get_reporting_thresholds(self, jurisdiction: str) -> dict:
-        """Get reporting thresholds for a jurisdiction."""
+        """Get reporting thresholds for a jurisdiction (multi-jurisdiction)."""
+        thresholds = {}
+
+        jurisdiction_upper = jurisdiction.upper() if jurisdiction else "NG"
+
+        # Nigerian thresholds
         ng_compliance = self._load_json("regulations/nigerian_compliance.json")
-        thresholds = ng_compliance.get("reporting_thresholds", {})
-        return thresholds.get(jurisdiction.upper(), thresholds.get("NG", {}))
+        ng_thresholds = ng_compliance.get("reporting_thresholds", {})
+        thresholds["NG"] = ng_thresholds.get("NG", ng_thresholds)
+
+        # EU thresholds
+        eu = self._load_json("regulations/eu_amld.json")
+        thresholds["EU"] = eu.get("reporting_thresholds", {})
+
+        # US thresholds
+        bsa = self._load_json("regulations/fincen_bsa.json")
+        thresholds["US"] = bsa.get("reporting_thresholds", {})
+
+        if jurisdiction_upper in thresholds:
+            return thresholds[jurisdiction_upper]
+
+        return thresholds
+
+    def get_high_risk_countries(self) -> list[str]:
+        """Get combined list of high-risk countries from all frameworks."""
+        countries = set()
+
+        # FATF
+        fatf = self._load_json("regulations/fatf_recommendations.json")
+        countries.update(fatf.get("high_risk_jurisdictions", []))
+
+        # EU
+        eu = self._load_json("regulations/eu_amld.json")
+        countries.update(eu.get("high_risk_third_countries", []))
+
+        return sorted(countries)
 
     def _fuzzy_match(self, query: str, target: str) -> bool:
         """Simple fuzzy matching - checks if query words appear in target."""
         if not query or not target:
             return False
 
-        # Exact match
         if query == target:
             return True
 
-        # Check if all query words appear in target
         query_words = query.split()
         target_words = target.split()
 
@@ -150,5 +202,4 @@ class KnowledgeBase:
             matches = sum(1 for qw in query_words if any(qw in tw for tw in target_words))
             return matches >= len(query_words) * 0.6
 
-        # Single word - check containment
         return query in target or target in query

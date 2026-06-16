@@ -20,6 +20,7 @@ class RiskAssessmentAgent(BaseAgent):
         regulatory_findings: dict,
         customer_data: dict,
         alert_data: dict,
+        network_findings: dict | None = None,
     ) -> dict[str, Any]:
         """Synthesize all findings into a risk assessment."""
         prompt = f"""Synthesize the following investigation findings into a comprehensive risk assessment:
@@ -39,10 +40,13 @@ DOCUMENT AGENT FINDINGS:
 REGULATORY AGENT FINDINGS:
 {json.dumps(regulatory_findings, indent=2, default=str)}
 
+NETWORK ANALYSIS FINDINGS:
+{json.dumps(network_findings or {}, indent=2, default=str)}
+
 Calculate a risk score (0-100) and provide:
 1. Risk level classification
-2. Weighted risk factors
-3. Explainable reasoning chain
+2. Weighted risk factors with explainable reasoning
+3. Reasoning chain showing step-by-step how you reached the score
 4. Recommendation (auto_close, escalate, or sar_required)
 Provide your assessment as structured JSON."""
 
@@ -52,7 +56,7 @@ Provide your assessment as structured JSON."""
         if assessment.get("parse_error") or "risk_score" not in assessment:
             assessment = self._rule_based_assessment(
                 research_findings, document_findings, regulatory_findings,
-                customer_data, alert_data,
+                customer_data, alert_data, network_findings or {},
             )
 
         assessment["agent"] = "risk_assessment"
@@ -67,52 +71,125 @@ Provide your assessment as structured JSON."""
         regulatory_findings: dict,
         customer_data: dict,
         alert_data: dict,
+        network_findings: dict | None = None,
     ) -> dict:
-        """Fallback rule-based risk scoring."""
+        """Fallback rule-based risk scoring with explainable reasoning."""
         score = 0
         risk_factors = []
+        reasoning_chain = []
 
-        # Research factors
+        # --- Research factors ---
         sanctions = research_findings.get("local_watchlist_check", {}).get("sanctions_hits", [])
         pep = research_findings.get("local_watchlist_check", {}).get("pep_hits", [])
 
         if sanctions:
-            score += 40
+            weight = 40
+            score += weight
             risk_factors.append({
                 "factor": "Sanctions list match",
-                "weight": 40,
-                "evidence": f"{len(sanctions)} potential sanctions matches",
+                "weight": weight,
+                "evidence": f"{len(sanctions)} potential sanctions matches found",
+                "category": "watchlist",
+                "severity": "critical",
             })
+            reasoning_chain.append(f"CRITICAL: {len(sanctions)} sanctions match(es) detected (+{weight} points)")
+
         if pep:
-            score += 20
+            weight = 20
+            score += weight
             risk_factors.append({
                 "factor": "PEP match",
-                "weight": 20,
-                "evidence": f"{len(pep)} potential PEP matches",
+                "weight": weight,
+                "evidence": f"{len(pep)} potential PEP matches found",
+                "category": "watchlist",
+                "severity": "high",
+            })
+            reasoning_chain.append(f"HIGH: {len(pep)} PEP match(es) detected (+{weight} points)")
+
+        if not sanctions and not pep:
+            reasoning_chain.append("CLEAR: No sanctions or PEP matches found")
+
+        # --- Document factors ---
+        doc_checks = document_findings.get("local_consistency_checks", [])
+        high_severity_docs = [c for c in doc_checks if c.get("severity") == "high"]
+        for check in high_severity_docs:
+            weight = 15
+            score += weight
+            risk_factors.append({
+                "factor": f"Document issue: {check['check']}",
+                "weight": weight,
+                "evidence": check.get("detail", ""),
+                "category": "document",
+                "severity": "high",
+            })
+            reasoning_chain.append(f"HIGH: Document issue - {check['check']} (+{weight} points)")
+
+        medium_docs = [c for c in doc_checks if c.get("severity") == "medium"]
+        for check in medium_docs:
+            weight = 5
+            score += weight
+            risk_factors.append({
+                "factor": f"Document gap: {check['check']}",
+                "weight": weight,
+                "evidence": check.get("detail", ""),
+                "category": "document",
+                "severity": "medium",
             })
 
-        # Document factors
-        doc_checks = document_findings.get("local_consistency_checks", [])
-        for check in doc_checks:
-            if check.get("severity") == "high":
-                score += 15
-                risk_factors.append({
-                    "factor": f"Document issue: {check['check']}",
-                    "weight": 15,
-                    "evidence": check.get("detail", ""),
-                })
+        if not high_severity_docs and not medium_docs:
+            reasoning_chain.append("CLEAR: All document checks passed")
 
-        # Regulatory factors
+        # --- Regulatory factors ---
         reg_check = regulatory_findings.get("local_regulatory_check", {})
-        if reg_check.get("due_diligence_level") == "EDD":
-            score += 10
+        dd_level = reg_check.get("due_diligence_level", "SDD")
+        if dd_level == "EDD":
+            weight = 10
+            score += weight
+            edd_reasons = "; ".join(reg_check.get("edd_triggers", []))
             risk_factors.append({
                 "factor": "Enhanced Due Diligence required",
-                "weight": 10,
-                "evidence": "; ".join(reg_check.get("edd_triggers", [])),
+                "weight": weight,
+                "evidence": edd_reasons,
+                "category": "regulatory",
+                "severity": "medium",
             })
+            reasoning_chain.append(f"MEDIUM: EDD required - {edd_reasons} (+{weight} points)")
+        else:
+            reasoning_chain.append(f"INFO: Due diligence level: {dd_level}")
 
-        # Alert priority factor
+        # --- Network analysis factors (NEW) ---
+        if network_findings:
+            typologies = network_findings.get("typologies_detected", [])
+            network_contribution = network_findings.get("risk_score_contribution", 0)
+
+            for typology in typologies:
+                severity = typology.get("severity", "medium")
+                typology_name = typology.get("typology", "unknown")
+                severity_weights = {"critical": 25, "high": 15, "medium": 8}
+                weight = severity_weights.get(severity, 8)
+
+                risk_factors.append({
+                    "factor": f"Network typology: {typology_name}",
+                    "weight": weight,
+                    "evidence": typology.get("description", ""),
+                    "category": "network_analysis",
+                    "severity": severity,
+                })
+                reasoning_chain.append(
+                    f"{severity.upper()}: Transaction typology '{typology_name}' detected (+{weight} points)"
+                )
+
+            score += network_contribution
+
+            stats = network_findings.get("network_stats", {})
+            if stats:
+                reasoning_chain.append(
+                    f"INFO: Network has {stats.get('total_transactions', 0)} transactions, "
+                    f"{stats.get('unique_counterparties', 0)} counterparties, "
+                    f"{stats.get('unique_countries', 0)} countries"
+                )
+
+        # --- Alert priority factor ---
         priority = alert_data.get("priority", "medium")
         priority_scores = {"low": 0, "medium": 5, "high": 15, "critical": 25}
         p_score = priority_scores.get(priority, 5)
@@ -122,7 +199,10 @@ Provide your assessment as structured JSON."""
                 "factor": f"Alert priority: {priority}",
                 "weight": p_score,
                 "evidence": f"Alert classified as {priority} priority",
+                "category": "alert",
+                "severity": priority,
             })
+            reasoning_chain.append(f"INFO: Alert priority '{priority}' (+{p_score} points)")
 
         # Cap at 100
         score = min(score, 100)
@@ -141,18 +221,17 @@ Provide your assessment as structured JSON."""
             level = "low"
             recommendation = "auto_close"
 
+        reasoning_chain.append(f"FINAL: Risk score {score}/100 -> Level: {level} -> Recommendation: {recommendation}")
+
         return {
             "risk_score": score,
             "risk_level": level,
             "risk_factors": risk_factors,
-            "reasoning_chain": [
-                f"Base score from {len(risk_factors)} risk factors",
-                f"Sanctions check: {'positive' if sanctions else 'clear'}",
-                f"PEP check: {'positive' if pep else 'clear'}",
-                f"Document checks: {len([c for c in doc_checks if c.get('severity') == 'high'])} high severity issues",
-                f"Due diligence level: {reg_check.get('due_diligence_level', 'SDD')}",
-                f"Final risk score: {score}/100 ({level})",
-            ],
+            "reasoning_chain": reasoning_chain,
             "recommendation": recommendation,
-            "summary": f"Risk assessment completed with score {score}/100 ({level}). Recommendation: {recommendation}.",
+            "confidence_score": min(0.95, 0.6 + len(risk_factors) * 0.05),
+            "summary": f"Risk assessment completed with score {score}/100 ({level}). "
+                       f"{len(risk_factors)} risk factors identified across "
+                       f"{len(set(f['category'] for f in risk_factors))} categories. "
+                       f"Recommendation: {recommendation}.",
         }

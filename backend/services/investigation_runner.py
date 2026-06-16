@@ -11,6 +11,7 @@ from backend.models.customer import Customer
 from backend.models.finding import Finding
 from backend.models.sar_report import SARReport
 from backend.models.audit_log import AuditLog
+from backend.models.transaction import Transaction
 from backend.graph.state import InvestigationState
 from backend.graph.workflow import investigation_graph
 
@@ -37,6 +38,15 @@ async def run_investigation(investigation_id: UUID, db: AsyncSession):
         select(Customer).where(Customer.id == investigation.customer_id)
     )
     customer = customer_result.scalar_one_or_none()
+
+    # Fetch customer transactions for network analysis
+    txn_result = await db.execute(
+        select(Transaction)
+        .where(Transaction.customer_id == investigation.customer_id)
+        .order_by(Transaction.transaction_date.desc())
+        .limit(200)
+    )
+    transactions = txn_result.scalars().all()
 
     # Update investigation status
     investigation.status = "in_progress"
@@ -71,14 +81,36 @@ async def run_investigation(investigation_id: UUID, db: AsyncSession):
         "kyc_data": customer.kyc_data if customer else {},
     }
 
+    # Serialize transactions for the graph state
+    transactions_data = [
+        {
+            "id": str(t.id),
+            "amount": t.amount,
+            "currency": t.currency,
+            "direction": t.direction,
+            "transaction_type": t.transaction_type,
+            "counterparty_id": str(t.counterparty_id) if t.counterparty_id else None,
+            "counterparty_name": t.counterparty_name,
+            "counterparty_bank": t.counterparty_bank,
+            "counterparty_country": t.counterparty_country,
+            "reference": t.reference,
+            "channel": t.channel,
+            "status": t.status,
+            "transaction_date": t.transaction_date.isoformat() if t.transaction_date else "",
+        }
+        for t in transactions
+    ]
+
     initial_state: InvestigationState = {
         "investigation_id": str(investigation_id),
         "alert_data": alert_data,
         "customer_data": customer_data,
+        "transactions": transactions_data,
         "triage_result": None,
         "research_findings": None,
         "document_findings": None,
         "regulatory_findings": None,
+        "network_findings": None,
         "risk_assessment": None,
         "risk_level": None,
         "risk_score": None,
@@ -102,6 +134,11 @@ async def run_investigation(investigation_id: UUID, db: AsyncSession):
         investigation.findings_summary = {
             "decision": final_state.get("decision"),
             "risk_factors": final_state.get("risk_assessment", {}).get("risk_factors", []),
+            "reasoning_chain": final_state.get("risk_assessment", {}).get("reasoning_chain", []),
+            "typologies_detected": [
+                t.get("typology") for t in
+                final_state.get("network_findings", {}).get("typologies_detected", [])
+            ],
             "summary": final_state.get("risk_assessment", {}).get("summary", ""),
         }
 
@@ -131,6 +168,10 @@ async def run_investigation(investigation_id: UUID, db: AsyncSession):
                 "risk_score": final_state.get("risk_score"),
                 "risk_level": final_state.get("risk_level"),
                 "decision": final_state.get("decision"),
+                "typologies": [
+                    t.get("typology") for t in
+                    final_state.get("network_findings", {}).get("typologies_detected", [])
+                ],
             },
         )
         db.add(audit)
@@ -162,16 +203,23 @@ async def _save_findings(db: AsyncSession, investigation_id: UUID, state: dict):
         ("research", state.get("research_findings")),
         ("document_analysis", state.get("document_findings")),
         ("regulatory", state.get("regulatory_findings")),
+        ("network_analysis", state.get("network_findings")),
         ("risk_assessment", state.get("risk_assessment")),
     ]
 
     for agent_type, findings in agent_findings:
         if findings:
+            # For network findings, store graph data separately
+            evidence = findings.copy()
+            if agent_type == "network_analysis":
+                # Keep graph in evidence but remove from confidence score
+                pass
+
             finding = Finding(
                 investigation_id=investigation_id,
                 agent_type=agent_type,
                 finding_type=f"{agent_type}_report",
-                evidence=findings,
+                evidence=evidence,
                 confidence_score=findings.get("confidence_score", 0.5),
             )
             db.add(finding)

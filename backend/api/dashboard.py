@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from sqlalchemy import select, func
+from sqlalchemy import select, func, case, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.database import get_db
@@ -7,6 +7,8 @@ from backend.models.alert import Alert
 from backend.models.investigation import Investigation
 from backend.models.sar_report import SARReport
 from backend.models.audit_log import AuditLog
+from backend.models.transaction import Transaction
+from backend.models.customer import Customer
 from backend.schemas.dashboard import DashboardStats
 
 router = APIRouter(prefix="/api/v1/dashboard", tags=["Dashboard"])
@@ -71,3 +73,70 @@ async def get_recent_activity(db: AsyncSession = Depends(get_db)):
         }
         for log in logs
     ]
+
+
+@router.get("/risk-distribution")
+async def get_risk_distribution(db: AsyncSession = Depends(get_db)):
+    """Get distribution of investigations by risk level."""
+    result = await db.execute(
+        select(
+            Investigation.risk_level,
+            func.count(Investigation.id),
+        )
+        .where(Investigation.risk_level.isnot(None))
+        .group_by(Investigation.risk_level)
+    )
+    rows = result.all()
+    distribution = {row[0]: row[1] for row in rows}
+    return {
+        "low": distribution.get("low", 0),
+        "medium": distribution.get("medium", 0),
+        "high": distribution.get("high", 0),
+        "critical": distribution.get("critical", 0),
+    }
+
+
+@router.get("/typology-summary")
+async def get_typology_summary(db: AsyncSession = Depends(get_db)):
+    """Get summary of detected typologies across all investigations."""
+    result = await db.execute(
+        select(Investigation.findings_summary)
+        .where(Investigation.findings_summary.isnot(None))
+    )
+    investigations = result.scalars().all()
+
+    typology_counts = {}
+    for summary in investigations:
+        if isinstance(summary, dict):
+            for typology in summary.get("typologies_detected", []):
+                if typology:
+                    typology_counts[typology] = typology_counts.get(typology, 0) + 1
+
+    return {
+        "typologies": [
+            {"name": name, "count": count}
+            for name, count in sorted(typology_counts.items(), key=lambda x: -x[1])
+        ],
+        "total_detected": sum(typology_counts.values()),
+    }
+
+
+@router.get("/volume-stats")
+async def get_volume_stats(db: AsyncSession = Depends(get_db)):
+    """Get transaction volume statistics."""
+    total_txns = (await db.execute(select(func.count(Transaction.id)))).scalar() or 0
+    total_volume = (await db.execute(select(func.sum(Transaction.amount)))).scalar() or 0
+    total_customers = (await db.execute(select(func.count(Customer.id)))).scalar() or 0
+
+    # Flagged transactions
+    flagged = (await db.execute(
+        select(func.count(Transaction.id)).where(Transaction.risk_flags.isnot(None))
+    )).scalar() or 0
+
+    return {
+        "total_transactions": total_txns,
+        "total_volume": round(total_volume, 2),
+        "total_customers": total_customers,
+        "flagged_transactions": flagged,
+        "flagged_percentage": round(flagged / max(total_txns, 1) * 100, 1),
+    }

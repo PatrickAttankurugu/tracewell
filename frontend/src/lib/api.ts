@@ -26,6 +26,18 @@ export async function getRecentActivity() {
   return fetchAPI<import("@/types").AuditLog[]>("/api/v1/dashboard/recent");
 }
 
+export async function getRiskDistribution() {
+  return fetchAPI<import("@/types").RiskDistribution>("/api/v1/dashboard/risk-distribution");
+}
+
+export async function getTypologySummary() {
+  return fetchAPI<import("@/types").TypologySummary>("/api/v1/dashboard/typology-summary");
+}
+
+export async function getVolumeStats() {
+  return fetchAPI<import("@/types").VolumeStats>("/api/v1/dashboard/volume-stats");
+}
+
 // Investigations
 export async function getInvestigations(params?: {
   skip?: number;
@@ -121,5 +133,35 @@ export async function createCustomer(data: {
   return fetchAPI<import("@/types").Customer>("/api/v1/customers/", {
     method: "POST",
     body: JSON.stringify(data),
+  });
+}
+
+// Network Analysis
+export async function getCustomerGraph(customerId: string) {
+  return fetchAPI<import("@/types").NetworkGraph>(
+    `/api/v1/network/graph/${customerId}`
+  );
+}
+
+export async function getCustomerTransactions(customerId: string) {
+  return fetchAPI<{
+    transactions: import("@/types").TransactionRecord[];
+    total: number;
+  }>(`/api/v1/network/transactions/${customerId}`);
+}
+
+export async function getInvestigationGraph(investigationId: string) {
+  return fetchAPI<{
+    graph: { nodes: import("@/types").GraphNode[]; edges: import("@/types").GraphEdge[] };
+    typologies: Record<string, unknown>[];
+    network_stats: Record<string, unknown>;
+    risk_contribution: number;
+  }>(`/api/v1/network/investigation/${investigationId}/graph`);
+}
+
+// Admin
+export async function seedDatabase() {
+  return fetchAPI<{ status: string; message: string }>("/api/v1/seed", {
+    method: "POST",
   });
 }

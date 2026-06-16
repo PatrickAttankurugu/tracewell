@@ -1,0 +1,92 @@
+{
+  "framework": "EU Anti-Money Laundering Directives (6AMLD + AMLA)",
+  "jurisdiction": "EU",
+  "effective_date": "2025-07-01",
+  "authority": "Anti-Money Laundering Authority (AMLA) - Frankfurt",
+  "regulations": [
+    {
+      "id": "6AMLD-ART3",
+      "title": "Extended List of Predicate Offences",
+      "category": "criminal_liability",
+      "description": "22 predicate offences including cybercrime, environmental crime, and tax crimes. Member states must ensure all these are punishable.",
+      "key_requirements": [
+        "Cybercrime as predicate offence",
+        "Environmental crimes included",
+        "Tax crimes (direct and indirect) as predicate",
+        "Self-laundering criminalized"
+      ]
+    },
+    {
+      "id": "6AMLD-ART5",
+      "title": "Penalties and Sanctions",
+      "category": "enforcement",
+      "description": "Minimum 4-year prison sentence for money laundering. Extended penalties for aggravating circumstances.",
+      "key_requirements": [
+        "Minimum imprisonment of 4 years",
+        "Corporate criminal liability",
+        "Aggravating circumstances increase penalties",
+        "Accessory, inciting, and attempting ML punishable"
+      ]
+    },
+    {
+      "id": "AMLA-DIRECT",
+      "title": "Direct Supervision by AMLA",
+      "category": "supervision",
+      "description": "AMLA directly supervises ~40 highest-risk financial institutions across the EU.",
+      "key_requirements": [
+        "Direct supervision of high-risk entities",
+        "EU-wide risk assessments",
+        "Binding mediation between national supervisors",
+        "Central register access"
+      ]
+    },
+    {
+      "id": "EU-AMLR-BO",
+      "title": "Beneficial Ownership Transparency",
+      "category": "due_diligence",
+      "description": "Stricter beneficial ownership requirements with interconnected registers.",
+      "key_requirements": [
+        "25% ownership threshold for identification",
+        "Interconnected EU-wide BO registers",
+        "FIU access to BO information",
+        "Nominee arrangements disclosed"
+      ]
+    },
+    {
+      "id": "EU-AMLR-CDD",
+      "title": "Customer Due Diligence Rules",
+      "category": "due_diligence",
+      "description": "Harmonized CDD requirements across all EU member states.",
+      "key_requirements": [
+        "Identity verification before business relationship",
+        "Risk-based approach mandatory",
+        "Enhanced due diligence for high-risk third countries",
+        "Ongoing monitoring of business relationships",
+        "Crypto-asset service providers included"
+      ]
+    },
+    {
+      "id": "EU-AMLR-CRYPTO",
+      "title": "Crypto-Asset Regulation",
+      "category": "virtual_assets",
+      "description": "MiCA-aligned AML requirements for crypto-asset service providers.",
+      "key_requirements": [
+        "CASPs subject to AML obligations",
+        "Travel rule for crypto transfers",
+        "No anonymous crypto wallets",
+        "EUR 1,000 threshold for unhosted wallet verification"
+      ]
+    }
+  ],
+  "reporting_thresholds": {
+    "suspicious_transaction": "No minimum - all suspicious activity must be reported",
+    "cash_transaction": "EUR 10,000",
+    "crypto_transfer_travel_rule": "EUR 1,000",
+    "beneficial_ownership": "25% direct or indirect ownership"
+  },
+  "high_risk_third_countries": [
+    "AF", "BF", "CM", "CD", "HR", "HT", "JM", "JO", "ML",
+    "MZ", "MM", "NG", "PH", "SN", "SS", "SY", "TZ", "TT",
+    "UG", "VN", "YE"
+  ]
+}

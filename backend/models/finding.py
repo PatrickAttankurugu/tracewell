@@ -13,6 +13,7 @@ class AgentType(str, enum.Enum):
     research = "research"
     document_analysis = "document_analysis"
     regulatory = "regulatory"
+    network_analysis = "network_analysis"
     risk_assessment = "risk_assessment"
     sar_generation = "sar_generation"
 
