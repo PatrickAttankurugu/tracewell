@@ -260,7 +260,7 @@ function AgentFindingCard({ finding }: { finding: Finding }) {
                   <p className="text-xs text-gray-600">
                     {String(t.description)}
                   </p>
-                  {t.regulatory_reference && (
+                  {!!t.regulatory_reference && (
                     <p className="text-xs text-blue-600 mt-1">
                       Ref: {String(t.regulatory_reference)}
                     </p>
@@ -493,7 +493,7 @@ export default function InvestigationDetailPage() {
             ) : (
               <p className="text-sm text-gray-400">No typologies detected</p>
             )}
-            {summary?.summary && (
+            {!!summary?.summary && (
               <p className="mt-3 text-xs text-gray-600">
                 {String(summary.summary)}
               </p>
