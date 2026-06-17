@@ -122,13 +122,17 @@ async def evaluate_detection_engine(db: AsyncSession) -> dict:
 
         predicted: set[str] = set()
         if txn_dicts:
-            detectors = [
-                agent._detect_structuring, agent._detect_layering,
-                agent._detect_round_tripping, agent._detect_rapid_movement,
-                agent._detect_velocity_anomaly, agent._detect_high_risk_jurisdictions,
+            # _detect_layering needs the transaction graph; build it once.
+            graph = agent._build_graph({"id": customer_id, "name": ""}, txn_dicts)
+            results = [
+                agent._detect_structuring(txn_dicts),
+                agent._detect_layering(txn_dicts, graph),
+                agent._detect_round_tripping(txn_dicts),
+                agent._detect_rapid_movement(txn_dicts),
+                agent._detect_velocity_anomaly(txn_dicts),
+                agent._detect_high_risk_jurisdictions(txn_dicts),
             ]
-            for det in detectors:
-                res = det(txn_dicts)
+            for res in results:
                 if res.get("detected"):
                     predicted.add(res["typology"])
 

@@ -66,11 +66,17 @@ def tfidf_vectors(docs: dict[str, str]) -> dict[str, dict[str, float]]:
     return vectors
 
 
-def _case_text(inv: Investigation, customer_name: str) -> str:
+def _case_text(inv: Investigation, customer: Customer | None) -> str:
+    """Build the text used for similarity. Always includes customer profile
+    attributes (present even for un-run investigations) plus any findings, so
+    precedent matching produces signal regardless of investigation status."""
     summary = inv.findings_summary or {}
     parts = [
-        customer_name,
-        str(inv.risk_level or ""),
+        customer.name if customer else "",
+        f"{customer.customer_type} customer" if customer else "",
+        f"jurisdiction {customer.jurisdiction}" if customer and customer.jurisdiction else "",
+        f"{customer.risk_rating} risk rating" if customer else "",
+        f"{inv.risk_level} risk" if inv.risk_level else "",
         str(summary.get("summary", "")),
         " ".join(summary.get("typologies_detected", []) or []),
         " ".join(str(f.get("factor", "")) for f in (summary.get("risk_factors") or [])),
@@ -85,7 +91,7 @@ async def _embed(texts: list[str]) -> list[list[float]] | None:
         return None
     try:
         resp = await client.aio.models.embed_content(
-            model="text-embedding-004", contents=texts,
+            model="gemini-embedding-001", contents=texts,
         )
         return [e.values for e in resp.embeddings]
     except Exception as e:  # noqa: BLE001
@@ -99,8 +105,10 @@ async def find_similar_cases(db: AsyncSession, investigation_id: str, top_k: int
     if len(invs) < 2:
         return {"method": "none", "similar": []}
 
-    customers = {str(c.id): c.name for c in (await db.execute(select(Customer))).scalars().all()}
-    docs = {str(i.id): _case_text(i, customers.get(str(i.customer_id), "")) for i in invs}
+    cust_rows = (await db.execute(select(Customer))).scalars().all()
+    cust_by_id = {str(c.id): c for c in cust_rows}
+    customers = {str(c.id): c.name for c in cust_rows}
+    docs = {str(i.id): _case_text(i, cust_by_id.get(str(i.customer_id))) for i in invs}
     inv_by_id = {str(i.id): i for i in invs}
 
     if investigation_id not in docs:
