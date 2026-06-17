@@ -95,6 +95,40 @@ export interface CaseNote {
   created_at: string | null;
 }
 
+export interface SimilarCase {
+  investigation_id: string;
+  customer_name: string;
+  risk_score: number | null;
+  risk_level: string | null;
+  similarity: number;
+}
+
+export interface SimilarCases {
+  method: string;
+  similar: SimilarCase[];
+}
+
+export interface ClassMetrics {
+  tp: number; fp: number; fn: number; tn: number;
+  precision: number; recall: number; f1: number; support: number;
+}
+
+export interface EvaluationResult {
+  per_class: Record<string, ClassMetrics>;
+  macro: { precision: number; recall: number; f1: number };
+  micro: { precision: number; recall: number; f1: number };
+  sample_count: number;
+  cases_evaluated: number;
+  case_results: { customer_id: string; expected: string[]; predicted: string[]; caught: boolean }[];
+}
+
+export interface CopilotResponse {
+  answer: string;
+  tools_used: { tool: string; args: Record<string, unknown> }[];
+  mode: string;
+  degraded?: boolean;
+}
+
 export interface InvestigationEvent {
   type: string;
   agent?: string;

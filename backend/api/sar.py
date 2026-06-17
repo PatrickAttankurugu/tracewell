@@ -2,6 +2,7 @@ from datetime import datetime, timezone, timedelta
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import Response
 from pydantic import BaseModel
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -123,6 +124,37 @@ async def generate_sar(investigation_id: UUID, db: AsyncSession = Depends(get_db
     await db.commit()
     await db.refresh(sar)
     return sar
+
+
+@router.get("/{sar_id}/pdf")
+async def download_sar_pdf(sar_id: UUID, db: AsyncSession = Depends(get_db)):
+    """Download the SAR as a regulator-grade PDF document."""
+    from backend.services.sar_pdf import build_sar_pdf
+
+    sar = (await db.execute(select(SARReport).where(SARReport.id == sar_id))).scalar_one_or_none()
+    if not sar:
+        raise HTTPException(status_code=404, detail="SAR report not found")
+
+    inv = (await db.execute(
+        select(Investigation).where(Investigation.id == sar.investigation_id)
+    )).scalar_one_or_none()
+    customer = None
+    if inv:
+        customer = (await db.execute(
+            select(Customer).where(Customer.id == inv.customer_id)
+        )).scalar_one_or_none()
+
+    sar_dict = {c.name: getattr(sar, c.name) for c in sar.__table__.columns}
+    inv_dict = {c.name: getattr(inv, c.name) for c in inv.__table__.columns} if inv else None
+    cust_dict = {c.name: getattr(customer, c.name) for c in customer.__table__.columns} if customer else None
+
+    pdf_bytes = build_sar_pdf(sar_dict, inv_dict, cust_dict)
+    filename = f"{sar.reference_number or 'SAR'}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.put("/{sar_id}", response_model=SARResponse)

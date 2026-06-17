@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FileText, Send, ChevronDown, ChevronUp, CheckCircle2, Landmark, XCircle, Clock } from "lucide-react";
-import { getSARs, sarLifecycle } from "@/lib/api";
+import { FileText, Send, ChevronDown, ChevronUp, CheckCircle2, Landmark, XCircle, Clock, Download } from "lucide-react";
+import { getSARs, sarLifecycle, sarPdfUrl } from "@/lib/api";
 import type { SARReport } from "@/types";
 import { toast } from "sonner";
 
@@ -163,6 +163,14 @@ export default function SARQueuePage() {
 
                     {/* Maker/checker lifecycle actions */}
                     <div className="flex flex-wrap gap-2 pt-1">
+                      <a
+                        href={sarPdfUrl(sar.id)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-700 border border-gray-300 dark:border-slate-600 text-gray-700 dark:text-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 dark:hover:bg-slate-600"
+                      >
+                        <Download size={14} /> Download PDF
+                      </a>
                       {sar.status === "draft" && (
                         <button onClick={() => act(sar, "submit")} disabled={!!busy}
                           className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50">

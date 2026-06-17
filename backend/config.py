@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "INFO"
     # Hours a SAR has to be filed after detection (NFIU practice). Used to set deadlines.
     SAR_FILING_WINDOW_HOURS: int = 72
+    # LLM resilience: cap concurrent Gemini calls (keeps parallel agents under the
+    # per-minute rate limit) and retry transient 429/503 with backoff.
+    LLM_MAX_CONCURRENCY: int = 2
+    LLM_MAX_RETRIES: int = 4
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod

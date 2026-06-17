@@ -16,10 +16,12 @@ import {
 } from "lucide-react";
 import {
   getInvestigation, getTimeline, approveInvestigation,
-  getNotes, addNote, generateSAR,
+  getNotes, addNote, generateSAR, getSimilarCases,
 } from "@/lib/api";
-import type { InvestigationDetail, AuditLog, Finding, CaseNote } from "@/types";
+import type { InvestigationDetail, AuditLog, Finding, CaseNote, SimilarCases } from "@/types";
 import LiveInvestigationTheater from "@/components/LiveInvestigationTheater";
+import RiskWaterfall from "@/components/RiskWaterfall";
+import Link from "next/link";
 import { toast } from "sonner";
 
 type TabId = "overview" | "findings" | "explainability" | "timeline";
@@ -328,17 +330,19 @@ export default function InvestigationDetailPage() {
   const [notes, setNotes] = useState<CaseNote[]>([]);
   const [noteText, setNoteText] = useState("");
   const [savingNote, setSavingNote] = useState(false);
+  const [similar, setSimilar] = useState<SimilarCases | null>(null);
 
   const load = useCallback(async () => {
     try {
       const inv = await getInvestigation(id);
       setInvestigation(inv);
       try {
-        const [tl, ns] = await Promise.all([getTimeline(id), getNotes(id)]);
+        const [tl, ns, sim] = await Promise.all([getTimeline(id), getNotes(id), getSimilarCases(id)]);
         setTimeline(tl);
         setNotes(ns);
+        setSimilar(sim);
       } catch {
-        // Timeline/notes are best-effort
+        // Timeline/notes/similar are best-effort
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load");
@@ -571,6 +575,21 @@ export default function InvestigationDetailPage() {
 
       {activeTab === "explainability" && (
         <div className="space-y-6">
+          <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6">
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
+              <Shield size={16} className="text-blue-600" />
+              Risk Score Attribution
+            </h3>
+            <p className="text-xs text-gray-500 mb-4">
+              How each weighted factor accumulates into the composite risk score — the explainability
+              view an auditor needs to see exactly why this case scored as it did.
+            </p>
+            <RiskWaterfall
+              factors={riskFactors as Parameters<typeof RiskWaterfall>[0]["factors"]}
+              finalScore={investigation.risk_score}
+            />
+          </div>
+
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
             <h3 className="text-sm font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <Brain size={16} className="text-blue-600" />
@@ -648,6 +667,33 @@ export default function InvestigationDetailPage() {
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Similar past cases — semantic precedent matching */}
+      {similar && similar.similar.length > 0 && (
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-5">
+          <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-1 flex items-center gap-2">
+            <Network size={16} className="text-indigo-600" />
+            Similar Past Cases
+          </h3>
+          <p className="text-[11px] text-gray-500 mb-4">
+            Precedent matching via {similar.method === "gemini-embeddings" ? "Gemini embeddings" : "lexical similarity"} — cases with comparable risk profiles.
+          </p>
+          <div className="space-y-2">
+            {similar.similar.map((s) => (
+              <Link key={s.investigation_id} href={`/investigations/${s.investigation_id}`}
+                className="flex items-center justify-between p-3 rounded-lg border border-gray-100 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+                <div>
+                  <p className="text-sm font-medium text-gray-900 dark:text-gray-200">{s.customer_name}</p>
+                  <p className="text-xs text-gray-500">risk {s.risk_score ?? "—"}/100 · {s.risk_level ?? "—"}</p>
+                </div>
+                <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 dark:bg-indigo-900/30 px-2 py-1 rounded-full">
+                  {Math.round(s.similarity * 100)}% match
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
       )}
 

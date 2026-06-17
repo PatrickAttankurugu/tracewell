@@ -149,6 +149,13 @@ async def run_investigation_endpoint(
     return {"status": "running", "investigation_id": str(investigation_id)}
 
 
+@router.get("/{investigation_id}/similar")
+async def similar_cases(investigation_id: UUID, db: AsyncSession = Depends(get_db)):
+    """Find investigations semantically similar to this one (precedent matching)."""
+    from backend.services.similarity import find_similar_cases
+    return await find_similar_cases(db, str(investigation_id))
+
+
 @router.get("/{investigation_id}/timeline")
 async def get_timeline(investigation_id: UUID, db: AsyncSession = Depends(get_db)):
     result = await db.execute(

@@ -116,6 +116,31 @@ export async function getAnalysts() {
   return fetchAPI<import("@/types").Analyst[]>("/api/v1/analysts/");
 }
 
+export async function getSimilarCases(investigationId: string) {
+  return fetchAPI<import("@/types").SimilarCases>(
+    `/api/v1/investigations/${investigationId}/similar`
+  );
+}
+
+// Evaluation
+export async function getTypologyEval() {
+  return fetchAPI<import("@/types").EvaluationResult>("/api/v1/evaluation/typology-engine");
+}
+
+// Copilot
+export async function copilotChat(message: string, history: { role: string; content: string }[]) {
+  return fetchAPI<import("@/types").CopilotResponse>("/api/v1/copilot/chat", {
+    method: "POST",
+    body: JSON.stringify({ message, history }),
+  });
+}
+
+// SAR PDF download URL (same-origin or API base)
+export function sarPdfUrl(sarId: string): string {
+  const base = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+  return `${base}/api/v1/sar/${sarId}/pdf`;
+}
+
 // Open a WebSocket to stream live investigation progress. Derives ws(s):// from
 // the API base (or the current origin when same-origin in production).
 export function investigationSocket(investigationId: string): WebSocket {

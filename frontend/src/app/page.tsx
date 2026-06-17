@@ -34,6 +34,8 @@ import type {
 } from "@/types";
 import { ActivityTimeseries, RiskDonut, TypologyBars, SARPipelineChart } from "@/components/Charts";
 import { toast } from "sonner";
+import Link from "next/link";
+import { Sparkles } from "lucide-react";
 
 function StatCard({
   label,
@@ -207,6 +209,27 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Guided cue — point cold visitors at the headline feature */}
+      <Link
+        href="/investigations"
+        className="flex items-center gap-3 rounded-lg border border-blue-200 dark:border-blue-800 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 px-4 py-3 hover:shadow-sm transition-shadow group"
+      >
+        <div className="p-2 rounded-lg bg-blue-600 text-white">
+          <Sparkles size={16} />
+        </div>
+        <div className="flex-1">
+          <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+            New here? Watch the AI investigate in real time.
+          </p>
+          <p className="text-xs text-gray-600 dark:text-gray-400">
+            Open any investigation and hit <span className="font-medium">Run Investigation</span> to see 6 specialised agents work a case live.
+          </p>
+        </div>
+        <span className="text-sm font-medium text-blue-600 group-hover:translate-x-0.5 transition-transform">
+          Try it →
+        </span>
+      </Link>
 
       {/* Top-level stats */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">

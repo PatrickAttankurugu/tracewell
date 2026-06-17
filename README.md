@@ -28,6 +28,14 @@ Alert → Triage → [Research | Document | Regulatory | Network Analysis] (para
                                                                                       └─ High → SAR Draft
 ```
 
+## What's new in 3.0
+
+- **SENTINEL Copilot** — an agentic AML analyst assistant. Ask in natural language ("show the highest-risk cases", "how many SARs are filed?", "find structuring cases") and the LLM uses **real function-calling** to query live system tools and synthesise a grounded answer, showing which tools it called. Degrades to a deterministic intent router (same tools) without an API key.
+- **Model Evaluation dashboard** — precision / recall / F1 of the typology-detection engine scored against the labeled seed scenarios (ground truth), with per-class metrics and a ground-truth-vs-prediction breakdown. Measured model quality, not just shipped.
+- **Explainable Risk Attribution** — a waterfall view showing how each weighted factor accumulates into the final risk score, for audit-grade transparency.
+- **Semantic case similarity** — "similar past cases" precedent matching using Gemini text embeddings (cosine similarity) with a TF-IDF lexical fallback.
+- **Regulator-grade SAR PDF export** — download a formatted NFIU/CBN-style Suspicious Activity Report.
+
 ## What's new in 2.0
 
 - **Genuine LLM intelligence** — real Google Gemini analysis (current `google-genai` SDK, native JSON mode), with a deterministic rule-based engine as both the scoring backbone and an automatic fallback. The system produces complete, explainable investigations even when the LLM is rate-limited or offline.
