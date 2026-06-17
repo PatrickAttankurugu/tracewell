@@ -28,13 +28,25 @@ Alert → Triage → [Research | Document | Regulatory | Network Analysis] (para
                                                                                       └─ High → SAR Draft
 ```
 
+## What's new in 2.0
+
+- **Genuine LLM intelligence** — real Google Gemini analysis (current `google-genai` SDK, native JSON mode), with a deterministic rule-based engine as both the scoring backbone and an automatic fallback. The system produces complete, explainable investigations even when the LLM is rate-limited or offline.
+- **Live investigation theater** — watch the agents work in real time. Progress streams agent-by-agent over a Redis pub/sub → WebSocket pipeline as each one completes.
+- **Analytics dashboard** — recharts visualisations: 30-day alert/investigation trend, risk-distribution donut, typology frequency, and the SAR filing pipeline.
+- **Full SAR lifecycle** — generate a SAR from an investigation, then a maker/checker workflow (draft → review → approved → filed with the NFIU) with reference numbers and regulatory filing deadlines.
+- **Case management** — analyst case ownership/assignment and a free-text case-note journal (the compliance system of record).
+- **Polish** — dark mode, toast notifications, friendly error states.
+- **Tests** — pytest coverage of the typology-detection engine and rule-based scoring.
+
+> **Auth note:** SENTINEL is intentionally explorable without a login wall for demo purposes. Analyst identity and the maker/checker split are modelled in the data layer and are SSO-ready; gating the public demo behind credentials would only add friction.
+
 ## Tech Stack
 
-- **Backend:** Python FastAPI + LangGraph
-- **AI:** Google Gemini
-- **Database:** PostgreSQL + Redis
-- **Frontend:** Next.js 14 + TailwindCSS
-- **Infrastructure:** Docker Compose
+- **Backend:** Python FastAPI + LangGraph (6 agents, parallel fan-out with state reducers)
+- **AI:** Google Gemini (`google-genai`) with deterministic fallback
+- **Database:** PostgreSQL + Redis (pub/sub for live streaming)
+- **Frontend:** Next.js 16 + React 19 + TailwindCSS v4 + recharts
+- **Infrastructure:** Docker Compose (dev + prod), Caddy reverse proxy with automatic TLS
 
 ## Quick Start
 

@@ -17,6 +17,8 @@ class InvestigationResponse(BaseModel):
     risk_score: float | None = None
     risk_level: str | None = None
     findings_summary: dict[str, Any] | None = None
+    assigned_analyst_id: UUID | None = None
+    assigned_analyst_name: str | None = None
     started_at: datetime | None = None
     completed_at: datetime | None = None
     created_at: datetime

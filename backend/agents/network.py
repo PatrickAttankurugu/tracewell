@@ -80,7 +80,7 @@ class NetworkAnalysisAgent(BaseAgent):
 
         # Use LLM for deeper analysis if available
         llm_analysis = {}
-        if transactions and self.model:
+        if transactions and self.llm_enabled:
             llm_analysis = await self._llm_analyze(
                 customer_data, alert_data, transactions, typologies
             )

@@ -14,8 +14,23 @@ from backend.models.audit_log import AuditLog
 from backend.models.transaction import Transaction
 from backend.graph.state import InvestigationState
 from backend.graph.workflow import investigation_graph
+from backend.services.event_bus import publish_event
 
 logger = logging.getLogger(__name__)
+
+# Human-readable labels for the live progress stream.
+_AGENT_LABELS = {
+    "triage": "Triage",
+    "research": "Research Agent",
+    "document_analysis": "Document Agent",
+    "regulatory": "Regulatory Agent",
+    "network_analysis": "Network Analysis Agent",
+    "risk_assessment": "Risk Assessment Agent",
+    "decision": "Decision Engine",
+    "sar_generation": "SAR Drafting Agent",
+    "auto_close": "Auto-close",
+    "escalation": "Escalation",
+}
 
 
 async def run_investigation(investigation_id: UUID, db: AsyncSession):
@@ -122,8 +137,27 @@ async def run_investigation(investigation_id: UUID, db: AsyncSession):
     }
 
     try:
-        # Run the LangGraph workflow
-        final_state = await investigation_graph.ainvoke(initial_state)
+        await publish_event(str(investigation_id), {
+            "type": "investigation_started",
+            "investigation_id": str(investigation_id),
+            "customer_name": customer_data.get("name"),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        })
+
+        # Stream the LangGraph workflow node-by-node so the UI can show each agent
+        # lighting up in real time. astream yields {node_name: state_delta} per step.
+        final_state: dict = dict(initial_state)
+        async for chunk in investigation_graph.astream(initial_state):
+            for node_name, delta in chunk.items():
+                if isinstance(delta, dict):
+                    final_state.update(delta)
+                await publish_event(str(investigation_id), {
+                    "type": "agent_completed",
+                    "agent": node_name,
+                    "label": _AGENT_LABELS.get(node_name, node_name),
+                    "risk_score_so_far": final_state.get("risk_score"),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                })
 
         # Save findings to database
         await _save_findings(db, investigation_id, final_state)
@@ -182,10 +216,27 @@ async def run_investigation(investigation_id: UUID, db: AsyncSession):
             f"risk={final_state.get('risk_score')}, decision={final_state.get('decision')}"
         )
 
+        await publish_event(str(investigation_id), {
+            "type": "investigation_complete",
+            "investigation_id": str(investigation_id),
+            "risk_score": final_state.get("risk_score"),
+            "risk_level": final_state.get("risk_level"),
+            "decision": final_state.get("decision"),
+            "status": investigation.status,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        })
+
     except Exception as e:
         logger.error(f"Investigation {investigation_id} failed: {e}")
         investigation.status = "escalated"
         investigation.findings_summary = {"error": str(e)}
+        await publish_event(str(investigation_id), {
+            "type": "investigation_complete",
+            "investigation_id": str(investigation_id),
+            "error": str(e),
+            "status": "escalated",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        })
 
         audit = AuditLog(
             investigation_id=investigation_id,

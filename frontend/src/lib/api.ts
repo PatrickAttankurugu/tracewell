@@ -40,6 +40,14 @@ export async function getVolumeStats() {
   return fetchAPI<import("@/types").VolumeStats>("/api/v1/dashboard/volume-stats");
 }
 
+export async function getTimeseries(days = 30) {
+  return fetchAPI<import("@/types").Timeseries>(`/api/v1/dashboard/timeseries?days=${days}`);
+}
+
+export async function getSARPipeline() {
+  return fetchAPI<import("@/types").SARPipeline>("/api/v1/dashboard/sar-pipeline");
+}
+
 // Investigations
 export async function getInvestigations(params?: {
   skip?: number;
@@ -77,6 +85,46 @@ export async function getTimeline(investigationId: string) {
   );
 }
 
+export async function runInvestigation(id: string) {
+  return fetchAPI<{ status: string; investigation_id: string }>(
+    `/api/v1/investigations/${id}/run`,
+    { method: "POST" }
+  );
+}
+
+export async function assignInvestigation(id: string, analyst_name: string, analyst_id?: string) {
+  return fetchAPI<import("@/types").Investigation>(
+    `/api/v1/investigations/${id}/assign`,
+    { method: "POST", body: JSON.stringify({ analyst_name, analyst_id }) }
+  );
+}
+
+export async function getNotes(investigationId: string) {
+  return fetchAPI<import("@/types").CaseNote[]>(
+    `/api/v1/investigations/${investigationId}/notes`
+  );
+}
+
+export async function addNote(investigationId: string, body: string, author_name = "Analyst") {
+  return fetchAPI<import("@/types").CaseNote>(
+    `/api/v1/investigations/${investigationId}/notes`,
+    { method: "POST", body: JSON.stringify({ body, author_name }) }
+  );
+}
+
+export async function getAnalysts() {
+  return fetchAPI<import("@/types").Analyst[]>("/api/v1/analysts/");
+}
+
+// Open a WebSocket to stream live investigation progress. Derives ws(s):// from
+// the API base (or the current origin when same-origin in production).
+export function investigationSocket(investigationId: string): WebSocket {
+  let base = BASE_URL;
+  if (!base && typeof window !== "undefined") base = window.location.origin;
+  const wsBase = base.replace(/^http/, "ws");
+  return new WebSocket(`${wsBase}/ws/investigations/${investigationId}`);
+}
+
 // Alerts
 export async function getAlerts(params?: { skip?: number; limit?: number }) {
   const searchParams = new URLSearchParams();
@@ -110,14 +158,19 @@ export async function getSAR(id: string) {
   return fetchAPI<import("@/types").SARReport>(`/api/v1/sar/${id}`);
 }
 
-export async function submitSAR(data: {
-  investigation_id: string;
-  narrative: string;
-  risk_indicators?: unknown[];
-}) {
-  return fetchAPI<import("@/types").SARReport>("/api/v1/sar/", {
+export async function generateSAR(investigationId: string) {
+  return fetchAPI<import("@/types").SARReport>(
+    `/api/v1/sar/generate/${investigationId}`,
+    { method: "POST" }
+  );
+}
+
+type SARAction = "submit" | "approve" | "file" | "reject";
+
+export async function sarLifecycle(sarId: string, action: SARAction, opts?: { actor?: string; reason?: string }) {
+  return fetchAPI<import("@/types").SARReport>(`/api/v1/sar/${sarId}/${action}`, {
     method: "POST",
-    body: JSON.stringify(data),
+    body: JSON.stringify({ actor: opts?.actor ?? "Demo Analyst", reason: opts?.reason }),
   });
 }
 

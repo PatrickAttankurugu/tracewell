@@ -22,6 +22,8 @@ export interface Investigation {
   risk_score: number | null;
   risk_level: string | null;
   findings_summary: Record<string, unknown> | null;
+  assigned_analyst_id: string | null;
+  assigned_analyst_name: string | null;
   started_at: string | null;
   completed_at: string | null;
   created_at: string;
@@ -49,12 +51,62 @@ export interface InvestigationDetail extends Investigation {
 export interface SARReport {
   id: string;
   investigation_id: string;
+  reference_number: string | null;
   narrative: string;
   risk_indicators: unknown[] | null;
+  sar_payload: Record<string, unknown> | null;
   status: string;
+  filing_priority: string | null;
   reviewed_by: string | null;
+  rejection_reason: string | null;
+  regulatory_deadline: string | null;
   submitted_at: string | null;
+  filed_at: string | null;
   created_at: string;
+}
+
+export interface TimeseriesPoint {
+  date: string;
+  alerts: number;
+  investigations: number;
+}
+
+export interface Timeseries {
+  series: TimeseriesPoint[];
+  days: number;
+}
+
+export interface SARPipeline {
+  pipeline: { stage: string; count: number }[];
+  total: number;
+}
+
+export interface Analyst {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+}
+
+export interface CaseNote {
+  id: string;
+  author_name: string;
+  body: string;
+  created_at: string | null;
+}
+
+export interface InvestigationEvent {
+  type: string;
+  agent?: string;
+  label?: string;
+  risk_score_so_far?: number | null;
+  risk_score?: number | null;
+  risk_level?: string | null;
+  decision?: string | null;
+  status?: string;
+  customer_name?: string;
+  error?: string;
+  timestamp: string;
 }
 
 export interface Customer {

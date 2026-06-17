@@ -67,7 +67,7 @@ export default function Sidebar() {
           System Operational
         </div>
         <div className="text-xs text-slate-500">
-          v0.2.0 | Multi-Agent | Graph AI
+          v2.0 | Multi-Agent | Live Streaming
         </div>
       </div>
     </aside>

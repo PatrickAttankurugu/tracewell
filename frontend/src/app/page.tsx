@@ -19,6 +19,8 @@ import {
   getRiskDistribution,
   getTypologySummary,
   getVolumeStats,
+  getTimeseries,
+  getSARPipeline,
   seedDatabase,
 } from "@/lib/api";
 import type {
@@ -27,7 +29,11 @@ import type {
   RiskDistribution,
   TypologySummary,
   VolumeStats,
+  Timeseries,
+  SARPipeline,
 } from "@/types";
+import { ActivityTimeseries, RiskDonut, TypologyBars, SARPipelineChart } from "@/components/Charts";
+import { toast } from "sonner";
 
 function StatCard({
   label,
@@ -66,93 +72,6 @@ function StatCard({
   );
 }
 
-function RiskBar({
-  distribution,
-}: {
-  distribution: RiskDistribution;
-}) {
-  const total =
-    distribution.low +
-    distribution.medium +
-    distribution.high +
-    distribution.critical;
-  if (total === 0) return <div className="text-sm text-gray-400">No data</div>;
-
-  const segments = [
-    { label: "Low", count: distribution.low, color: "bg-green-500" },
-    { label: "Medium", count: distribution.medium, color: "bg-yellow-500" },
-    { label: "High", count: distribution.high, color: "bg-orange-500" },
-    { label: "Critical", count: distribution.critical, color: "bg-red-500" },
-  ];
-
-  return (
-    <div className="space-y-3">
-      <div className="flex h-4 rounded-full overflow-hidden bg-gray-100">
-        {segments.map(
-          (seg) =>
-            seg.count > 0 && (
-              <div
-                key={seg.label}
-                className={`${seg.color} transition-all`}
-                style={{ width: `${(seg.count / total) * 100}%` }}
-              />
-            )
-        )}
-      </div>
-      <div className="grid grid-cols-4 gap-2">
-        {segments.map((seg) => (
-          <div key={seg.label} className="text-center">
-            <div className="flex items-center justify-center gap-1.5">
-              <div className={`w-2.5 h-2.5 rounded-full ${seg.color}`} />
-              <span className="text-xs text-gray-500">{seg.label}</span>
-            </div>
-            <p className="text-sm font-bold text-gray-900 mt-0.5">
-              {seg.count}
-            </p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function TypologyChart({ data }: { data: TypologySummary }) {
-  if (!data.typologies.length) {
-    return <div className="text-sm text-gray-400">No typologies detected yet</div>;
-  }
-
-  const max = Math.max(...data.typologies.map((t) => t.count));
-  const colorMap: Record<string, string> = {
-    structuring: "bg-orange-500",
-    layering: "bg-red-500",
-    round_tripping: "bg-purple-500",
-    rapid_movement: "bg-blue-500",
-    velocity_anomaly: "bg-yellow-500",
-    high_risk_jurisdiction: "bg-rose-500",
-  };
-
-  return (
-    <div className="space-y-2.5">
-      {data.typologies.map((t) => (
-        <div key={t.name} className="space-y-1">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-gray-700 capitalize">
-              {t.name.replace(/_/g, " ")}
-            </span>
-            <span className="text-gray-500">{t.count}</span>
-          </div>
-          <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-            <div
-              className={`h-full rounded-full ${colorMap[t.name] || "bg-slate-500"}`}
-              style={{ width: `${(t.count / max) * 100}%` }}
-            />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 function formatTimestamp(ts: string) {
   const d = new Date(ts);
   return d.toLocaleString("en-US", {
@@ -176,24 +95,30 @@ export default function DashboardPage() {
   const [riskDist, setRiskDist] = useState<RiskDistribution | null>(null);
   const [typologies, setTypologies] = useState<TypologySummary | null>(null);
   const [volumeStats, setVolumeStats] = useState<VolumeStats | null>(null);
+  const [timeseries, setTimeseries] = useState<Timeseries | null>(null);
+  const [sarPipeline, setSarPipeline] = useState<SARPipeline | null>(null);
   const [loading, setLoading] = useState(true);
   const [seeding, setSeeding] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function load() {
     try {
-      const [s, a, rd, ts, vs] = await Promise.all([
+      const [s, a, rd, ts, vs, tsr, sp] = await Promise.all([
         getStats(),
         getRecentActivity(),
         getRiskDistribution(),
         getTypologySummary(),
         getVolumeStats(),
+        getTimeseries(30),
+        getSARPipeline(),
       ]);
       setStats(s);
       setActivity(a);
       setRiskDist(rd);
       setTypologies(ts);
       setVolumeStats(vs);
+      setTimeseries(tsr);
+      setSarPipeline(sp);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load data");
     } finally {
@@ -209,10 +134,11 @@ export default function DashboardPage() {
     setSeeding(true);
     try {
       await seedDatabase();
+      toast.success("Demo data loaded");
       setLoading(true);
       await load();
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Seeding failed");
+      toast.error(err instanceof Error ? err.message : "Seeding failed");
     } finally {
       setSeeding(false);
     }
@@ -362,22 +288,35 @@ export default function DashboardPage() {
         </div>
       )}
 
+      {/* Activity trend (30-day time series) */}
+      <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-5">
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
+          <Activity size={16} className="text-blue-600" />
+          Alerts &amp; Investigations — 30-Day Trend
+        </h3>
+        {timeseries ? (
+          <ActivityTimeseries data={timeseries} />
+        ) : (
+          <div className="text-sm text-gray-400">No data</div>
+        )}
+      </div>
+
       {/* Middle section: Risk distribution + Typologies */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-5">
-          <h3 className="text-sm font-semibold text-gray-900 mb-4 flex items-center gap-2">
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-5">
+          <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
             <Shield size={16} className="text-blue-600" />
             Risk Distribution
           </h3>
           {riskDist ? (
-            <RiskBar distribution={riskDist} />
+            <RiskDonut distribution={riskDist} />
           ) : (
             <div className="text-sm text-gray-400">No data</div>
           )}
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-5">
-          <h3 className="text-sm font-semibold text-gray-900 mb-4 flex items-center gap-2">
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-5">
+          <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
             <Network size={16} className="text-purple-600" />
             Typologies Detected
             {typologies && typologies.total_detected > 0 && (
@@ -387,12 +326,26 @@ export default function DashboardPage() {
             )}
           </h3>
           {typologies ? (
-            <TypologyChart data={typologies} />
+            <TypologyBars data={typologies} />
           ) : (
             <div className="text-sm text-gray-400">No data</div>
           )}
         </div>
       </div>
+
+      {/* SAR pipeline */}
+      {sarPipeline && sarPipeline.total > 0 && (
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-5">
+          <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
+            <FileText size={16} className="text-emerald-600" />
+            SAR Filing Pipeline
+            <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+              {sarPipeline.total} total
+            </span>
+          </h3>
+          <SARPipelineChart data={sarPipeline} />
+        </div>
+      )}
 
       {/* Recent activity */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200">

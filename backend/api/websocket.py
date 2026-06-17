@@ -1,42 +1,41 @@
-import json
+import asyncio
+import logging
 from uuid import UUID
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
+from backend.services.event_bus import subscribe_events
+
+logger = logging.getLogger(__name__)
+
 router = APIRouter(tags=["WebSocket"])
-
-
-class ConnectionManager:
-    def __init__(self):
-        self.active_connections: dict[str, list[WebSocket]] = {}
-
-    async def connect(self, investigation_id: str, websocket: WebSocket):
-        await websocket.accept()
-        if investigation_id not in self.active_connections:
-            self.active_connections[investigation_id] = []
-        self.active_connections[investigation_id].append(websocket)
-
-    def disconnect(self, investigation_id: str, websocket: WebSocket):
-        if investigation_id in self.active_connections:
-            self.active_connections[investigation_id].remove(websocket)
-            if not self.active_connections[investigation_id]:
-                del self.active_connections[investigation_id]
-
-    async def broadcast(self, investigation_id: str, message: dict):
-        if investigation_id in self.active_connections:
-            for connection in self.active_connections[investigation_id]:
-                await connection.send_text(json.dumps(message))
-
-
-manager = ConnectionManager()
 
 
 @router.websocket("/ws/investigations/{investigation_id}")
 async def investigation_websocket(websocket: WebSocket, investigation_id: UUID):
+    """Stream live agent-by-agent progress for an investigation.
+
+    Relays events published to the Redis bus by the investigation runner. The
+    client receives a JSON message each time an agent starts/completes, plus a
+    terminal 'investigation_complete' event."""
+    await websocket.accept()
     inv_id = str(investigation_id)
-    await manager.connect(inv_id, websocket)
+
+    async def relay():
+        async for event in subscribe_events(inv_id):
+            await websocket.send_json(event)
+            if event.get("type") == "investigation_complete":
+                break
+
+    relay_task = asyncio.create_task(relay())
     try:
-        while True:
-            await websocket.receive_text()
+        # Keep the socket open; also drain client pings so disconnects are detected.
+        while not relay_task.done():
+            try:
+                await asyncio.wait_for(websocket.receive_text(), timeout=1.0)
+            except asyncio.TimeoutError:
+                continue
     except WebSocketDisconnect:
-        manager.disconnect(inv_id, websocket)
+        pass
+    finally:
+        relay_task.cancel()

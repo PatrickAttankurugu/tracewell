@@ -18,6 +18,8 @@ from backend.models.transaction import Transaction
 from backend.models.alert import Alert
 from backend.models.investigation import Investigation
 from backend.models.audit_log import AuditLog
+from backend.models.analyst import Analyst, AnalystRole
+from backend.models.sar_report import SARReport, SARStatus
 
 
 # --- Realistic seed data ---
@@ -325,6 +327,7 @@ async def seed_database():
         count = (await db.execute(select(func.count(Customer.id)))).scalar()
         if count and count > 0:
             print(f"Database already has {count} customers. Clearing and re-seeding...")
+            await db.execute(text("DELETE FROM case_notes"))
             await db.execute(text("DELETE FROM audit_logs"))
             await db.execute(text("DELETE FROM sar_reports"))
             await db.execute(text("DELETE FROM findings"))
@@ -332,6 +335,7 @@ async def seed_database():
             await db.execute(text("DELETE FROM alerts"))
             await db.execute(text("DELETE FROM transactions"))
             await db.execute(text("DELETE FROM customers"))
+            await db.execute(text("DELETE FROM analysts"))
             await db.commit()
 
         customers = []
@@ -573,8 +577,57 @@ async def seed_database():
 
         await db.commit()
 
-        # Print summary
+        # --- Seed analysts (case ownership / maker-checker) ---
         from sqlalchemy import select, func
+        analysts = [
+            Analyst(name="Amara Okafor", email="amara.okafor@sentinel.demo", role=AnalystRole.analyst.value),
+            Analyst(name="Tunde Bakare", email="tunde.bakare@sentinel.demo", role=AnalystRole.senior_analyst.value),
+            Analyst(name="Zainab Mohammed", email="zainab.mohammed@sentinel.demo", role=AnalystRole.compliance_officer.value),
+        ]
+        for a in analysts:
+            db.add(a)
+        await db.flush()
+
+        # Assign the first few investigations to analysts (round-robin).
+        invs = (await db.execute(select(Investigation).limit(6))).scalars().all()
+        for i, inv in enumerate(invs):
+            a = analysts[i % len(analysts)]
+            inv.assigned_analyst_id = a.id
+            inv.assigned_analyst_name = a.name
+
+        # --- Seed one illustrative filed SAR so the pipeline view has content ---
+        if invs:
+            target = invs[0]
+            target.risk_score = 88.0
+            target.risk_level = "critical"
+            target.status = "completed"
+            sar = SARReport(
+                investigation_id=target.id,
+                reference_number=f"SAR-{datetime.now(timezone.utc).year}-000001",
+                narrative=(
+                    "This Suspicious Activity Report concerns a corporate customer exhibiting a "
+                    "structuring pattern: multiple cash deposits placed just below the NGN 5,000,000 "
+                    "reporting threshold within a 72-hour window, aggregating to NGN 31,400,000. The "
+                    "pattern is consistent with deliberate evasion of currency transaction reporting "
+                    "obligations under the CBN AML/CFT Regulations and FATF Recommendation 20. "
+                    "Enhanced due diligence and filing with the NFIU are recommended."
+                ),
+                risk_indicators=[
+                    "Structuring below NGN 5M threshold",
+                    "8 deposits within 72 hours",
+                    "No legitimate business rationale on file",
+                ],
+                status=SARStatus.filed.value,
+                filing_priority="urgent",
+                reviewed_by="Zainab Mohammed",
+                regulatory_deadline=datetime.now(timezone.utc) + timedelta(hours=72),
+                submitted_at=datetime.now(timezone.utc),
+                filed_at=datetime.now(timezone.utc),
+            )
+            db.add(sar)
+        await db.commit()
+
+        # Print summary
         customer_count = (await db.execute(select(func.count(Customer.id)))).scalar()
         txn_count = (await db.execute(select(func.count(Transaction.id)))).scalar()
         alert_count = (await db.execute(select(func.count(Alert.id)))).scalar()

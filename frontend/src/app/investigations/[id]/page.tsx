@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -12,9 +12,15 @@ import {
   AlertTriangle,
   ChevronRight,
   Brain,
+  MessageSquarePlus,
 } from "lucide-react";
-import { getInvestigation, getTimeline, approveInvestigation } from "@/lib/api";
-import type { InvestigationDetail, AuditLog, Finding } from "@/types";
+import {
+  getInvestigation, getTimeline, approveInvestigation,
+  getNotes, addNote, generateSAR,
+} from "@/lib/api";
+import type { InvestigationDetail, AuditLog, Finding, CaseNote } from "@/types";
+import LiveInvestigationTheater from "@/components/LiveInvestigationTheater";
+import { toast } from "sonner";
 
 type TabId = "overview" | "findings" | "explainability" | "timeline";
 
@@ -319,37 +325,72 @@ export default function InvestigationDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [approving, setApproving] = useState(false);
+  const [notes, setNotes] = useState<CaseNote[]>([]);
+  const [noteText, setNoteText] = useState("");
+  const [savingNote, setSavingNote] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const inv = await getInvestigation(id);
+      setInvestigation(inv);
+      try {
+        const [tl, ns] = await Promise.all([getTimeline(id), getNotes(id)]);
+        setTimeline(tl);
+        setNotes(ns);
+      } catch {
+        // Timeline/notes are best-effort
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load");
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
 
   useEffect(() => {
-    async function load() {
-      try {
-        const inv = await getInvestigation(id);
-        setInvestigation(inv);
-        try {
-          const tl = await getTimeline(id);
-          setTimeline(tl);
-        } catch {
-          // Timeline might fail, that's ok
-        }
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load");
-      } finally {
-        setLoading(false);
-      }
-    }
     load();
-  }, [id]);
+  }, [load]);
 
   async function handleApprove() {
     setApproving(true);
     try {
       await approveInvestigation(id);
-      const inv = await getInvestigation(id);
-      setInvestigation(inv);
+      await load();
+      toast.success("Investigation approved");
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Approval failed");
+      toast.error(err instanceof Error ? err.message : "Approval failed");
     } finally {
       setApproving(false);
+    }
+  }
+
+  const [generatingSar, setGeneratingSar] = useState(false);
+  async function handleGenerateSar() {
+    setGeneratingSar(true);
+    try {
+      const sar = await generateSAR(id);
+      toast.success(`SAR ${sar.reference_number ?? "draft"} generated`);
+      router.push("/sar");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "SAR generation failed");
+    } finally {
+      setGeneratingSar(false);
+    }
+  }
+
+  async function handleAddNote() {
+    if (!noteText.trim()) return;
+    setSavingNote(true);
+    try {
+      await addNote(id, noteText.trim(), "Demo Analyst");
+      setNoteText("");
+      const ns = await getNotes(id);
+      setNotes(ns);
+      toast.success("Note added");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to add note");
+    } finally {
+      setSavingNote(false);
     }
   }
 
@@ -406,6 +447,16 @@ export default function InvestigationDetailPage() {
           <p className="text-sm text-gray-500 font-mono mt-1">{id}</p>
         </div>
         <StatusBadge status={investigation.status} />
+        {(investigation.risk_level === "high" || investigation.risk_level === "critical") && (
+          <button
+            onClick={handleGenerateSar}
+            disabled={generatingSar}
+            className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+          >
+            <Shield size={16} />
+            {generatingSar ? "Generating..." : "Generate SAR"}
+          </button>
+        )}
         {investigation.status === "escalated" && (
           <button
             onClick={handleApprove}
@@ -417,6 +468,8 @@ export default function InvestigationDetailPage() {
           </button>
         )}
       </div>
+
+      <LiveInvestigationTheater investigationId={id} onComplete={load} />
 
       <div className="border-b border-gray-200">
         <nav className="flex gap-6">
@@ -597,6 +650,50 @@ export default function InvestigationDetailPage() {
           )}
         </div>
       )}
+
+      {/* Case notes — analyst journal (compliance system of record) */}
+      <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-5">
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
+          <MessageSquarePlus size={16} className="text-blue-600" />
+          Case Notes
+          {notes.length > 0 && (
+            <span className="ml-auto text-xs text-gray-500">{notes.length}</span>
+          )}
+        </h3>
+        <div className="flex gap-2 mb-4">
+          <input
+            value={noteText}
+            onChange={(e) => setNoteText(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleAddNote()}
+            placeholder="Add an investigator note..."
+            className="flex-1 rounded-lg border border-gray-300 dark:border-slate-600 dark:bg-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <button
+            onClick={handleAddNote}
+            disabled={savingNote || !noteText.trim()}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors"
+          >
+            {savingNote ? "Saving..." : "Add"}
+          </button>
+        </div>
+        {notes.length === 0 ? (
+          <p className="text-sm text-gray-400">No notes yet.</p>
+        ) : (
+          <div className="space-y-3">
+            {notes.map((n) => (
+              <div key={n.id} className="border-l-2 border-blue-200 pl-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-gray-900 dark:text-gray-100">{n.author_name}</span>
+                  <span className="text-xs text-gray-400">
+                    {n.created_at ? new Date(n.created_at).toLocaleString() : ""}
+                  </span>
+                </div>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">{n.body}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

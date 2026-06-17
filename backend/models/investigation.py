@@ -42,6 +42,10 @@ class Investigation(Base):
     risk_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     risk_level: Mapped[str | None] = mapped_column(String, nullable=True)
     findings_summary: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    assigned_analyst_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("analysts.id"), nullable=True
+    )
+    assigned_analyst_name: Mapped[str | None] = mapped_column(String, nullable=True)
     started_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

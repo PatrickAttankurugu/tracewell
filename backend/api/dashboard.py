@@ -121,6 +121,55 @@ async def get_typology_summary(db: AsyncSession = Depends(get_db)):
     }
 
 
+@router.get("/timeseries")
+async def get_timeseries(days: int = 30, db: AsyncSession = Depends(get_db)):
+    """Daily counts of alerts created and investigations completed over a window.
+    Powers the dashboard trend chart."""
+    from datetime import datetime, timezone, timedelta
+
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+
+    alert_rows = (await db.execute(
+        select(func.date(Alert.created_at), func.count(Alert.id))
+        .where(Alert.created_at >= since)
+        .group_by(func.date(Alert.created_at))
+    )).all()
+    inv_rows = (await db.execute(
+        select(func.date(Investigation.created_at), func.count(Investigation.id))
+        .where(Investigation.created_at >= since)
+        .group_by(func.date(Investigation.created_at))
+    )).all()
+
+    alerts_by_day = {str(r[0]): r[1] for r in alert_rows}
+    invs_by_day = {str(r[0]): r[1] for r in inv_rows}
+
+    # Build a continuous daily series (zero-filled) so the chart has no gaps.
+    series = []
+    start = (datetime.now(timezone.utc) - timedelta(days=days - 1)).date()
+    for i in range(days):
+        d = str(start + timedelta(days=i))
+        series.append({
+            "date": d,
+            "alerts": alerts_by_day.get(d, 0),
+            "investigations": invs_by_day.get(d, 0),
+        })
+    return {"series": series, "days": days}
+
+
+@router.get("/sar-pipeline")
+async def get_sar_pipeline(db: AsyncSession = Depends(get_db)):
+    """SAR counts by lifecycle stage (draft -> review -> approved -> submitted -> filed)."""
+    rows = (await db.execute(
+        select(SARReport.status, func.count(SARReport.id)).group_by(SARReport.status)
+    )).all()
+    counts = {r[0]: r[1] for r in rows}
+    stages = ["draft", "under_review", "approved", "submitted", "filed", "rejected"]
+    return {
+        "pipeline": [{"stage": s, "count": counts.get(s, 0)} for s in stages],
+        "total": sum(counts.values()),
+    }
+
+
 @router.get("/volume-stats")
 async def get_volume_stats(db: AsyncSession = Depends(get_db)):
     """Get transaction volume statistics."""

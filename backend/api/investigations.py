@@ -1,10 +1,11 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
+from pydantic import BaseModel
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.database import get_db
+from backend.database import get_db, async_session
 from backend.models.investigation import Investigation
 from backend.models.finding import Finding
 from backend.models.audit_log import AuditLog
@@ -15,6 +16,11 @@ from backend.schemas.investigation import (
 )
 
 router = APIRouter(prefix="/api/v1/investigations", tags=["Investigations"])
+
+
+class AssignRequest(BaseModel):
+    analyst_id: UUID | None = None
+    analyst_name: str
 
 
 @router.get("/", response_model=InvestigationList)
@@ -95,6 +101,52 @@ async def approve_investigation(
     await db.commit()
 
     return {"status": "approved", "investigation_id": str(investigation_id)}
+
+
+@router.post("/{investigation_id}/assign", response_model=InvestigationResponse)
+async def assign_investigation(
+    investigation_id: UUID, body: AssignRequest, db: AsyncSession = Depends(get_db)
+):
+    """Assign an investigation to an analyst (case ownership)."""
+    inv = (await db.execute(
+        select(Investigation).where(Investigation.id == investigation_id)
+    )).scalar_one_or_none()
+    if not inv:
+        raise HTTPException(status_code=404, detail="Investigation not found")
+    inv.assigned_analyst_id = body.analyst_id
+    inv.assigned_analyst_name = body.analyst_name
+    db.add(AuditLog(
+        investigation_id=investigation_id, agent="human",
+        action="investigation_assigned", details={"analyst": body.analyst_name},
+    ))
+    await db.commit()
+    await db.refresh(inv)
+    return inv
+
+
+async def _rerun(investigation_id: UUID):
+    """Background re-run of the agent workflow for an existing investigation."""
+    from backend.services.investigation_runner import run_investigation
+    async with async_session() as db:
+        await run_investigation(investigation_id, db)
+
+
+@router.post("/{investigation_id}/run")
+async def run_investigation_endpoint(
+    investigation_id: UUID, background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+):
+    """Re-run the multi-agent workflow for an investigation. Progress streams over
+    the WebSocket at /ws/investigations/{id} — used by the live investigation theater."""
+    inv = (await db.execute(
+        select(Investigation).where(Investigation.id == investigation_id)
+    )).scalar_one_or_none()
+    if not inv:
+        raise HTTPException(status_code=404, detail="Investigation not found")
+    inv.status = "in_progress"
+    await db.commit()
+    background_tasks.add_task(_rerun, investigation_id)
+    return {"status": "running", "investigation_id": str(investigation_id)}
 
 
 @router.get("/{investigation_id}/timeline")
