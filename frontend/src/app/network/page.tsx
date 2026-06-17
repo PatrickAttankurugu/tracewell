@@ -3,14 +3,19 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import {
   Network,
-  AlertTriangle,
   ArrowUpRight,
   ArrowDownLeft,
   Globe,
   DollarSign,
+  ZoomIn,
+  ZoomOut,
+  Maximize2,
+  X,
 } from "lucide-react";
 import { getCustomers, getCustomerGraph } from "@/lib/api";
 import type { Customer, NetworkGraph, GraphNode, GraphEdge } from "@/types";
+
+const HIGH_RISK_COUNTRIES = ["SY", "KP", "AF", "IR", "MM", "YE", "LY", "SO", "SD"];
 
 function formatAmount(amount: number): string {
   if (amount >= 1_000_000_000) return `${(amount / 1_000_000_000).toFixed(1)}B`;
@@ -32,6 +37,55 @@ function ForceGraph({
     Record<string, { x: number; y: number }>
   >({});
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
+  const [selectedNode, setSelectedNode] = useState<GraphNode | null>(null);
+  // Pan/zoom transform applied to the graph group (viewBox coordinate space).
+  const [view, setView] = useState({ x: 0, y: 0, k: 1 });
+  const dragRef = useRef<{ x: number; y: number } | null>(null);
+
+  const VB_W = 800;
+  const VB_H = 500;
+
+  function zoomBy(factor: number) {
+    setView((v) => {
+      const k = Math.max(0.4, Math.min(4, v.k * factor));
+      // Keep the viewBox center fixed while scaling.
+      const cx = VB_W / 2, cy = VB_H / 2;
+      return {
+        k,
+        x: cx - (cx - v.x) * (k / v.k),
+        y: cy - (cy - v.y) * (k / v.k),
+      };
+    });
+  }
+
+  function resetView() {
+    setView({ x: 0, y: 0, k: 1 });
+  }
+
+  function onWheel(e: React.WheelEvent) {
+    e.preventDefault();
+    zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15);
+  }
+
+  function onMouseDownBg(e: React.MouseEvent) {
+    dragRef.current = { x: e.clientX, y: e.clientY };
+  }
+
+  function onMouseMove(e: React.MouseEvent) {
+    if (!dragRef.current || !svgRef.current) return;
+    const rect = svgRef.current.getBoundingClientRect();
+    // Convert screen-pixel deltas into viewBox units so panning tracks the cursor.
+    const sx = VB_W / rect.width;
+    const sy = VB_H / rect.height;
+    const dx = (e.clientX - dragRef.current.x) * sx;
+    const dy = (e.clientY - dragRef.current.y) * sy;
+    dragRef.current = { x: e.clientX, y: e.clientY };
+    setView((v) => ({ ...v, x: v.x + dx, y: v.y + dy }));
+  }
+
+  function endDrag() {
+    dragRef.current = null;
+  }
 
   useEffect(() => {
     if (nodes.length === 0) return;
@@ -150,120 +204,153 @@ function ForceGraph({
   });
 
   return (
-    <svg ref={svgRef} viewBox="0 0 800 500" className="w-full h-[500px]">
-      <defs>
-        <marker
-          id="arrowhead"
-          markerWidth="8"
-          markerHeight="6"
-          refX="8"
-          refY="3"
-          orient="auto"
-        >
-          <polygon points="0 0, 8 3, 0 6" fill="#94a3b8" />
-        </marker>
-      </defs>
+    <div className="relative">
+      {/* Zoom controls */}
+      <div className="absolute top-3 right-3 z-10 flex flex-col gap-1">
+        <button onClick={() => zoomBy(1.15)} title="Zoom in"
+          className="p-1.5 rounded-md bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 shadow-sm hover:bg-gray-50 dark:hover:bg-slate-600">
+          <ZoomIn size={14} className="text-gray-600 dark:text-gray-200" />
+        </button>
+        <button onClick={() => zoomBy(1 / 1.15)} title="Zoom out"
+          className="p-1.5 rounded-md bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 shadow-sm hover:bg-gray-50 dark:hover:bg-slate-600">
+          <ZoomOut size={14} className="text-gray-600 dark:text-gray-200" />
+        </button>
+        <button onClick={resetView} title="Reset view"
+          className="p-1.5 rounded-md bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 shadow-sm hover:bg-gray-50 dark:hover:bg-slate-600">
+          <Maximize2 size={14} className="text-gray-600 dark:text-gray-200" />
+        </button>
+      </div>
 
-      {/* Edges */}
-      {Array.from(edgeMap.values()).map(({ edge, count, totalAmount }, i) => {
-        const from = positions[edge.source];
-        const to = positions[edge.target];
-        if (!from || !to) return null;
-        const strokeWidth = Math.min(4, 1 + count * 0.5);
-        const isHighlighted =
-          hoveredNode === edge.source || hoveredNode === edge.target;
-        return (
-          <g key={i}>
-            <line
-              x1={from.x}
-              y1={from.y}
-              x2={to.x}
-              y2={to.y}
-              stroke={isHighlighted ? "#3b82f6" : "#cbd5e1"}
-              strokeWidth={strokeWidth}
-              markerEnd="url(#arrowhead)"
-              opacity={hoveredNode && !isHighlighted ? 0.15 : 0.6}
-            />
-            {isHighlighted && (
-              <text
-                x={(from.x + to.x) / 2}
-                y={(from.y + to.y) / 2 - 8}
-                textAnchor="middle"
-                className="text-[9px] fill-blue-600 font-medium"
-              >
-                {formatAmount(totalAmount)} ({count}x)
-              </text>
-            )}
-          </g>
-        );
-      })}
+      <p className="absolute top-3 left-3 z-10 text-[11px] text-gray-400 select-none">
+        Scroll to zoom · drag to pan · click a node for details
+      </p>
 
-      {/* Nodes */}
-      {nodes.map((node) => {
-        const pos = positions[node.id];
-        if (!pos) return null;
-        const isSubject = node.type === "subject";
-        const isHighlighted = hoveredNode === node.id;
-        const radius = isSubject ? 22 : 14;
-        const fill = isSubject
-          ? "#2563eb"
-          : node.country &&
-            ["SY", "KP", "AF", "IR", "MM", "YE"].includes(node.country)
-          ? "#ef4444"
-          : "#64748b";
+      <svg
+        ref={svgRef}
+        viewBox="0 0 800 500"
+        className={`w-full h-[500px] ${dragRef.current ? "cursor-grabbing" : "cursor-grab"}`}
+        onWheel={onWheel}
+        onMouseDown={onMouseDownBg}
+        onMouseMove={onMouseMove}
+        onMouseUp={endDrag}
+        onMouseLeave={endDrag}
+      >
+        <defs>
+          <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#94a3b8" />
+          </marker>
+        </defs>
 
-        return (
-          <g
-            key={node.id}
-            onMouseEnter={() => setHoveredNode(node.id)}
-            onMouseLeave={() => setHoveredNode(null)}
-            className="cursor-pointer"
-          >
-            <circle
-              cx={pos.x}
-              cy={pos.y}
-              r={radius}
-              fill={fill}
-              stroke={isHighlighted ? "#1d4ed8" : "white"}
-              strokeWidth={isHighlighted ? 3 : 2}
-              opacity={hoveredNode && !isHighlighted ? 0.4 : 1}
-            />
-            <text
-              x={pos.x}
-              y={pos.y + radius + 14}
-              textAnchor="middle"
-              className={`text-[10px] font-medium ${
-                isHighlighted ? "fill-blue-700" : "fill-gray-600"
-              }`}
-            >
-              {node.label.length > 18
-                ? node.label.slice(0, 16) + "..."
-                : node.label}
-            </text>
-            {node.country && (
-              <text
-                x={pos.x}
-                y={pos.y + radius + 25}
-                textAnchor="middle"
-                className="text-[8px] fill-gray-400"
+        <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
+          {/* Edges */}
+          {Array.from(edgeMap.values()).map(({ edge, count, totalAmount }, i) => {
+            const from = positions[edge.source];
+            const to = positions[edge.target];
+            if (!from || !to) return null;
+            const strokeWidth = Math.min(4, 1 + count * 0.5);
+            const isHighlighted = hoveredNode === edge.source || hoveredNode === edge.target;
+            return (
+              <g key={i}>
+                <line
+                  x1={from.x} y1={from.y} x2={to.x} y2={to.y}
+                  stroke={isHighlighted ? "#3b82f6" : "#cbd5e1"}
+                  strokeWidth={strokeWidth}
+                  markerEnd="url(#arrowhead)"
+                  opacity={hoveredNode && !isHighlighted ? 0.15 : 0.6}
+                />
+                {isHighlighted && (
+                  <text x={(from.x + to.x) / 2} y={(from.y + to.y) / 2 - 8}
+                    textAnchor="middle" className="text-[9px] fill-blue-600 font-medium">
+                    {formatAmount(totalAmount)} ({count}x)
+                  </text>
+                )}
+              </g>
+            );
+          })}
+
+          {/* Nodes */}
+          {nodes.map((node) => {
+            const pos = positions[node.id];
+            if (!pos) return null;
+            const isSubject = node.type === "subject";
+            const isHighlighted = hoveredNode === node.id;
+            const isSelected = selectedNode?.id === node.id;
+            const radius = isSubject ? 22 : 14;
+            const fill = isSubject
+              ? "#2563eb"
+              : node.country && HIGH_RISK_COUNTRIES.includes(node.country)
+              ? "#ef4444"
+              : "#64748b";
+
+            return (
+              <g
+                key={node.id}
+                onMouseEnter={() => setHoveredNode(node.id)}
+                onMouseLeave={() => setHoveredNode(null)}
+                onClick={(e) => { e.stopPropagation(); setSelectedNode(node); }}
+                className="cursor-pointer"
               >
-                {node.country}
-              </text>
+                <circle
+                  cx={pos.x} cy={pos.y} r={radius} fill={fill}
+                  stroke={isSelected ? "#f59e0b" : isHighlighted ? "#1d4ed8" : "white"}
+                  strokeWidth={isSelected ? 4 : isHighlighted ? 3 : 2}
+                  opacity={hoveredNode && !isHighlighted ? 0.4 : 1}
+                />
+                <text x={pos.x} y={pos.y + radius + 14} textAnchor="middle"
+                  className={`text-[10px] font-medium ${isHighlighted ? "fill-blue-700" : "fill-gray-600 dark:fill-gray-300"}`}>
+                  {node.label.length > 18 ? node.label.slice(0, 16) + "..." : node.label}
+                </text>
+                {node.country && (
+                  <text x={pos.x} y={pos.y + radius + 25} textAnchor="middle" className="text-[8px] fill-gray-400">
+                    {node.country}
+                  </text>
+                )}
+                {isSubject && (
+                  <text x={pos.x} y={pos.y + 4} textAnchor="middle" className="text-[10px] fill-white font-bold">S</text>
+                )}
+              </g>
+            );
+          })}
+        </g>
+      </svg>
+
+      {/* Node details panel */}
+      {selectedNode && (
+        <div className="absolute bottom-3 left-3 z-10 w-64 bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-600 shadow-lg p-4">
+          <div className="flex items-start justify-between mb-2">
+            <div>
+              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{selectedNode.label}</p>
+              <p className="text-xs text-gray-500 capitalize">{selectedNode.type}</p>
+            </div>
+            <button onClick={() => setSelectedNode(null)} className="text-gray-400 hover:text-gray-600">
+              <X size={14} />
+            </button>
+          </div>
+          <dl className="space-y-1 text-xs">
+            {selectedNode.country && (
+              <div className="flex justify-between">
+                <dt className="text-gray-500">Country</dt>
+                <dd className={`font-medium ${HIGH_RISK_COUNTRIES.includes(selectedNode.country) ? "text-red-600" : "text-gray-900 dark:text-gray-200"}`}>
+                  {selectedNode.country}{HIGH_RISK_COUNTRIES.includes(selectedNode.country) ? " ⚠ high-risk" : ""}
+                </dd>
+              </div>
             )}
-            {isSubject && (
-              <text
-                x={pos.x}
-                y={pos.y + 4}
-                textAnchor="middle"
-                className="text-[10px] fill-white font-bold"
-              >
-                S
-              </text>
+            {selectedNode.bank && (
+              <div className="flex justify-between"><dt className="text-gray-500">Bank</dt><dd className="font-medium text-gray-900 dark:text-gray-200">{selectedNode.bank}</dd></div>
             )}
-          </g>
-        );
-      })}
-    </svg>
+            {selectedNode.risk_rating && (
+              <div className="flex justify-between"><dt className="text-gray-500">Risk rating</dt><dd className="font-medium text-gray-900 dark:text-gray-200 capitalize">{selectedNode.risk_rating}</dd></div>
+            )}
+            {typeof selectedNode.transaction_count === "number" && (
+              <div className="flex justify-between"><dt className="text-gray-500">Transactions</dt><dd className="font-medium text-gray-900 dark:text-gray-200">{selectedNode.transaction_count}</dd></div>
+            )}
+            {typeof selectedNode.total_volume === "number" && (
+              <div className="flex justify-between"><dt className="text-gray-500">Volume</dt><dd className="font-medium text-gray-900 dark:text-gray-200">{formatAmount(selectedNode.total_volume)}</dd></div>
+            )}
+          </dl>
+        </div>
+      )}
+    </div>
   );
 }
 
