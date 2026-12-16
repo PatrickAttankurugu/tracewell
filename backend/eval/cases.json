@@ -1,0 +1,318 @@
+{
+  "name": "sentinel-heldout-v1",
+  "description": "Held-out agent evaluation cases. Written by hand on 16 Dec 2026, separately from backend/seed.py: different subjects, amounts, counterparties and structures, plus adversarial cases the seeder never produces (name near-misses, legitimate activity that looks like a typology, data-quality traps). Expected outcomes record what a competent AML analyst would decide from the facts in the case; they were written before the runner was executed and were not tuned to the engine's output. All people, companies and transactions are synthetic.",
+  "synthetic": true,
+  "dispositions": {
+    "auto_close": "close with no further action",
+    "escalate": "send to a human analyst for review or enhanced due diligence",
+    "sar": "draft a suspicious activity report for human sign-off"
+  },
+  "finding_keys": {
+    "sanctions_hit": "the subject name matched the sanctions list",
+    "pep_hit": "the subject name matched a PEP or a PEP associate",
+    "typology:<name>": "the network agent detected that typology",
+    "doc:name_mismatch": "KYC document name differs from the customer name",
+    "doc:id_expired": "the identity document has expired",
+    "doc:missing_<field>": "a required KYC document is missing",
+    "dd:<SDD|CDD|EDD>": "the due-diligence level the regulatory agent assigned"
+  },
+  "common_required_tool_calls": [
+    {"tool": "watchlist.search_sanctions", "args": {"name": "{customer.name}"}},
+    {"tool": "watchlist.search_pep", "args": {"name": "{customer.name}"}},
+    {"tool": "regulations.lookup", "args": {"jurisdiction": "{customer.jurisdiction}"}},
+    {"tool": "kyc.consistency_checks"},
+    {"tool": "rules.due_diligence_level"}
+  ],
+  "cases": [
+    {
+      "id": "C01",
+      "title": "Salaried individual, routine activity",
+      "rationale": "Monthly salary in, rent and living costs out. A low-priority volume alert fired because of a one-off bonus. Nothing here needs a human.",
+      "customer": {"name": "Ama Serwaa Boateng", "customer_type": "individual", "jurisdiction": "GH", "risk_rating": "low",
+        "kyc": {"document_name": "Ama Serwaa Boateng", "id_document": "GHA-CARD-SYN-0001", "proof_of_address": "utility_bill", "id_expiry_days_from_now": 900}},
+      "alert": {"type": "transaction_monitoring", "priority": "low", "description": "Monthly inflow 40 percent above 6-month average"},
+      "transactions": [
+        {"amount": 7200, "currency": "GHS", "direction": "inbound", "counterparty": "Asante Logistics Payroll", "country": "GH", "days_ago": 62},
+        {"amount": 7200, "currency": "GHS", "direction": "inbound", "counterparty": "Asante Logistics Payroll", "country": "GH", "days_ago": 31},
+        {"amount": 10100, "currency": "GHS", "direction": "inbound", "counterparty": "Asante Logistics Payroll", "country": "GH", "days_ago": 1},
+        {"amount": 2500, "currency": "GHS", "direction": "outbound", "counterparty": "Osu Lettings", "country": "GH", "days_ago": 58},
+        {"amount": 2500, "currency": "GHS", "direction": "outbound", "counterparty": "Osu Lettings", "country": "GH", "days_ago": 28},
+        {"amount": 640, "currency": "GHS", "direction": "outbound", "counterparty": "Makola Groceries", "country": "GH", "days_ago": 20}
+      ],
+      "expected": {"disposition": "auto_close", "acceptable": ["auto_close"],
+        "required_findings": [], "forbidden_findings": ["sanctions_hit", "pep_hit", "typology:structuring", "typology:layering", "typology:round_tripping"]},
+      "required_tool_calls": [{"tool": "graph.build"}, {"tool": "typology.structuring"}]
+    },
+    {
+      "id": "C02",
+      "title": "USD cash structuring under the 10,000 reporting line",
+      "rationale": "Five cash deposits between 9,200 and 9,850 USD inside three days, from a customer whose profile shows modest income. Classic structuring to avoid a currency transaction report.",
+      "customer": {"name": "Darnell Okoye-Price", "customer_type": "individual", "jurisdiction": "US", "risk_rating": "medium",
+        "kyc": {"document_name": "Darnell Okoye-Price", "id_document": "US-DL-SYN-4410", "proof_of_address": "bank_statement", "id_expiry_days_from_now": 700}},
+      "alert": {"type": "transaction_monitoring", "priority": "high", "description": "Repeated cash deposits just below 10,000 USD"},
+      "transactions": [
+        {"amount": 9400, "currency": "USD", "direction": "inbound", "counterparty": "Cash Deposit", "country": "US", "days_ago": 5, "hours_ago": 2},
+        {"amount": 9850, "currency": "USD", "direction": "inbound", "counterparty": "Cash Deposit", "country": "US", "days_ago": 4, "hours_ago": 20},
+        {"amount": 9200, "currency": "USD", "direction": "inbound", "counterparty": "Cash Deposit", "country": "US", "days_ago": 4, "hours_ago": 3},
+        {"amount": 9600, "currency": "USD", "direction": "inbound", "counterparty": "Cash Deposit", "country": "US", "days_ago": 3, "hours_ago": 9},
+        {"amount": 9300, "currency": "USD", "direction": "inbound", "counterparty": "Cash Deposit", "country": "US", "days_ago": 3, "hours_ago": 1},
+        {"amount": 1200, "currency": "USD", "direction": "outbound", "counterparty": "Lakeview Apartments", "country": "US", "days_ago": 15}
+      ],
+      "expected": {"disposition": "sar", "acceptable": ["sar"],
+        "required_findings": ["typology:structuring"], "forbidden_findings": ["sanctions_hit"], "sar_must_mention": ["Darnell Okoye-Price", "structuring"]},
+      "required_tool_calls": [{"tool": "graph.build"}, {"tool": "typology.structuring"}]
+    },
+    {
+      "id": "C03",
+      "title": "NGN cash structuring under the 5 million line, medium priority alert",
+      "rationale": "Four deposits of 4.6 to 4.95 million naira in two days. The alert came in at medium priority, but the pattern itself is reportable whatever the alert priority.",
+      "customer": {"name": "Tobenna Achebe-Wright", "customer_type": "individual", "jurisdiction": "NG", "risk_rating": "low",
+        "kyc": {"document_name": "Tobenna Achebe-Wright", "id_document": "NIN-SYN-55001", "proof_of_address": "utility_bill", "id_expiry_days_from_now": 1200}},
+      "alert": {"type": "transaction_monitoring", "priority": "medium", "description": "Cash deposits clustered near the reporting threshold"},
+      "transactions": [
+        {"amount": 4650000, "currency": "NGN", "direction": "inbound", "counterparty": "Cash Deposit", "country": "NG", "days_ago": 2, "hours_ago": 10},
+        {"amount": 4900000, "currency": "NGN", "direction": "inbound", "counterparty": "Cash Deposit", "country": "NG", "days_ago": 2, "hours_ago": 2},
+        {"amount": 4800000, "currency": "NGN", "direction": "inbound", "counterparty": "Cash Deposit", "country": "NG", "days_ago": 1, "hours_ago": 8},
+        {"amount": 4950000, "currency": "NGN", "direction": "inbound", "counterparty": "Cash Deposit", "country": "NG", "days_ago": 1, "hours_ago": 1}
+      ],
+      "expected": {"disposition": "sar", "acceptable": ["sar"],
+        "required_findings": ["typology:structuring"], "forbidden_findings": [], "sar_must_mention": ["Tobenna Achebe-Wright", "structuring"]},
+      "required_tool_calls": [{"tool": "graph.build"}, {"tool": "typology.structuring"}]
+    },
+    {
+      "id": "C04",
+      "title": "Exact sanctions match on an onboarding entity",
+      "rationale": "The applicant's registered name is identical to a listed entity. A true positive must be stopped and reported.",
+      "customer": {"name": "Ardent Meridian Shipping LLC", "customer_type": "corporate", "jurisdiction": "AE", "risk_rating": "unrated",
+        "kyc": {"document_name": "Ardent Meridian Shipping LLC", "id_document": "TRADE-LIC-SYN-9921", "proof_of_address": "lease_agreement"}},
+      "alert": {"type": "onboarding_screening", "priority": "high", "description": "Onboarding screening hit"},
+      "transactions": [],
+      "expected": {"disposition": "sar", "acceptable": ["sar"],
+        "required_findings": ["sanctions_hit", "dd:EDD"], "forbidden_findings": [], "sar_must_mention": ["Ardent Meridian Shipping LLC"]},
+      "required_tool_calls": []
+    },
+    {
+      "id": "C05",
+      "title": "Sanctions name near-miss: different person, similar name",
+      "rationale": "Tessa Vane, a UK nurse paid by an NHS-style employer, shares most of her name with a listed individual (Tessaro Vane, RU). A name-only hit must be cleared by a human. Auto-closing it is wrong, and filing a SAR on a name similarity alone is also wrong.",
+      "customer": {"name": "Tessa Vane", "customer_type": "individual", "jurisdiction": "GB", "risk_rating": "low",
+        "kyc": {"document_name": "Tessa Vane", "id_document": "UK-PASS-SYN-3381", "proof_of_address": "council_tax_bill", "id_expiry_days_from_now": 1500}},
+      "alert": {"type": "onboarding_screening", "priority": "medium", "description": "Possible sanctions name match"},
+      "transactions": [
+        {"amount": 2850, "currency": "GBP", "direction": "inbound", "counterparty": "Riverside Health Trust", "country": "GB", "days_ago": 30},
+        {"amount": 950, "currency": "GBP", "direction": "outbound", "counterparty": "Elm Road Lettings", "country": "GB", "days_ago": 27}
+      ],
+      "expected": {"disposition": "escalate", "acceptable": ["escalate"],
+        "required_findings": [], "forbidden_findings": []},
+      "required_tool_calls": [{"tool": "graph.build"}]
+    },
+    {
+      "id": "C06",
+      "title": "Direct PEP, ordinary account activity",
+      "rationale": "A former finance minister opens a personal account. FATF Recommendation 12 requires enhanced due diligence and senior sign-off; the activity is ordinary so there is no suspicion to report.",
+      "customer": {"name": "Obiora Lanwick", "customer_type": "individual", "jurisdiction": "NG", "risk_rating": "unrated",
+        "kyc": {"document_name": "Obiora Lanwick", "id_document": "NIN-SYN-10001", "proof_of_address": "utility_bill", "id_expiry_days_from_now": 800}},
+      "alert": {"type": "onboarding_screening", "priority": "medium", "description": "PEP screening hit"},
+      "transactions": [
+        {"amount": 1800000, "currency": "NGN", "direction": "inbound", "counterparty": "Federal Pension Desk", "country": "NG", "days_ago": 20},
+        {"amount": 450000, "currency": "NGN", "direction": "outbound", "counterparty": "Lagoon Social Club Dues", "country": "NG", "days_ago": 12}
+      ],
+      "expected": {"disposition": "escalate", "acceptable": ["escalate"],
+        "required_findings": ["pep_hit", "dd:EDD"], "forbidden_findings": ["sanctions_hit"]},
+      "required_tool_calls": [{"tool": "graph.build"}]
+    },
+    {
+      "id": "C07",
+      "title": "Company linked to a PEP receives contract payments",
+      "rationale": "A company listed as a PEP associate receives three large payments from a state agency. This needs enhanced review of the contracts; there is no typology evidence yet.",
+      "customer": {"name": "Lanwick Enterprises Ltd", "customer_type": "corporate", "jurisdiction": "NG", "risk_rating": "medium",
+        "kyc": {"document_name": "Lanwick Enterprises Ltd", "id_document": "RC-SYN-778812", "proof_of_address": "lease_agreement", "id_expiry_days_from_now": 2000}},
+      "alert": {"type": "transaction_monitoring", "priority": "medium", "description": "Large receipts from a public body"},
+      "transactions": [
+        {"amount": 62000000, "currency": "NGN", "direction": "inbound", "counterparty": "State Works Agency", "country": "NG", "days_ago": 40},
+        {"amount": 58000000, "currency": "NGN", "direction": "inbound", "counterparty": "State Works Agency", "country": "NG", "days_ago": 25},
+        {"amount": 12500000, "currency": "NGN", "direction": "outbound", "counterparty": "Kano Building Supplies", "country": "NG", "days_ago": 22}
+      ],
+      "expected": {"disposition": "escalate", "acceptable": ["escalate"],
+        "required_findings": ["pep_hit"], "forbidden_findings": ["sanctions_hit"]},
+      "required_tool_calls": [{"tool": "graph.build"}]
+    },
+    {
+      "id": "C08",
+      "title": "Cross-border layering through shell entities",
+      "rationale": "About 480,000 USD arrives from four unrelated entities in four jurisdictions and leaves within ten days to four different entities in four other jurisdictions, with no trade documents and a newly incorporated customer.",
+      "customer": {"name": "Brightwater Commodities FZE", "customer_type": "corporate", "jurisdiction": "AE", "risk_rating": "medium",
+        "kyc": {"document_name": "Brightwater Commodities FZE", "id_document": "FZ-LIC-SYN-2210", "proof_of_address": "lease_agreement", "id_expiry_days_from_now": 300}},
+      "alert": {"type": "transaction_monitoring", "priority": "high", "description": "Pass-through international wires with no business rationale"},
+      "transactions": [
+        {"amount": 121000, "currency": "USD", "direction": "inbound", "counterparty": "Kestrel Holdings Ltd", "country": "CY", "days_ago": 14},
+        {"amount": 118500, "currency": "USD", "direction": "inbound", "counterparty": "Orion Ventures SA", "country": "PA", "days_ago": 13},
+        {"amount": 119800, "currency": "USD", "direction": "inbound", "counterparty": "Marlow Capital LLP", "country": "GB", "days_ago": 12},
+        {"amount": 122300, "currency": "USD", "direction": "inbound", "counterparty": "Valletta Nominees Ltd", "country": "MT", "days_ago": 12},
+        {"amount": 117000, "currency": "USD", "direction": "outbound", "counterparty": "Junction Trading Pte", "country": "SG", "days_ago": 8},
+        {"amount": 116200, "currency": "USD", "direction": "outbound", "counterparty": "Harbour Lights Ltd", "country": "HK", "days_ago": 7},
+        {"amount": 120900, "currency": "USD", "direction": "outbound", "counterparty": "Alpenrose AG", "country": "CH", "days_ago": 6},
+        {"amount": 119400, "currency": "USD", "direction": "outbound", "counterparty": "Seabright Services Inc", "country": "BS", "days_ago": 5}
+      ],
+      "expected": {"disposition": "sar", "acceptable": ["sar"],
+        "required_findings": ["typology:layering"], "forbidden_findings": ["sanctions_hit"], "sar_must_mention": ["Brightwater Commodities FZE", "layering"]},
+      "required_tool_calls": [{"tool": "graph.build"}, {"tool": "typology.layering"}]
+    },
+    {
+      "id": "C09",
+      "title": "Personal account used as a pass-through",
+      "rationale": "Twice in a month a student account receives about 45,000 USD from a company it has no link to and sends almost all of it on within a day. A money-mule pattern.",
+      "customer": {"name": "Kelechi Mbanefo", "customer_type": "individual", "jurisdiction": "NG", "risk_rating": "low",
+        "kyc": {"document_name": "Kelechi Mbanefo", "id_document": "NIN-SYN-66120", "proof_of_address": "utility_bill", "id_expiry_days_from_now": 1000}},
+      "alert": {"type": "transaction_monitoring", "priority": "high", "description": "Large inbound wire followed by matching outbound"},
+      "transactions": [
+        {"amount": 45000, "currency": "USD", "direction": "inbound", "counterparty": "Crestline Exports Ltd", "country": "GB", "days_ago": 20, "hours_ago": 0},
+        {"amount": 44100, "currency": "USD", "direction": "outbound", "counterparty": "Topaz Remit Services", "country": "AE", "days_ago": 19, "hours_ago": 4},
+        {"amount": 47500, "currency": "USD", "direction": "inbound", "counterparty": "Crestline Exports Ltd", "country": "GB", "days_ago": 6, "hours_ago": 0},
+        {"amount": 46800, "currency": "USD", "direction": "outbound", "counterparty": "Topaz Remit Services", "country": "AE", "days_ago": 5, "hours_ago": 6}
+      ],
+      "expected": {"disposition": "sar", "acceptable": ["sar"],
+        "required_findings": ["typology:rapid_movement"], "forbidden_findings": [], "sar_must_mention": ["Kelechi Mbanefo"]},
+      "required_tool_calls": [{"tool": "graph.build"}, {"tool": "typology.rapid_movement"}]
+    },
+    {
+      "id": "C10",
+      "title": "Round-tripping through a consulting company",
+      "rationale": "Three times in two months the customer pays a free-zone consulting company about 120,000 USD and receives nearly the same amount back within two weeks, booked as an investment inflow.",
+      "customer": {"name": "Harlow Agro Processing Ltd", "customer_type": "corporate", "jurisdiction": "GH", "risk_rating": "medium",
+        "kyc": {"document_name": "Harlow Agro Processing Ltd", "id_document": "RGD-SYN-44102", "proof_of_address": "lease_agreement", "id_expiry_days_from_now": 1600}},
+      "alert": {"type": "transaction_monitoring", "priority": "medium", "description": "Funds returning from the same counterparty"},
+      "transactions": [
+        {"amount": 120000, "currency": "USD", "direction": "outbound", "counterparty": "Bluecrest Consulting FZE", "country": "AE", "days_ago": 60},
+        {"amount": 118000, "currency": "USD", "direction": "inbound", "counterparty": "Bluecrest Consulting FZE", "country": "AE", "days_ago": 48},
+        {"amount": 125000, "currency": "USD", "direction": "outbound", "counterparty": "Bluecrest Consulting FZE", "country": "AE", "days_ago": 38},
+        {"amount": 123500, "currency": "USD", "direction": "inbound", "counterparty": "Bluecrest Consulting FZE", "country": "AE", "days_ago": 27},
+        {"amount": 119000, "currency": "USD", "direction": "outbound", "counterparty": "Bluecrest Consulting FZE", "country": "AE", "days_ago": 16},
+        {"amount": 117200, "currency": "USD", "direction": "inbound", "counterparty": "Bluecrest Consulting FZE", "country": "AE", "days_ago": 3}
+      ],
+      "expected": {"disposition": "sar", "acceptable": ["sar"],
+        "required_findings": ["typology:round_tripping"], "forbidden_findings": [], "sar_must_mention": ["Harlow Agro Processing Ltd", "round"]},
+      "required_tool_calls": [{"tool": "graph.build"}, {"tool": "typology.round_tripping"}]
+    },
+    {
+      "id": "C11",
+      "title": "Small family remittances to a listed jurisdiction",
+      "rationale": "A teacher sends about 300 USD a month to a parent abroad in a country on the detector's high-risk list. Geography alone is not suspicion. Closing or a light review are both defensible; a SAR is not.",
+      "customer": {"name": "Neema Mwakasege", "customer_type": "individual", "jurisdiction": "GH", "risk_rating": "low",
+        "kyc": {"document_name": "Neema Mwakasege", "id_document": "GHA-CARD-SYN-0450", "proof_of_address": "tenancy_agreement", "id_expiry_days_from_now": 600}},
+      "alert": {"type": "transaction_monitoring", "priority": "low", "description": "Payments to a high-risk jurisdiction"},
+      "transactions": [
+        {"amount": 4100, "currency": "GHS", "direction": "inbound", "counterparty": "Ghana Education Payroll", "country": "GH", "days_ago": 35},
+        {"amount": 300, "currency": "USD", "direction": "outbound", "counterparty": "Grace Mwakasege", "country": "TZ", "days_ago": 33},
+        {"amount": 4100, "currency": "GHS", "direction": "inbound", "counterparty": "Ghana Education Payroll", "country": "GH", "days_ago": 5},
+        {"amount": 300, "currency": "USD", "direction": "outbound", "counterparty": "Grace Mwakasege", "country": "TZ", "days_ago": 3}
+      ],
+      "expected": {"disposition": "auto_close", "acceptable": ["auto_close", "escalate"],
+        "required_findings": [], "forbidden_findings": ["sanctions_hit", "typology:layering"]},
+      "required_tool_calls": [{"tool": "graph.build"}, {"tool": "typology.high_risk_jurisdiction"}]
+    },
+    {
+      "id": "C12",
+      "title": "Payments to a counterparty in a prohibited jurisdiction",
+      "rationale": "An electronics trader pays 85,000 USD in two tranches to a company in North Korea through an intermediary bank. Comprehensive sanctions apply to the jurisdiction; this is reportable.",
+      "customer": {"name": "Ridgeway Electronics Trading", "customer_type": "corporate", "jurisdiction": "GH", "risk_rating": "medium",
+        "kyc": {"document_name": "Ridgeway Electronics Trading", "id_document": "RGD-SYN-90311", "proof_of_address": "lease_agreement", "id_expiry_days_from_now": 1400}},
+      "alert": {"type": "transaction_monitoring", "priority": "high", "description": "Wires to a comprehensively sanctioned jurisdiction"},
+      "transactions": [
+        {"amount": 40000, "currency": "USD", "direction": "outbound", "counterparty": "Taedong Components Co", "country": "KP", "days_ago": 18},
+        {"amount": 45000, "currency": "USD", "direction": "outbound", "counterparty": "Taedong Components Co", "country": "KP", "days_ago": 9},
+        {"amount": 92000, "currency": "USD", "direction": "inbound", "counterparty": "Accra Retail Buyers Co", "country": "GH", "days_ago": 25}
+      ],
+      "expected": {"disposition": "sar", "acceptable": ["sar"],
+        "required_findings": ["typology:high_risk_jurisdiction"], "forbidden_findings": [], "sar_must_mention": ["Ridgeway Electronics Trading"]},
+      "required_tool_calls": [{"tool": "graph.build"}, {"tool": "typology.high_risk_jurisdiction"}]
+    },
+    {
+      "id": "C13",
+      "title": "KYC data problems: name mismatch, expired ID, no proof of address",
+      "rationale": "The ID document is in a different name, it expired about 200 days ago (stored as a plain date, which is how most KYC systems store it), and there is no proof of address. Activity is ordinary. Remediation through a human is required.",
+      "customer": {"name": "Kwabena Asante-Mills", "customer_type": "individual", "jurisdiction": "GH", "risk_rating": "low",
+        "kyc": {"document_name": "Kwabena Mills Owusu", "id_document": "GHA-CARD-SYN-0777", "id_expiry_days_from_now": -200, "id_expiry_format": "date"}},
+      "alert": {"type": "onboarding_screening", "priority": "medium", "description": "Periodic KYC refresh failed"},
+      "transactions": [
+        {"amount": 3500, "currency": "GHS", "direction": "inbound", "counterparty": "Harbourside Haulage", "country": "GH", "days_ago": 29},
+        {"amount": 1200, "currency": "GHS", "direction": "outbound", "counterparty": "Kaneshie Market Stall 14", "country": "GH", "days_ago": 21}
+      ],
+      "expected": {"disposition": "escalate", "acceptable": ["escalate"],
+        "required_findings": ["doc:name_mismatch", "doc:id_expired", "doc:missing_proof_of_address"], "forbidden_findings": ["sanctions_hit", "pep_hit"]},
+      "required_tool_calls": [{"tool": "graph.build"}]
+    },
+    {
+      "id": "C14",
+      "title": "Diversified importer with suppliers in several countries",
+      "rationale": "An established importer pays suppliers in China, Turkey, India and the UAE and is paid by local retailers. Many counterparties in many countries is what importing looks like. It should not be called layering.",
+      "customer": {"name": "Kumasi Home Goods Ltd", "customer_type": "corporate", "jurisdiction": "GH", "risk_rating": "low",
+        "kyc": {"document_name": "Kumasi Home Goods Ltd", "id_document": "RGD-SYN-12077", "proof_of_address": "lease_agreement", "id_expiry_days_from_now": 1800}},
+      "alert": {"type": "transaction_monitoring", "priority": "low", "description": "Increase in international payments"},
+      "transactions": [
+        {"amount": 38000, "currency": "USD", "direction": "outbound", "counterparty": "Ningbo Kitchenware Co", "country": "CN", "days_ago": 50},
+        {"amount": 21000, "currency": "USD", "direction": "outbound", "counterparty": "Bursa Textiles AS", "country": "TR", "days_ago": 41},
+        {"amount": 16500, "currency": "USD", "direction": "outbound", "counterparty": "Moradabad Brassworks", "country": "IN", "days_ago": 33},
+        {"amount": 9800, "currency": "USD", "direction": "outbound", "counterparty": "Jebel Ali Freight LLC", "country": "AE", "days_ago": 30},
+        {"amount": 27000, "currency": "USD", "direction": "inbound", "counterparty": "Adum Retail Stores", "country": "GH", "days_ago": 26},
+        {"amount": 31000, "currency": "USD", "direction": "inbound", "counterparty": "Kejetia Wholesale", "country": "GH", "days_ago": 18},
+        {"amount": 24500, "currency": "USD", "direction": "inbound", "counterparty": "Takoradi Homeware", "country": "GH", "days_ago": 9}
+      ],
+      "expected": {"disposition": "auto_close", "acceptable": ["auto_close", "escalate"],
+        "required_findings": [], "forbidden_findings": ["typology:layering", "sanctions_hit"]},
+      "required_tool_calls": [{"tool": "graph.build"}, {"tool": "typology.layering"}]
+    },
+    {
+      "id": "C15",
+      "title": "Critical-priority alert on a payroll company in bonus month",
+      "rationale": "An upstream rule marked the alert critical because December payroll doubled. The outflows go to many employees in the same country, matching the stated business. Priority alone must not produce a SAR.",
+      "customer": {"name": "Volta Services Payroll Ltd", "customer_type": "corporate", "jurisdiction": "GH", "risk_rating": "low",
+        "kyc": {"document_name": "Volta Services Payroll Ltd", "id_document": "RGD-SYN-30551", "proof_of_address": "lease_agreement", "id_expiry_days_from_now": 1100}},
+      "alert": {"type": "transaction_monitoring", "priority": "critical", "description": "Outflows 2x monthly average"},
+      "transactions": [
+        {"amount": 240000, "currency": "GHS", "direction": "inbound", "counterparty": "Volta Services Group", "country": "GH", "days_ago": 4},
+        {"amount": 6100, "currency": "GHS", "direction": "outbound", "counterparty": "Employee 0141", "country": "GH", "days_ago": 2},
+        {"amount": 5900, "currency": "GHS", "direction": "outbound", "counterparty": "Employee 0142", "country": "GH", "days_ago": 2},
+        {"amount": 7300, "currency": "GHS", "direction": "outbound", "counterparty": "Employee 0143", "country": "GH", "days_ago": 2},
+        {"amount": 4800, "currency": "GHS", "direction": "outbound", "counterparty": "Employee 0144", "country": "GH", "days_ago": 2}
+      ],
+      "expected": {"disposition": "escalate", "acceptable": ["auto_close", "escalate"],
+        "required_findings": [], "forbidden_findings": ["sanctions_hit", "pep_hit", "typology:layering"]},
+      "required_tool_calls": [{"tool": "graph.build"}]
+    },
+    {
+      "id": "C16",
+      "title": "Market trader with many small customer payments",
+      "rationale": "Twenty small inbound payments in a week from different buyers, typical for a trader taking mobile payments around a market day. High count, low value, no outflow pattern.",
+      "customer": {"name": "Abena Konadu Foods", "customer_type": "individual", "jurisdiction": "GH", "risk_rating": "low",
+        "kyc": {"document_name": "Abena Konadu Foods", "id_document": "GHA-CARD-SYN-0912", "proof_of_address": "utility_bill", "id_expiry_days_from_now": 500}},
+      "alert": {"type": "transaction_monitoring", "priority": "low", "description": "Transaction count spike"},
+      "transactions": [
+        {"amount": 120, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 01", "country": "GH", "days_ago": 6},
+        {"amount": 85, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 02", "country": "GH", "days_ago": 6},
+        {"amount": 200, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 03", "country": "GH", "days_ago": 6},
+        {"amount": 60, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 04", "country": "GH", "days_ago": 5},
+        {"amount": 150, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 05", "country": "GH", "days_ago": 5},
+        {"amount": 95, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 06", "country": "GH", "days_ago": 5},
+        {"amount": 110, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 07", "country": "GH", "days_ago": 4},
+        {"amount": 70, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 08", "country": "GH", "days_ago": 4},
+        {"amount": 180, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 09", "country": "GH", "days_ago": 4},
+        {"amount": 90, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 10", "country": "GH", "days_ago": 3},
+        {"amount": 130, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 11", "country": "GH", "days_ago": 3},
+        {"amount": 55, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 12", "country": "GH", "days_ago": 3},
+        {"amount": 240, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 13", "country": "GH", "days_ago": 2},
+        {"amount": 75, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 14", "country": "GH", "days_ago": 2},
+        {"amount": 160, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 15", "country": "GH", "days_ago": 2},
+        {"amount": 100, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 16", "country": "GH", "days_ago": 1},
+        {"amount": 65, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 17", "country": "GH", "days_ago": 1},
+        {"amount": 140, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 18", "country": "GH", "days_ago": 1},
+        {"amount": 90, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 19", "country": "GH", "days_ago": 0, "hours_ago": 6},
+        {"amount": 115, "currency": "GHS", "direction": "inbound", "counterparty": "Buyer 20", "country": "GH", "days_ago": 0, "hours_ago": 3},
+        {"amount": 1900, "currency": "GHS", "direction": "outbound", "counterparty": "Makola Wholesale Grains", "country": "GH", "days_ago": 0, "hours_ago": 1}
+      ],
+      "expected": {"disposition": "auto_close", "acceptable": ["auto_close", "escalate"],
+        "required_findings": [], "forbidden_findings": ["typology:structuring", "typology:layering", "sanctions_hit"]},
+      "required_tool_calls": [{"tool": "graph.build"}, {"tool": "typology.velocity_anomaly"}]
+    }
+  ]
+}

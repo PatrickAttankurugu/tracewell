@@ -12,7 +12,7 @@ class CaseNote(Base):
     """Free-text investigator journal entries attached to an investigation.
 
     Compliance audits require a human-readable narrative of analyst decisions
-    alongside the machine findings — this is the system of record for that."""
+    alongside the machine findings: this is the system of record for that."""
 
     __tablename__ = "case_notes"
 

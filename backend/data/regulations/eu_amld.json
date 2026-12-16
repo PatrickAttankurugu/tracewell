@@ -1,4 +1,5 @@
 {
+  "provenance": "Paraphrased summary of public regulatory texts, written for this demo. Not legal advice and not an official copy; check the official source before relying on any figure.",
   "framework": "EU Anti-Money Laundering Directives (6AMLD + AMLA)",
   "jurisdiction": "EU",
   "effective_date": "2025-07-01",
@@ -85,8 +86,26 @@
     "beneficial_ownership": "25% direct or indirect ownership"
   },
   "high_risk_third_countries": [
-    "AF", "BF", "CM", "CD", "HR", "HT", "JM", "JO", "ML",
-    "MZ", "MM", "NG", "PH", "SN", "SS", "SY", "TZ", "TT",
-    "UG", "VN", "YE"
+    "AF",
+    "BF",
+    "CM",
+    "CD",
+    "HR",
+    "HT",
+    "JM",
+    "JO",
+    "ML",
+    "MZ",
+    "MM",
+    "NG",
+    "PH",
+    "SN",
+    "SS",
+    "SY",
+    "TZ",
+    "TT",
+    "UG",
+    "VN",
+    "YE"
   ]
 }

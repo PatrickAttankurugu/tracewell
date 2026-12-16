@@ -1,11 +1,11 @@
-"""SENTINEL Copilot — an agentic compliance analyst assistant.
+"""SENTINEL Copilot: an agentic compliance analyst assistant.
 
 A compliance officer asks a natural-language question; the LLM decides which
 read-only tools to call against the live system, the tools execute, and the model
 synthesises a grounded answer. This is real function-calling (not a scripted bot).
 
 Without an API key it degrades to a deterministic intent router that maps common
-questions onto the same tools and templates an answer — so the copilot still works
+questions onto the same tools and templates an answer: so the copilot still works
 in the public demo and upgrades to full agentic reasoning when a key is present.
 """
 import json
@@ -165,7 +165,7 @@ async def _agentic(client, db: AsyncSession, message: str, history: list[dict]) 
             tool_trace.append({"tool": call.name, "args": args})
             contents.append(types.Content(role="user", parts=[types.Part.from_function_response(
                 name=call.name, response={"result": result})]))
-    return {"answer": "I gathered the data but could not finalise a summary — please rephrase.",
+    return {"answer": "I gathered the data but could not finalise a summary: please rephrase.",
             "tools_used": tool_trace, "mode": "agentic"}
 
 
@@ -180,7 +180,7 @@ async def _fallback_router(db: AsyncSession, message: str) -> dict:
 
     if any(w in m for w in ["highest", "top", "riskiest", "most risk"]):
         data = await call("top_risk_investigations", limit=5)
-        lines = [f"{i['customer']} — {i['risk_score']}/100 ({i['risk_level']})" for i in data["investigations"]]
+        lines = [f"{i['customer']}: {i['risk_score']}/100 ({i['risk_level']})" for i in data["investigations"]]
         answer = "Highest-risk investigations:\n" + "\n".join(f"• {l}" for l in lines) if lines else "No scored investigations yet."
     elif "sar" in m:
         data = await call("sar_status")

@@ -1,56 +1,62 @@
 {
-  "description": "Sample sanctions data for testing. In production, integrate with OFAC SDN, UN, EU sanctions APIs.",
-  "last_updated": "2026-03-01",
+  "description": "SYNTHETIC sanctions list for demonstration and evaluation only. Every name, alias and listing below is invented. Any resemblance to a real person or entity is coincidental. The list names mimic the style of public lists (UN, OFAC, EU) but these entries do not appear on them. In production, integrate the official public lists (OFAC SDN, UN Consolidated, EU Financial Sanctions Files).",
+  "synthetic": true,
+  "last_updated": "2026-12-16",
   "entries": [
     {
-      "name": "Ahmed Al-Rashid",
-      "aliases": ["Ahmed Rashid", "A. Al-Rashid"],
+      "name": "Idris Valcourt-Amani",
+      "aliases": ["Idris Valcourt", "I. Valcourt-Amani"],
       "type": "individual",
-      "source": "UN Security Council",
-      "list": "UN-1267",
-      "reason": "Associated with designated terrorist organization",
+      "source": "Synthetic list (UN style)",
+      "list": "SYN-UN",
+      "reason": "Synthetic entry: association with a designated organisation",
       "jurisdiction": "International",
-      "date_listed": "2023-06-15"
+      "date_listed": "2023-06-15",
+      "synthetic": true
     },
     {
-      "name": "Golden Horizon Trading LLC",
-      "aliases": ["GHT LLC", "Golden Horizon"],
+      "name": "Ardent Meridian Shipping LLC",
+      "aliases": ["Ardent Meridian", "AMS LLC"],
       "type": "entity",
-      "source": "OFAC SDN",
-      "list": "OFAC-SDN",
-      "reason": "Sanctions evasion network",
-      "jurisdiction": "UAE",
-      "date_listed": "2024-01-20"
+      "source": "Synthetic list (OFAC style)",
+      "list": "SYN-SDN",
+      "reason": "Synthetic entry: sanctions evasion network",
+      "jurisdiction": "AE",
+      "date_listed": "2024-01-20",
+      "synthetic": true
     },
     {
-      "name": "Dmitri Volkov",
-      "aliases": ["D. Volkov", "Dmitry Volkov"],
+      "name": "Tessaro Vane",
+      "aliases": ["T. Vane", "Tesaro Vane"],
       "type": "individual",
-      "source": "EU Sanctions",
-      "list": "EU-CFSP",
-      "reason": "Involvement in illicit financial flows",
+      "source": "Synthetic list (EU style)",
+      "list": "SYN-EU",
+      "reason": "Synthetic entry: involvement in illicit financial flows",
       "jurisdiction": "RU",
-      "date_listed": "2023-11-05"
+      "date_listed": "2023-11-05",
+      "synthetic": true
     },
     {
-      "name": "Petro-Chem Industries Ltd",
-      "aliases": ["PCI Ltd", "Petro-Chem"],
+      "name": "Coldwater Petrochem Ltd",
+      "aliases": ["Coldwater Petro", "CPL Trading"],
       "type": "entity",
-      "source": "OFAC SDN",
-      "list": "OFAC-SDN",
-      "reason": "Petroleum sanctions violations",
+      "source": "Synthetic list (OFAC style)",
+      "list": "SYN-SDN",
+      "reason": "Synthetic entry: petroleum sanctions violations",
       "jurisdiction": "IR",
-      "date_listed": "2024-03-10"
+      "date_listed": "2024-03-10",
+      "synthetic": true
     },
     {
-      "name": "Kwame Mensah",
-      "aliases": ["K. Mensah"],
+      "name": "Halvard Quenby",
+      "aliases": ["H. Quenby"],
       "type": "individual",
-      "source": "ECOWAS",
-      "list": "ECOWAS-SANCTIONS",
-      "reason": "Political corruption and money laundering",
+      "source": "Synthetic list (regional style)",
+      "list": "SYN-REGIONAL",
+      "reason": "Synthetic entry: corruption and money laundering",
       "jurisdiction": "GH",
-      "date_listed": "2025-02-28"
+      "date_listed": "2025-02-28",
+      "synthetic": true
     }
   ]
 }

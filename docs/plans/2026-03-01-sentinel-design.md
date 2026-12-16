@@ -17,11 +17,11 @@ Monorepo with three components: backend (FastAPI + LangGraph agents), frontend (
 Alert → Triage → [Research | Document | Regulatory] (parallel) → Risk Assessment → Decision (auto-close / escalate / SAR draft)
 
 ### Agents
-1. **Research Agent** — Watchlists, PEP databases, adverse media
-2. **Document Agent** — KYC document extraction via Gemini multimodal
-3. **Regulatory Agent** — RAG over compliance rules (CBN, FATF)
-4. **Risk Assessment Agent** — Synthesizes findings, explainable risk scoring
-5. **SAR Agent** — Drafts Suspicious Activity Reports
+1. **Research Agent**: Watchlists, PEP databases, adverse media
+2. **Document Agent**: KYC document extraction via Gemini multimodal
+3. **Regulatory Agent**: RAG over compliance rules (CBN, FATF)
+4. **Risk Assessment Agent**: Synthesizes findings, explainable risk scoring
+5. **SAR Agent**: Drafts Suspicious Activity Reports
 
 ## Data Models
 - Investigation, Alert, Customer, Finding, SARReport, AuditLog

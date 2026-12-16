@@ -1,6 +1,6 @@
 """Semantic case-similarity service.
 
-Finds investigations similar to a given one — precedent matching, a genuinely useful
+Finds investigations similar to a given one: precedent matching, a genuinely useful
 AML workflow. Uses Gemini text embeddings when an API key is available; otherwise
 falls back to a deterministic lexical TF-IDF cosine over the case text, so the feature
 works with or without the LLM. Vectors are computed on demand over the (small) case

@@ -331,7 +331,7 @@ function ForceGraph({
               <div className="flex justify-between">
                 <dt className="text-gray-500">Country</dt>
                 <dd className={`font-medium ${HIGH_RISK_COUNTRIES.includes(selectedNode.country) ? "text-red-600" : "text-gray-900 dark:text-gray-200"}`}>
-                  {selectedNode.country}{HIGH_RISK_COUNTRIES.includes(selectedNode.country) ? " ⚠ high-risk" : ""}
+                  {selectedNode.country}{HIGH_RISK_COUNTRIES.includes(selectedNode.country) ? " (high-risk)" : ""}
                 </dd>
               </div>
             )}

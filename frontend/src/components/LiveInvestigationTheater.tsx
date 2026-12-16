@@ -73,7 +73,7 @@ export default function LiveInvestigationTheater({
         setRunning(false);
         ws.close();
         if (evt.error) toast.error("Investigation failed: " + evt.error);
-        else toast.success(`Investigation complete — risk ${evt.risk_score ?? "?"}/100 (${evt.risk_level ?? "?"})`);
+        else toast.success(`Investigation complete: risk ${evt.risk_score ?? "?"}/100 (${evt.risk_level ?? "?"})`);
         onComplete?.();
       }
     };
@@ -147,11 +147,11 @@ export default function LiveInvestigationTheater({
             <div key={i}>
               <span className="text-slate-500">{new Date(e.timestamp).toLocaleTimeString()}</span>{" "}
               {e.type === "agent_completed" ? (
-                <span className="text-emerald-400">✓ {e.label} completed</span>
+                <span className="text-emerald-400">{e.label} completed</span>
               ) : e.type === "investigation_started" ? (
                 <span className="text-blue-400">▶ Investigation started for {e.customer_name}</span>
               ) : e.type === "investigation_complete" ? (
-                <span className="text-yellow-400">■ Complete — {e.decision} (risk {e.risk_score})</span>
+                <span className="text-yellow-400">■ Complete: {e.decision} (risk {e.risk_score})</span>
               ) : (
                 <span>{e.type}</span>
               )}

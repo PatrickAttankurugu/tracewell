@@ -108,18 +108,129 @@ export interface SimilarCases {
   similar: SimilarCase[];
 }
 
-export interface ClassMetrics {
-  tp: number; fp: number; fn: number; tn: number;
-  precision: number; recall: number; f1: number; support: number;
+// ---- Agent eval (backend/eval) ----
+
+export interface EvalSummary {
+  cases: number;
+  passed: number;
+  pass_rate: number | null;
+  disposition_acceptable_rate: number | null;
+  disposition_exact_rate: number | null;
+  sar_recall: number | null;
+  false_sar_rate: number | null;
+  required_finding_recall: number | null;
+  forbidden_finding_violations: number;
+  tool_call_correctness: number | null;
+  fallback_rate: number | null;
+  llm_calls_per_case: number | null;
+  llm_error_calls: number;
+  mean_input_tokens: number | null;
+  mean_output_tokens: number | null;
+  tokens_estimated: boolean;
+  mean_cost_usd: number | null;
+  total_cost_usd: number;
+  mean_latency_ms: number | null;
+  p50_latency_ms: number | null;
+  p95_latency_ms: number | null;
+  typology_detection: Record<
+    string,
+    { tp: number; fp: number; fn: number; support: number; precision: number | null; recall: number | null; f1: number | null }
+  >;
 }
 
-export interface EvaluationResult {
-  per_class: Record<string, ClassMetrics>;
-  macro: { precision: number; recall: number; f1: number };
-  micro: { precision: number; recall: number; f1: number };
-  sample_count: number;
-  cases_evaluated: number;
-  case_results: { customer_id: string; expected: string[]; predicted: string[]; caught: boolean }[];
+export interface EvalRunInfo {
+  mode: string;
+  provider: string;
+  model: string | null;
+  case_set: string;
+  started_at: string;
+  git_sha: string | null;
+  note: string;
+  label?: string;
+}
+
+export interface EvalRunListItem {
+  name: string;
+  run: EvalRunInfo;
+  summary: EvalSummary;
+}
+
+export interface TraceLLMCall {
+  agent: string;
+  provider: string | null;
+  model: string | null;
+  outcome: string;
+  latency_ms: number;
+  input_tokens: number;
+  output_tokens: number;
+  tokens_estimated: boolean;
+  cost_usd: number | null;
+  error?: string;
+}
+
+export interface TraceToolCall {
+  tool: string;
+  args: unknown;
+  result?: unknown;
+  ok: boolean;
+  latency_ms: number;
+  error?: string;
+}
+
+export interface TraceStep {
+  name: string;
+  started_ms: number;
+  ended_ms: number | null;
+  latency_ms: number | null;
+  error: string | null;
+  fallback: boolean;
+  fallback_reasons: string[];
+  llm_calls: TraceLLMCall[];
+  tool_calls: TraceToolCall[];
+}
+
+export interface EvalCheck {
+  name: string;
+  ok: boolean;
+  detail: string;
+}
+
+export interface EvalCaseResult {
+  id: string;
+  title: string;
+  rationale: string;
+  expected: { disposition: string; acceptable: string[]; required_findings: string[]; forbidden_findings: string[] };
+  actual: {
+    disposition: string;
+    risk_score: number | null;
+    risk_level: string | null;
+    findings: string[];
+    risk_factors: string[];
+    sar_drafted: boolean;
+    sar_narrative: string;
+  };
+  checks: EvalCheck[];
+  tool_checks: { tool: string; expected_args: Record<string, string>; ok: boolean; detail: string }[];
+  passed: boolean;
+  metrics: {
+    latency_ms: number | null;
+    llm_calls: number;
+    llm_errors: number;
+    input_tokens: number;
+    output_tokens: number;
+    tokens_estimated: boolean;
+    cost_usd: number;
+    llm_steps: number;
+    fallback_steps: number;
+    tool_calls: number;
+  };
+  trace: { run_id: string; total_ms: number | null; steps: TraceStep[] };
+}
+
+export interface EvalRun {
+  run: EvalRunInfo;
+  summary: EvalSummary;
+  cases: EvalCaseResult[];
 }
 
 export interface CopilotResponse {

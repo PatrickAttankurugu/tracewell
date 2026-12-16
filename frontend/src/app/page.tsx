@@ -210,7 +210,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Guided cue — point cold visitors at the headline feature */}
+      {/* Guided cue: point cold visitors at the headline feature */}
       <Link
         href="/investigations"
         className="flex items-center gap-3 rounded-lg border border-blue-200 dark:border-blue-800 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 px-4 py-3 hover:shadow-sm transition-shadow group"
@@ -315,7 +315,7 @@ export default function DashboardPage() {
       <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-5">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
           <Activity size={16} className="text-blue-600" />
-          Alerts &amp; Investigations — 30-Day Trend
+          Alerts &amp; Investigations: 30-Day Trend
         </h3>
         {timeseries ? (
           <ActivityTimeseries data={timeseries} />

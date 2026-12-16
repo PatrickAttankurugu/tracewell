@@ -5,6 +5,7 @@ from typing import Any
 
 from backend.agents.base import BaseAgent
 from backend.agents.prompts import NETWORK_ANALYSIS_PROMPT
+from backend.services.tracing import tool
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +24,10 @@ ROUND_TRIP_WINDOW_DAYS = 30
 # Velocity: unusual number of transactions
 VELOCITY_WINDOW_DAYS = 7
 VELOCITY_THRESHOLD = 15
+
+
+def _detector_view(result: dict) -> dict:
+    return {"detected": result.get("detected"), "evidence_items": len(result.get("evidence", []))}
 
 
 class NetworkAnalysisAgent(BaseAgent):
@@ -80,7 +85,7 @@ class NetworkAnalysisAgent(BaseAgent):
 
         # Use LLM for deeper analysis if available
         llm_analysis = {}
-        if transactions and self.llm_enabled:
+        if transactions:
             llm_analysis = await self._llm_analyze(
                 customer_data, alert_data, transactions, typologies
             )
@@ -97,6 +102,11 @@ class NetworkAnalysisAgent(BaseAgent):
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
+    @tool(
+        "graph.build",
+        args=lambda customer_data, transactions: {"transactions": len(transactions)},
+        result=lambda r: {"nodes": len(r["nodes"]), "edges": len(r["edges"])},
+    )
     def _build_graph(self, customer_data: dict, transactions: list[dict]) -> dict:
         """Build a transaction network graph."""
         nodes = {}
@@ -151,6 +161,7 @@ class NetworkAnalysisAgent(BaseAgent):
             "edges": edges,
         }
 
+    @tool("typology.structuring", args=lambda transactions: {"transactions": len(transactions)}, result=_detector_view)
     def _detect_structuring(self, transactions: list[dict]) -> dict:
         """Detect structuring: multiple transactions just below reporting threshold."""
         evidence = []
@@ -195,6 +206,7 @@ class NetworkAnalysisAgent(BaseAgent):
             "regulatory_reference": "FATF Recommendation 20; CBN AML/CFT Reg Section 3.1.4; BSA 31 CFR 1010.311",
         }
 
+    @tool("typology.layering", args=lambda transactions, graph: {"transactions": len(transactions)}, result=_detector_view)
     def _detect_layering(self, transactions: list[dict], graph: dict) -> dict:
         """Detect layering: complex chain of transactions to obscure fund origin."""
         evidence = []
@@ -252,6 +264,7 @@ class NetworkAnalysisAgent(BaseAgent):
             "regulatory_reference": "FATF Recommendation 1, 10; EU 6AMLD Article 3(1); CBN AML/CFT Reg Section 5.2",
         }
 
+    @tool("typology.rapid_movement", args=lambda transactions: {"transactions": len(transactions)}, result=_detector_view)
     def _detect_rapid_movement(self, transactions: list[dict]) -> dict:
         """Detect rapid movement: funds in and out within short period."""
         evidence = []
@@ -293,6 +306,7 @@ class NetworkAnalysisAgent(BaseAgent):
             "regulatory_reference": "FATF Recommendation 20; CBN AML/CFT Reg Section 3.1.5",
         }
 
+    @tool("typology.round_tripping", args=lambda transactions: {"transactions": len(transactions)}, result=_detector_view)
     def _detect_round_tripping(self, transactions: list[dict]) -> dict:
         """Detect round-tripping: funds returning to origin through intermediaries."""
         evidence = []
@@ -329,6 +343,7 @@ class NetworkAnalysisAgent(BaseAgent):
             "regulatory_reference": "FATF Recommendation 20; FinCEN Advisory FIN-2014-A005",
         }
 
+    @tool("typology.velocity_anomaly", args=lambda transactions: {"transactions": len(transactions)}, result=_detector_view)
     def _detect_velocity_anomaly(self, transactions: list[dict]) -> dict:
         """Detect unusual transaction velocity."""
         evidence = []
@@ -365,6 +380,7 @@ class NetworkAnalysisAgent(BaseAgent):
             "regulatory_reference": "FATF Recommendation 20; CBN AML/CFT Reg Section 3.1",
         }
 
+    @tool("typology.high_risk_jurisdiction", args=lambda transactions: {"transactions": len(transactions)}, result=_detector_view)
     def _detect_high_risk_jurisdictions(self, transactions: list[dict]) -> dict:
         """Detect transactions involving high-risk jurisdictions."""
         HIGH_RISK = {

@@ -31,7 +31,7 @@ def _channel(investigation_id: str) -> str:
 
 
 async def publish_event(investigation_id: str, event: dict[str, Any]) -> None:
-    """Publish a progress event. Never raises — a telemetry failure must not
+    """Publish a progress event. Never raises: a telemetry failure must not
     abort the investigation itself."""
     try:
         await _client().publish(_channel(investigation_id), json.dumps(event, default=str))

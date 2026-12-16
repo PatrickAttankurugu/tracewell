@@ -137,7 +137,7 @@ async def run_investigation_endpoint(
     db: AsyncSession = Depends(get_db),
 ):
     """Re-run the multi-agent workflow for an investigation. Progress streams over
-    the WebSocket at /ws/investigations/{id} — used by the live investigation theater."""
+    the WebSocket at /ws/investigations/{id}: used by the live investigation theater."""
     inv = (await db.execute(
         select(Investigation).where(Investigation.id == investigation_id)
     )).scalar_one_or_none()

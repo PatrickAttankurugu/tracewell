@@ -5,6 +5,7 @@ from typing import Any
 
 from backend.agents.base import BaseAgent
 from backend.agents.prompts import DOCUMENT_AGENT_PROMPT
+from backend.services.tracing import tool
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +46,11 @@ Provide your findings as structured JSON."""
 
         return findings
 
+    @tool(
+        "kyc.consistency_checks",
+        args=lambda customer_data, kyc_data: {"name": customer_data.get("name"), "kyc_fields": sorted((kyc_data or {}).keys())},
+        result=lambda r: [f"{c['check']}:{c['status']}" for c in r],
+    )
     def _run_consistency_checks(self, customer_data: dict, kyc_data: dict) -> list[dict]:
         """Run local data consistency checks."""
         checks = []
@@ -71,7 +77,12 @@ Provide your findings as structured JSON."""
         id_expiry = kyc_data.get("id_expiry") if kyc_data else None
         if id_expiry:
             try:
-                expiry_date = datetime.fromisoformat(id_expiry)
+                expiry_date = datetime.fromisoformat(str(id_expiry))
+                # KYC systems usually store a plain date. A naive value compared with an
+                # aware "now" raises TypeError, which used to be swallowed, so expired IDs
+                # were never flagged. Treat naive values as UTC.
+                if expiry_date.tzinfo is None:
+                    expiry_date = expiry_date.replace(tzinfo=timezone.utc)
                 if expiry_date < datetime.now(timezone.utc):
                     checks.append({
                         "check": "id_expiry",

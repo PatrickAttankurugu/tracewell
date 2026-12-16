@@ -63,7 +63,7 @@ export default function RiskWaterfall({
       })}
       <div className="flex items-center justify-between pt-2 border-t border-gray-200 dark:border-slate-700">
         <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">Final Risk Score</span>
-        <span className="text-sm font-bold text-gray-900 dark:text-gray-100">{finalScore ?? "—"}/100</span>
+        <span className="text-sm font-bold text-gray-900 dark:text-gray-100">{finalScore ?? "n/a"}/100</span>
       </div>
       <div className="flex flex-wrap gap-3 pt-1">
         {Object.entries(CATEGORY_COLOR).map(([cat, color]) => (

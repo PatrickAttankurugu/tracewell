@@ -37,7 +37,7 @@ class SARReport(Base):
     filing_priority: Mapped[str | None] = mapped_column(String, nullable=True)
     reviewed_by: Mapped[str | None] = mapped_column(String, nullable=True)
     rejection_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
-    # NFIU/CBN require filing within a fixed window of detection — track the clock.
+    # NFIU/CBN require filing within a fixed window of detection: track the clock.
     regulatory_deadline: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

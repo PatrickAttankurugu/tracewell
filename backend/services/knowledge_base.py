@@ -3,6 +3,8 @@ import logging
 from pathlib import Path
 from typing import Any
 
+from backend.services.tracing import tool
+
 logger = logging.getLogger(__name__)
 
 DATA_DIR = Path(__file__).parent.parent / "data"
@@ -41,6 +43,11 @@ class KnowledgeBase:
             logger.error(f"Invalid JSON in: {filepath}")
             return {}
 
+    @tool(
+        "watchlist.search_sanctions",
+        args=lambda name: {"name": name},
+        result=lambda r: {"hits": len(r), "matched": [m.get("name") for m in r]},
+    )
     def search_sanctions(self, name: str) -> list[dict]:
         """Search sanctions list for name matches."""
         if not name:
@@ -61,6 +68,11 @@ class KnowledgeBase:
 
         return matches
 
+    @tool(
+        "watchlist.search_pep",
+        args=lambda name, jurisdiction="": {"name": name, "jurisdiction": jurisdiction},
+        result=lambda r: {"hits": len(r), "matched": [m.get("name") for m in r]},
+    )
     def search_pep(self, name: str, jurisdiction: str = "") -> list[dict]:
         """Search PEP database for matches."""
         if not name:
@@ -94,6 +106,11 @@ class KnowledgeBase:
 
         return matches
 
+    @tool(
+        "regulations.lookup",
+        args=lambda jurisdiction, alert_type: {"jurisdiction": jurisdiction, "alert_type": alert_type},
+        result=lambda r: {"count": len(r), "ids": [x.get("id") or x.get("number") or x.get("title") for x in r]},
+    )
     def get_regulations(self, jurisdiction: str, alert_type: str) -> list[dict]:
         """Get applicable regulations for a jurisdiction and alert type.
 
@@ -149,6 +166,11 @@ class KnowledgeBase:
 
         return regs
 
+    @tool(
+        "regulations.reporting_thresholds",
+        args=lambda jurisdiction: {"jurisdiction": jurisdiction},
+        result=lambda r: {"keys": sorted(r.keys()) if isinstance(r, dict) else []},
+    )
     def get_reporting_thresholds(self, jurisdiction: str) -> dict:
         """Get reporting thresholds for a jurisdiction (multi-jurisdiction)."""
         thresholds = {}

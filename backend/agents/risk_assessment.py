@@ -5,8 +5,17 @@ from typing import Any
 
 from backend.agents.base import BaseAgent
 from backend.agents.prompts import RISK_ASSESSMENT_PROMPT
+from backend.services.tracing import mark_fallback, tool
 
 logger = logging.getLogger(__name__)
+
+
+def _usable_assessment(assessment: dict) -> bool:
+    """An LLM assessment is used only if it carries a numeric 0-100 score."""
+    if assessment.get("parse_error"):
+        return False
+    score = assessment.get("risk_score")
+    return isinstance(score, (int, float)) and not isinstance(score, bool) and 0 <= score <= 100
 
 
 class RiskAssessmentAgent(BaseAgent):
@@ -53,7 +62,9 @@ Provide your assessment as structured JSON."""
         assessment = await self.query_llm_json(prompt)
 
         # If LLM failed, calculate a rule-based score
-        if assessment.get("parse_error") or "risk_score" not in assessment:
+        if not _usable_assessment(assessment):
+            if assessment.get("mode") != "mock" and not assessment.get("parse_error"):
+                mark_fallback("llm_output_missing_fields")
             assessment = self._rule_based_assessment(
                 research_findings, document_findings, regulatory_findings,
                 customer_data, alert_data, network_findings or {},
@@ -64,6 +75,12 @@ Provide your assessment as structured JSON."""
 
         return assessment
 
+    @tool(
+        "rules.risk_scoring",
+        args=lambda **kw: {"priority": kw.get("alert_data", {}).get("priority")},
+        result=lambda r: {"risk_score": r.get("risk_score"), "risk_level": r.get("risk_level"),
+                          "factors": len(r.get("risk_factors", []))},
+    )
     def _rule_based_assessment(
         self,
         research_findings: dict,
@@ -207,14 +224,17 @@ Provide your assessment as structured JSON."""
         # Cap at 100
         score = min(score, 100)
 
-        # Determine level
+        # Determine level. Bands are shared with the decision node (backend/graph/policy.py)
+        # so the recommendation and the route always agree.
+        from backend.graph.policy import ESCALATE_THRESHOLD, SAR_THRESHOLD
+
         if score >= 75:
             level = "critical"
             recommendation = "sar_required"
-        elif score >= 50:
+        elif score >= SAR_THRESHOLD:
             level = "high"
             recommendation = "sar_required"
-        elif score >= 25:
+        elif score >= ESCALATE_THRESHOLD:
             level = "medium"
             recommendation = "escalate"
         else:

@@ -1,5 +1,8 @@
 """
-SENTINEL Seed Script - Generates realistic financial crime investigation data.
+SENTINEL Seed Script - Generates SYNTHETIC financial crime investigation data.
+
+Every person, company, bank and transaction here is invented for the demo. Any
+resemblance to a real person or organisation is coincidental.
 
 Creates customers, transactions with known typologies (structuring, layering,
 round-tripping, rapid movement), alerts, and triggers investigations.
@@ -36,31 +39,33 @@ CORPORATE_NAMES = [
     "Golden Gate Import-Export Ltd", "Neptune Maritime Solutions",
 ]
 
+# All institutions below are invented. No real bank, company or client appears in the
+# seed data. See docs/DATA.md for provenance.
 BANKS = [
-    "First Bank of Nigeria", "Zenith Bank", "GTBank", "Access Bank",
-    "UBA", "Stanbic IBTC", "Standard Chartered Nigeria",
-    "Fidelity Bank", "FCMB", "Wema Bank",
+    "Lagoon Commercial Bank", "Harmattan Trust Bank", "Niger Delta Savings Bank",
+    "Savanna Merchant Bank", "Kola Nut Microfinance", "Atlantic Coast Bank",
+    "Plateau Cooperative Bank", "Sahel Union Bank", "Baobab Capital Bank", "Okra Street Bank",
 ]
 
 INTERNATIONAL_BANKS = [
-    ("HSBC", "GB"), ("Deutsche Bank", "DE"), ("JP Morgan Chase", "US"),
-    ("Barclays", "GB"), ("BNP Paribas", "FR"), ("Credit Suisse", "CH"),
-    ("Bank of China", "CN"), ("Dubai Islamic Bank", "AE"),
-    ("First Abu Dhabi Bank", "AE"), ("Banco Santander", "ES"),
+    ("Northbridge Bank", "GB"), ("Rhinegate Bank", "DE"), ("Hudson Pier Bank", "US"),
+    ("Thamesway Bank", "GB"), ("Seine Credit", "FR"), ("Alpine Ledger Bank", "CH"),
+    ("Pearl River Trade Bank", "CN"), ("Gulf Crescent Bank", "AE"),
+    ("Falcon Harbour Bank", "AE"), ("Iberia Coast Bank", "ES"),
 ]
 
 HIGH_RISK_COUNTERPARTIES = [
-    ("Al-Rashid Trading", "SY", "Bank of Syria"),
-    ("Pyongyang Commerce", "KP", "Foreign Trade Bank"),
-    ("Kabul Minerals", "AF", "Da Afghanistan Bank"),
+    ("Desert Lantern Trading", "SY", "Synthetic Bank SY"),
+    ("Northern Star Commerce", "KP", "Synthetic Bank KP"),
+    ("Hindu Kush Minerals", "AF", "Synthetic Bank AF"),
 ]
 
 LEGITIMATE_COUNTERPARTIES = [
-    ("Dangote Industries", "NG"), ("MTN Nigeria", "NG"), ("Shell Nigeria", "NG"),
-    ("Unilever West Africa", "GB"), ("Nestle Nigeria", "CH"),
-    ("Microsoft Nigeria", "US"), ("Amazon Web Services", "US"),
-    ("Toyota Nigeria", "JP"), ("Samsung Electronics", "KR"),
-    ("Huawei Technologies", "CN"),
+    ("Savanna Cement Industries", "NG"), ("Bright Signal Telecom", "NG"), ("Delta Basin Energy", "NG"),
+    ("Coastline Consumer Goods", "GB"), ("Alpine Foods West Africa", "CH"),
+    ("Cloudpeak Software", "US"), ("Nimbus Hosting Services", "US"),
+    ("Sunrise Motors", "JP"), ("Hanbit Electronics", "KR"),
+    ("Jade Network Equipment", "CN"),
 ]
 
 CHANNELS = ["online", "branch", "mobile", "atm", "swift"]
@@ -72,7 +77,7 @@ ALERT_DESCRIPTIONS = {
     "rapid_movement": "Large inbound wire immediately followed by outbound transfer within 24 hours. Account used as pass-through.",
     "pep_screening": "Customer identified as associate of Politically Exposed Person. Enhanced due diligence required per CBN regulations.",
     "high_risk_jurisdiction": "Transaction involving FATF-listed high-risk jurisdiction detected. Customer has multiple connections to sanctioned countries.",
-    "sanctions_match": "Potential sanctions list match detected during periodic screening. Customer name closely matches OFAC SDN entry.",
+    "sanctions_match": "Potential sanctions list match detected during periodic screening. Customer name closely matches an entry on the (synthetic) sanctions list.",
     "unusual_volume": "Transaction volume increased 400% compared to 6-month average. No corresponding change in business profile.",
 }
 
@@ -376,7 +381,7 @@ async def seed_database():
             kyc_data={
                 "registration_number": "RC-987654",
                 "incorporation_date": "2019-01-15",
-                "directors": ["Emeka Adeyemi", "Chen Wei", "Ahmed Al-Rashidi"],
+                "directors": ["Emeka Adeyemi", "Chen Wei", "Tomas Reyvald"],
                 "beneficial_owner": "Emeka Adeyemi",
                 "business_type": "Oil & Gas Services",
                 "annual_turnover": "NGN 500,000,000",
@@ -439,7 +444,7 @@ async def seed_database():
         # --- Scenario 5: PEP associate ---
         print("[5/8] Creating PEP associate...")
         c5 = Customer(
-            name="Ngozi Obi-Eze",
+            name="Chidera Lanwick",
             customer_type="individual",
             jurisdiction="NG",
             risk_rating="unrated",
@@ -508,7 +513,7 @@ async def seed_database():
         # --- Scenario 8: Sanctions near-match ---
         print("[8/8] Creating sanctions screening case...")
         c8 = Customer(
-            name="Ahmad Al-Rashidi",
+            name="Idris Valcourt Amani",
             customer_type="individual",
             jurisdiction="AE",
             risk_rating="unrated",
@@ -645,10 +650,10 @@ async def seed_database():
         print(f"  2. Crystal Petroleum    - International layering network")
         print(f"  3. Adebayo Okonkwo      - Round-tripping + expired ID")
         print(f"  4. Golden Gate I/E      - Rapid movement / pass-through")
-        print(f"  5. Ngozi Obi-Eze        - PEP associate screening")
+        print(f"  5. Chidera Lanwick      - PEP associate screening")
         print(f"  6. Sahara Energy        - High-risk jurisdiction exposure")
         print(f"  7. Yetunde Bakare       - Clean customer (low risk)")
-        print(f"  8. Ahmad Al-Rashidi     - Sanctions near-match")
+        print(f"  8. Idris Valcourt Amani - Sanctions near-match")
         print(f"\nRun investigations via API: POST /api/v1/alerts/ or use the dashboard")
 
 

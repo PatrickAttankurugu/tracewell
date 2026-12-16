@@ -1,6 +1,6 @@
 """Unit tests for the deterministic typology-detection engine.
 
-These cover the rule-based core that runs regardless of LLM availability — the
+These cover the rule-based core that runs regardless of LLM availability: the
 part that must be correct and explainable for a compliance product. No DB or
 network access required.
 """
