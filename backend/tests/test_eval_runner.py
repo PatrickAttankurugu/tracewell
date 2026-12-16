@@ -173,3 +173,17 @@ def test_llm_error_and_parse_error_fall_back():
     # Deterministic findings survive the LLM failures.
     assert "doc:name_mismatch" in case["actual"]["findings"]
     assert case["metrics"]["llm_errors"] == 2
+
+
+def test_budget_stops_a_paid_run_before_the_next_case():
+    import asyncio
+
+    from backend.agents.llm import ScriptedProvider
+    from backend.eval.runner import run_eval
+
+    # Scripted calls are priced (estimated tokens), so a tiny budget stops after case one.
+    result = asyncio.run(run_eval(ScriptedProvider(), "scripted", ["C01", "C02", "C03"], max_cost_usd=0.000001))
+    assert len(result["cases"]) == 1
+    assert result["run"]["stopped_early"].startswith("budget")
+    full = asyncio.run(run_eval(ScriptedProvider(), "scripted", ["C01", "C02"], max_cost_usd=100))
+    assert len(full["cases"]) == 2 and full["run"]["stopped_early"] is None

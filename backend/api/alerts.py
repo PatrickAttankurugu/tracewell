@@ -10,6 +10,7 @@ from backend.models.alert import Alert
 from backend.models.customer import Customer
 from backend.models.investigation import Investigation, InvestigationStatus
 from backend.schemas.alert import AlertCreate, AlertResponse, AlertList
+from backend.services.rate_limit import llm_rate_limit
 
 router = APIRouter(prefix="/api/v1/alerts", tags=["Alerts"])
 
@@ -21,7 +22,8 @@ async def _run_investigation_background(investigation_id: UUID):
         await run_investigation(investigation_id, db)
 
 
-@router.post("/", response_model=AlertResponse, status_code=201)
+@router.post("/", response_model=AlertResponse, status_code=201,
+             dependencies=[Depends(llm_rate_limit)])
 async def create_alert(
     alert_in: AlertCreate,
     background_tasks: BackgroundTasks,

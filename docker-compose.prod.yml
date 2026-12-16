@@ -35,8 +35,17 @@ services:
     environment:
       - DATABASE_URL=postgresql+asyncpg://sentinel:${POSTGRES_PASSWORD:-sentinel}@db:5432/sentinel
       - REDIS_URL=redis://redis:6379/0
+      - LLM_PROVIDER=${LLM_PROVIDER:-anthropic}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-sonnet-5-5}
+      - ANTHROPIC_EFFORT=${ANTHROPIC_EFFORT:-medium}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+      - LLM_RATE_LIMIT_PER_IP=${LLM_RATE_LIMIT_PER_IP:-5}
+      - LLM_RATE_LIMIT_WINDOW_SECONDS=${LLM_RATE_LIMIT_WINDOW_SECONDS:-3600}
+      - LLM_DAILY_CAP=${LLM_DAILY_CAP:-200}
+      # The backend is reachable only through Caddy, which sets X-Forwarded-For.
+      - TRUST_PROXY_HEADERS=true
       - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
       # Comma-separated or JSON list, e.g. https://sentinel.example.com
       - CORS_ORIGINS=${CORS_ORIGINS:?set CORS_ORIGINS to the public frontend origin}

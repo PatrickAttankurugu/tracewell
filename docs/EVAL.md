@@ -50,10 +50,13 @@ Modes:
 |---|---|---|
 | `fallback` | No model. Every agent uses its deterministic path. | Quality of the rule engines, the decision policy and the graph. |
 | `scripted` | A fake LLM with canned replies, no network. | That tracing, token and cost accounting, fallback recording and the SAR checks work. Not a quality number. |
-| `gemini` | Real Gemini calls (needs `GEMINI_API_KEY`). | The model's effect on dispositions, SAR quality, cost and latency. |
+| `anthropic` | Real Claude calls (needs `ANTHROPIC_API_KEY`; model from `--model` or `ANTHROPIC_MODEL`, effort from `--effort` or `ANTHROPIC_EFFORT`). | The model's effect on dispositions, SAR quality, cost and latency. |
+| `gemini` | Real Gemini calls (needs `GEMINI_API_KEY`). | The same, for Gemini. |
 
 `--fail-agents RiskAssessmentAgent` (scripted mode) forces errors to exercise the
-fallbacks. Results go to `backend/eval/results/<name>.json`; the dashboard at
+fallbacks. `--max-cost-usd 4` stops a paid run before the next case when the spend so
+far plus the costliest case so far would pass the budget, and records why in
+`run.stopped_early`. Results go to `backend/eval/results/<name>.json`; the dashboard at
 `/evaluation` reads them and shows each case's trace step by step.
 
 ## Scoring
@@ -97,7 +100,17 @@ After the fixes the same path passes 11 of 16. Both runs are kept in
 development-set number, not a held-out one. The next step is a second case set written
 by someone else and run once.
 
+## Claude run (16 Dec 2026)
+
+`claude-sonnet-5-5` at effort medium passed 13 of 16 cases (SAR recall 100%, false SAR
+rate 22.2%, no fallbacks), at $0.135 and 50 s per investigation on average, $2.16 for the
+run (`backend/eval/results/anthropic.json`). The model's scores fixed the four typology
+escalations listed below; the two PEP cases (C06, C07) went to a SAR draft where a human
+review is expected. The caveat above applies: this is a development-set number.
+
 ## Remaining failures, left as found
+
+On the rule path:
 
 - C02, C03, C09, C10: structuring, pass-through and round-tripping are detected, but the
   rule scorer gives them 30 to 40 points, so they escalate to a human instead of drafting

@@ -48,12 +48,21 @@ about 2 GB, so add swap on a 1 to 2 GB machine.
    POSTGRES_PASSWORD=<long random string>
    SECRET_KEY=<long random string>
    CORS_ORIGINS=https://sentinel.patrickattankurugu.com
-   GEMINI_API_KEY=
-   GEMINI_MODEL=gemini-2.5-flash
+   LLM_PROVIDER=anthropic
+   ANTHROPIC_API_KEY=
+   ANTHROPIC_MODEL=claude-sonnet-5-5
+   LLM_RATE_LIMIT_PER_IP=5
+   LLM_RATE_LIMIT_WINDOW_SECONDS=3600
+   LLM_DAILY_CAP=200
    EOF
    ```
-   Leave `GEMINI_API_KEY` empty to run on the deterministic fallbacks (no cost). Set it
-   to turn on the model; consider a spending cap on the Google AI Studio project first.
+   Leave `ANTHROPIC_API_KEY` empty to run on the deterministic fallbacks (no cost). Set it
+   to turn on Claude; set a spend limit on the Anthropic Console workspace first. The
+   rate limit and daily cap apply to the endpoints that can call a model (new alert,
+   re-run, SAR draft, Copilot). At the measured eval cost (see the main README) the
+   default daily cap of 200 bounds the worst case to roughly 200 investigations a day;
+   lower it for a cheaper ceiling. `docker-compose.prod.yml` sets
+   `TRUST_PROXY_HEADERS=true` because the backend is only reachable through Caddy.
 7. **Start the stack.**
    ```bash
    docker compose -f docker-compose.prod.yml up -d --build
@@ -88,7 +97,7 @@ The dashboard reads `backend/eval/results/*.json`, which ship in the backend ima
 To add a real-model run, run it locally or in CI, commit the result file, and redeploy:
 
 ```bash
-GEMINI_API_KEY=... python -m backend.eval.run --llm gemini
+ANTHROPIC_API_KEY=... python -m backend.eval.run --llm anthropic --out anthropic --max-cost-usd 4
 ```
 
 ## Option B: free hosting, split frontend and backend

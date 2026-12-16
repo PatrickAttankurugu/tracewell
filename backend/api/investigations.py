@@ -14,6 +14,7 @@ from backend.schemas.investigation import (
     InvestigationDetail,
     InvestigationList,
 )
+from backend.services.rate_limit import llm_rate_limit
 
 router = APIRouter(prefix="/api/v1/investigations", tags=["Investigations"])
 
@@ -131,7 +132,7 @@ async def _rerun(investigation_id: UUID):
         await run_investigation(investigation_id, db)
 
 
-@router.post("/{investigation_id}/run")
+@router.post("/{investigation_id}/run", dependencies=[Depends(llm_rate_limit)])
 async def run_investigation_endpoint(
     investigation_id: UUID, background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),

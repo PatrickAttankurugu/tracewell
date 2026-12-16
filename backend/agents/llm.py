@@ -3,11 +3,15 @@
 Agents never call a vendor SDK directly. They ask ``get_provider()`` for the active
 provider, which is one of:
 
-* ``GeminiProvider``: the real model (google-genai), used when GEMINI_API_KEY is set.
+* ``AnthropicProvider``: Claude through the official ``anthropic`` SDK. The default:
+  used when LLM_PROVIDER is ``anthropic`` (the default) and ANTHROPIC_API_KEY is set.
+* ``GeminiProvider``: Gemini (google-genai), used when LLM_PROVIDER is ``gemini`` and
+  GEMINI_API_KEY is set.
 * ``ScriptedProvider``: a deterministic fake for tests and pipeline checks. It returns
   canned or computed responses per agent and can inject failures, so the eval runner,
   trace capture and fallback paths can be verified without a paid call.
-* ``None``: no model configured. Every agent then runs its deterministic fallback.
+* ``None``: no model configured (LLM_PROVIDER is ``none`` or the selected provider has
+  no key). Every agent then runs its deterministic fallback.
 
 The eval runner overrides the provider for one run with ``use_provider()``.
 """
@@ -23,10 +27,20 @@ from typing import Callable, Protocol
 
 from backend.config import settings
 
-# USD per 1M tokens (input, output). Thinking tokens are billed as output on Gemini 2.5.
-# Check https://ai.google.dev/gemini-api/docs/pricing before quoting a cost; these are
-# list prices for the paid tier and change over time.
+# USD per 1M tokens (input, output), list prices. Thinking tokens are billed as output
+# on both vendors and are included in the output counts the APIs report. Prices change:
+# check https://platform.claude.com/docs/en/about-claude/pricing and
+# https://ai.google.dev/gemini-api/docs/pricing before quoting a cost.
 PRICING_USD_PER_M: dict[str, tuple[float, float]] = {
+    # Anthropic first-party API rates (Claude Haiku 5.5: prompts up to 100K tokens).
+    "claude-opus-5-5": (4.00, 20.00),
+    "claude-opus-5": (5.00, 25.00),
+    "claude-opus-4-8": (5.00, 25.00),
+    "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-sonnet-5": (2.00, 10.00),
+    "claude-sonnet-4-6": (3.00, 15.00),
+    "claude-haiku-5-5": (0.10, 0.50),
+    "claude-haiku-4-5": (1.00, 5.00),
     "gemini-2.5-flash": (0.30, 2.50),
     "gemini-2.5-flash-lite": (0.10, 0.40),
     "gemini-2.0-flash": (0.10, 0.40),
@@ -36,6 +50,12 @@ PRICING_USD_PER_M: dict[str, tuple[float, float]] = {
 
 def estimate_cost_usd(model: str, input_tokens: int, output_tokens: int) -> float | None:
     price = PRICING_USD_PER_M.get(model)
+    if price is None and model:
+        # Dated or suffixed ids (for example "claude-sonnet-4-6-20260101") price as
+        # their longest known prefix.
+        matches = [k for k in PRICING_USD_PER_M if model.startswith(k + "-")]
+        if matches:
+            price = PRICING_USD_PER_M[max(matches, key=len)]
     if price is None:
         return None
     return round((input_tokens * price[0] + output_tokens * price[1]) / 1_000_000, 6)
@@ -111,6 +131,92 @@ class GeminiProvider:
         raise last_err if last_err else RuntimeError("LLM call failed")
 
 
+JSON_INSTRUCTION = (
+    "\n\nReturn exactly one JSON object and nothing else: no prose before or after it "
+    "and no markdown code fences."
+)
+
+
+class LLMRefusal(RuntimeError):
+    """The model declined the request (stop_reason ``refusal``)."""
+
+
+def extract_json_text(text: str) -> str:
+    """Return the JSON object inside a model reply. Strips markdown code fences and any
+    prose around the outermost braces; returns the input unchanged when no object is
+    found, so the caller's parser reports the failure."""
+    t = (text or "").strip()
+    if t.startswith("```"):
+        t = t.split("\n", 1)[1] if "\n" in t else ""
+        if t.rstrip().endswith("```"):
+            t = t.rstrip()[:-3]
+        t = t.strip()
+    if t.startswith("{"):
+        return t
+    start, end = t.find("{"), t.rfind("}")
+    if start != -1 and end > start:
+        return t[start:end + 1]
+    return t
+
+
+class AnthropicProvider:
+    """Claude through the official SDK (``anthropic.AsyncAnthropic``).
+
+    * Thinking: left to the model's default (adaptive on current models); depth is set
+      with ``output_config.effort`` (ANTHROPIC_EFFORT).
+    * JSON mode: the agents' system prompts already ask for JSON; this adds a one-line
+      instruction and strips code fences before the agent parses the reply.
+    * Refusals: the server-side fallback beta (``fallbacks: "default"``) is on by
+      default, so a policy decline is re-run on a fallback model in the same call. A
+      refusal that survives it raises ``LLMRefusal`` and the agent uses its rule path.
+    * Retries on 429, 5xx and connection errors are left to the SDK (``max_retries``).
+    * Cost is priced from ``response.model``, the model that served the reply.
+    """
+
+    name = "anthropic"
+    FALLBACK_BETA = "server-side-fallback-2026-07-01"
+
+    def __init__(self, api_key: str, model: str, effort: str | None = None,
+                 max_tokens: int | None = None, use_fallbacks: bool | None = None):
+        from anthropic import AsyncAnthropic
+
+        self.model = model
+        self.effort = effort if effort is not None else settings.ANTHROPIC_EFFORT
+        self.max_tokens = max_tokens or settings.ANTHROPIC_MAX_TOKENS
+        self.use_fallbacks = settings.ANTHROPIC_FALLBACKS if use_fallbacks is None else use_fallbacks
+        self._client = AsyncAnthropic(api_key=api_key, max_retries=max(0, settings.LLM_MAX_RETRIES))
+        self._semaphore = asyncio.Semaphore(max(1, settings.LLM_MAX_CONCURRENCY))
+
+    async def generate(self, agent: str, system: str, prompt: str, json_mode: bool) -> LLMResult:
+        kwargs: dict = {
+            "model": self.model,
+            "max_tokens": self.max_tokens,
+            "system": system + (JSON_INSTRUCTION if json_mode else ""),
+            "messages": [{"role": "user", "content": prompt}],
+        }
+        if self.effort:
+            kwargs["output_config"] = {"effort": self.effort}
+        async with self._semaphore:
+            if self.use_fallbacks:
+                response = await self._client.beta.messages.create(
+                    betas=[self.FALLBACK_BETA], fallbacks="default", **kwargs,
+                )
+            else:
+                response = await self._client.messages.create(**kwargs)
+        if response.stop_reason == "refusal":
+            details = getattr(response, "stop_details", None)
+            raise LLMRefusal(f"model declined (category={getattr(details, 'category', None)})")
+        text = "".join(b.text for b in response.content if getattr(b, "type", None) == "text")
+        if json_mode:
+            text = extract_json_text(text)
+        usage = response.usage
+        in_tok = (usage.input_tokens or 0) + (getattr(usage, "cache_creation_input_tokens", None) or 0) + (
+            getattr(usage, "cache_read_input_tokens", None) or 0
+        )
+        out_tok = usage.output_tokens or 0
+        return LLMResult(text, in_tok, out_tok, response.model or self.model)
+
+
 Responder = Callable[[str, str], str]  # (agent_name, prompt) -> response text
 
 
@@ -155,7 +261,7 @@ class ScriptedProvider:
         self,
         responses: dict[str, str | Responder | Exception] | None = None,
         fail_agents: set[str] | None = None,
-        price_as: str = "gemini-2.5-flash",
+        price_as: str = "claude-sonnet-5-5",
     ):
         self.model = price_as
         self._responses: dict[str, str | Responder | Exception] = dict(_default_responses())
@@ -182,7 +288,17 @@ class ScriptedProvider:
 
 _UNSET = object()
 _provider_override: ContextVar[object] = ContextVar("sentinel_llm_provider", default=_UNSET)
-_default_provider: GeminiProvider | None = None
+_default_provider: LLMProvider | None = None
+
+
+def build_default_provider() -> LLMProvider | None:
+    """Build the provider named by LLM_PROVIDER, or None when it has no key."""
+    choice = (settings.LLM_PROVIDER or "none").strip().lower()
+    if choice == "anthropic" and settings.ANTHROPIC_API_KEY:
+        return AnthropicProvider(settings.ANTHROPIC_API_KEY, settings.ANTHROPIC_MODEL)
+    if choice == "gemini" and settings.GEMINI_API_KEY:
+        return GeminiProvider(settings.GEMINI_API_KEY, settings.GEMINI_MODEL)
+    return None
 
 
 def get_provider() -> LLMProvider | None:
@@ -190,10 +306,8 @@ def get_provider() -> LLMProvider | None:
     if override is not _UNSET:
         return override  # type: ignore[return-value]
     global _default_provider
-    if not settings.GEMINI_API_KEY:
-        return None
     if _default_provider is None:
-        _default_provider = GeminiProvider(settings.GEMINI_API_KEY, settings.GEMINI_MODEL)
+        _default_provider = build_default_provider()
     return _default_provider
 
 

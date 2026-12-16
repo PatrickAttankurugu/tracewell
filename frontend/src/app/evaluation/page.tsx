@@ -221,7 +221,8 @@ export default function EvaluationPage() {
     listEvalRuns()
       .then((r) => {
         setRuns(r.runs);
-        const preferred = r.runs.find((x) => x.name === "fallback") ?? r.runs[0];
+        const preferred =
+          r.runs.find((x) => x.name === "anthropic") ?? r.runs.find((x) => x.name === "fallback") ?? r.runs[0];
         if (preferred) setSelected(preferred.name);
       })
       .catch((e) => setError(e instanceof Error ? e.message : "Failed to load runs"));

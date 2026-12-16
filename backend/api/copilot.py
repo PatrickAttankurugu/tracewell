@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.database import get_db
 from backend.services.copilot import run_copilot
+from backend.services.rate_limit import llm_rate_limit
 
 router = APIRouter(prefix="/api/v1/copilot", tags=["Copilot"])
 
@@ -18,7 +19,7 @@ class ChatRequest(BaseModel):
     history: list[ChatTurn] = []
 
 
-@router.post("/chat")
+@router.post("/chat", dependencies=[Depends(llm_rate_limit)])
 async def chat(req: ChatRequest, db: AsyncSession = Depends(get_db)):
     """Ask the SENTINEL Copilot a compliance question (agentic tool-calling)."""
     return await run_copilot(

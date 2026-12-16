@@ -14,6 +14,7 @@ Redis), records a full trace per case, and scores:
 Usage (from the repo root):
     python -m backend.eval.run --llm fallback   # deterministic path only, no model
     python -m backend.eval.run --llm scripted   # fake LLM, verifies the pipeline
+    python -m backend.eval.run --llm anthropic --max-cost-usd 4   # Claude, needs ANTHROPIC_API_KEY
     python -m backend.eval.run --llm gemini     # real model, needs GEMINI_API_KEY
 """
 from __future__ import annotations
@@ -350,16 +351,40 @@ async def run_case(case: dict, common_tools: list[dict]) -> dict:
     return result
 
 
+def _unpriced_calls(case_result: dict) -> int:
+    """LLM calls that used tokens but have no price (unknown model id)."""
+    calls = [c for step in case_result.get("trace", {}).get("steps", []) for c in step.get("llm_calls", [])]
+    return sum(1 for c in calls
+               if c.get("cost_usd") is None and (c.get("input_tokens") or c.get("output_tokens")))
+
+
 async def run_eval(provider: LLMProvider | None, mode: str, case_ids: list[str] | None = None,
-                   case_file: dict | None = None) -> dict:
+                   case_file: dict | None = None, max_cost_usd: float | None = None) -> dict:
+    """Run the cases in order. With ``max_cost_usd``, stop before a case when the spend
+    so far plus the costliest case so far would pass the budget, and stop at once if a
+    call cannot be priced (the budget could not be enforced)."""
     case_file = case_file or load_case_file()
     cases = [c for c in case_file["cases"] if not case_ids or c["id"] in case_ids]
     common = case_file.get("common_required_tool_calls", [])
     started = datetime.now(timezone.utc)
     results = []
+    stopped_early = None
+    spent, costliest = 0.0, 0.0
     with use_provider(provider):
         for case in cases:
-            results.append(await run_case(case, common))
+            if max_cost_usd is not None and spent + costliest > max_cost_usd:
+                stopped_early = (f"budget: spent ${spent:.4f}, next case could cost about "
+                                 f"${costliest:.4f}, budget ${max_cost_usd:.2f}; "
+                                 f"{len(cases) - len(results)} case(s) not run")
+                break
+            result = await run_case(case, common)
+            results.append(result)
+            case_cost = result["metrics"]["cost_usd"] or 0.0
+            spent += case_cost
+            costliest = max(costliest, case_cost)
+            if max_cost_usd is not None and _unpriced_calls(result):
+                stopped_early = f"budget: case {case['id']} made LLM calls with no known price"
+                break
     return {
         "run": {
             "mode": mode,
@@ -368,9 +393,12 @@ async def run_eval(provider: LLMProvider | None, mode: str, case_ids: list[str] 
             "case_set": case_file.get("name"),
             "started_at": started.isoformat(),
             "git_sha": _git_sha(),
+            "max_cost_usd": max_cost_usd,
+            "stopped_early": stopped_early,
             "note": {
                 "fallback": "No LLM. Every agent runs its deterministic path. These numbers measure the rule engines and the graph, not a model.",
                 "scripted": "Fake LLM with canned responses (risk agent returns no score, so the rule scorer decides). Verifies tracing, token and cost accounting and fallback recording. Quality numbers here are not a model measurement; token counts are estimates (chars/4) and cost is priced as the named model.",
+                "anthropic": "Real Claude calls through the Anthropic SDK. Token counts come from the API usage field (output includes thinking); cost uses Anthropic list prices for the model that served each call.",
                 "gemini": "Real Gemini calls. Token counts come from the API usage metadata.",
             }.get(mode, ""),
         },
