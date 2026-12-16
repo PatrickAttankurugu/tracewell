@@ -33,3 +33,6 @@ Thumbs.db
 
 # Docker
 pgdata/
+
+# Eval runs produced in CI
+backend/eval/results/ci-*.json

@@ -40,7 +40,7 @@ export default function Copilot() {
         mode: res.mode,
       }]);
     } catch {
-      setMessages((prev) => [...prev, { role: "assistant", content: "Sorry — I couldn't reach the analysis backend. Please try again." }]);
+      setMessages((prev) => [...prev, { role: "assistant", content: "Sorry, I couldn't reach the analysis backend. Please try again." }]);
     } finally {
       setBusy(false);
     }

@@ -1,0 +1,24 @@
+# Caddy reverse proxy for SENTINEL. Caddy gets and renews the TLS certificate itself.
+# The hostname comes from SENTINEL_HOSTNAME in the environment.
+{$SENTINEL_HOSTNAME} {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8077
+	}
+	handle /ws/* {
+		reverse_proxy 127.0.0.1:8077
+	}
+	handle /health {
+		reverse_proxy 127.0.0.1:8077
+	}
+	handle /docs* {
+		reverse_proxy 127.0.0.1:8077
+	}
+	handle /openapi.json {
+		reverse_proxy 127.0.0.1:8077
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3077
+	}
+}

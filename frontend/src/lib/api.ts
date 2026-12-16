@@ -122,9 +122,13 @@ export async function getSimilarCases(investigationId: string) {
   );
 }
 
-// Evaluation
-export async function getTypologyEval() {
-  return fetchAPI<import("@/types").EvaluationResult>("/api/v1/evaluation/typology-engine");
+// Agent eval
+export async function listEvalRuns() {
+  return fetchAPI<{ runs: import("@/types").EvalRunListItem[] }>("/api/v1/evaluation/runs");
+}
+
+export async function getEvalRun(name: string) {
+  return fetchAPI<import("@/types").EvalRun>(`/api/v1/evaluation/runs/${encodeURIComponent(name)}`);
 }
 
 // Copilot

@@ -581,7 +581,7 @@ export default function InvestigationDetailPage() {
               Risk Score Attribution
             </h3>
             <p className="text-xs text-gray-500 mb-4">
-              How each weighted factor accumulates into the composite risk score — the explainability
+              How each weighted factor accumulates into the composite risk score: the explainability
               view an auditor needs to see exactly why this case scored as it did.
             </p>
             <RiskWaterfall
@@ -670,7 +670,7 @@ export default function InvestigationDetailPage() {
         </div>
       )}
 
-      {/* Similar past cases — semantic precedent matching */}
+      {/* Similar past cases: semantic precedent matching */}
       {similar && similar.similar.length > 0 && (
         <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-5">
           <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-1 flex items-center gap-2">
@@ -678,7 +678,7 @@ export default function InvestigationDetailPage() {
             Similar Past Cases
           </h3>
           <p className="text-[11px] text-gray-500 mb-4">
-            Precedent matching via {similar.method === "gemini-embeddings" ? "Gemini embeddings" : "lexical similarity"} — cases with comparable risk profiles.
+            Precedent matching via {similar.method === "gemini-embeddings" ? "Gemini embeddings" : "lexical similarity"}: cases with comparable risk profiles.
           </p>
           <div className="space-y-2">
             {similar.similar.map((s) => (
@@ -686,7 +686,7 @@ export default function InvestigationDetailPage() {
                 className="flex items-center justify-between p-3 rounded-lg border border-gray-100 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
                 <div>
                   <p className="text-sm font-medium text-gray-900 dark:text-gray-200">{s.customer_name}</p>
-                  <p className="text-xs text-gray-500">risk {s.risk_score ?? "—"}/100 · {s.risk_level ?? "—"}</p>
+                  <p className="text-xs text-gray-500">risk {s.risk_score ?? "n/a"}/100 · {s.risk_level ?? "n/a"}</p>
                 </div>
                 <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 dark:bg-indigo-900/30 px-2 py-1 rounded-full">
                   {Math.round(s.similarity * 100)}% match
@@ -697,7 +697,7 @@ export default function InvestigationDetailPage() {
         </div>
       )}
 
-      {/* Case notes — analyst journal (compliance system of record) */}
+      {/* Case notes: analyst journal (compliance system of record) */}
       <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-5">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
           <MessageSquarePlus size={16} className="text-blue-600" />

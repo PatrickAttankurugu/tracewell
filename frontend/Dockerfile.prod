@@ -1,4 +1,4 @@
-# Production image — multi-stage Next.js standalone build
+# Production image: multi-stage Next.js standalone build
 FROM node:20-alpine AS deps
 WORKDIR /app
 COPY package*.json ./

@@ -20,7 +20,7 @@ const navItems = [
   { href: "/investigations", label: "Investigations", icon: Search },
   { href: "/network", label: "Network Graph", icon: Network },
   { href: "/sar", label: "SAR Queue", icon: FileText },
-  { href: "/evaluation", label: "Model Evaluation", icon: Gauge },
+  { href: "/evaluation", label: "Agent Eval", icon: Gauge },
   { href: "/alerts", label: "Alerts", icon: AlertTriangle },
   { href: "/customers", label: "Customers", icon: Users },
 ];

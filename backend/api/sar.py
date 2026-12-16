@@ -16,6 +16,7 @@ from backend.models.alert import Alert
 from backend.models.finding import Finding
 from backend.models.audit_log import AuditLog
 from backend.schemas.sar import SARResponse, SARUpdate
+from backend.services.rate_limit import llm_rate_limit
 
 router = APIRouter(prefix="/api/v1/sar", tags=["SAR"])
 
@@ -50,7 +51,8 @@ async def get_sar(sar_id: UUID, db: AsyncSession = Depends(get_db)):
     return sar
 
 
-@router.post("/generate/{investigation_id}", response_model=SARResponse)
+@router.post("/generate/{investigation_id}", response_model=SARResponse,
+             dependencies=[Depends(llm_rate_limit)])
 async def generate_sar(investigation_id: UUID, db: AsyncSession = Depends(get_db)):
     """Draft a SAR from a completed investigation's findings using the SAR agent.
 

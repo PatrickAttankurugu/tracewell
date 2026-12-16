@@ -1,6 +1,7 @@
-# Production stack. App ports bind to 127.0.0.1 only; nginx terminates TLS and
-# reverse-proxies the public subdomain to these. db/redis stay on the internal
-# network with no host ports. Bring up with:
+# Production stack. App ports bind to 127.0.0.1 only; a reverse proxy (Caddy or nginx,
+# see deploy/README.md) terminates TLS and routes the public hostname to these.
+# db/redis stay on the internal network with no host ports. All public URLs come from
+# the environment (.env next to this file). Bring up with:
 #   docker compose -f docker-compose.prod.yml up -d --build
 services:
   db:
@@ -34,10 +35,22 @@ services:
     environment:
       - DATABASE_URL=postgresql+asyncpg://sentinel:${POSTGRES_PASSWORD:-sentinel}@db:5432/sentinel
       - REDIS_URL=redis://redis:6379/0
+      - LLM_PROVIDER=${LLM_PROVIDER:-anthropic}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-sonnet-5-5}
+      - ANTHROPIC_EFFORT=${ANTHROPIC_EFFORT:-medium}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
-      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.0-flash}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+      - LLM_RATE_LIMIT_PER_IP=${LLM_RATE_LIMIT_PER_IP:-5}
+      - LLM_RATE_LIMIT_WINDOW_SECONDS=${LLM_RATE_LIMIT_WINDOW_SECONDS:-3600}
+      - LLM_DAILY_CAP=${LLM_DAILY_CAP:-200}
+      # The backend is reachable only through Caddy, which sets X-Forwarded-For.
+      - TRUST_PROXY_HEADERS=true
       - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
-      - CORS_ORIGINS=${CORS_ORIGINS:-["https://sentinel.patrickaiafrica.com"]}
+      # Empty disables the admin endpoints (POST /api/v1/seed).
+      - ADMIN_TOKEN=${ADMIN_TOKEN:-}
+      # Comma-separated or JSON list, e.g. https://sentinel.example.com
+      - CORS_ORIGINS=${CORS_ORIGINS:?set CORS_ORIGINS to the public frontend origin}
     depends_on:
       db:
         condition: service_healthy
@@ -52,8 +65,9 @@ services:
       context: ./frontend
       dockerfile: Dockerfile.prod
       args:
-        # Empty => frontend makes same-origin /api calls (nginx routes them to backend)
-        NEXT_PUBLIC_API_URL: ""
+        # Empty => same-origin /api calls (the reverse proxy routes them to the backend).
+        # Set it only when the API lives on a different hostname.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
     ports:
       - "127.0.0.1:3077:3000"
     depends_on:

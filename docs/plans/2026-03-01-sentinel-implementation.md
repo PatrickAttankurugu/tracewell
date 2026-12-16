@@ -2,7 +2,7 @@
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
-**Goal:** Build an autonomous compliance AI system with 5 LangGraph agents, FastAPI backend, PostgreSQL/Redis, and Next.js dashboard — fully Dockerized.
+**Goal:** Build an autonomous compliance AI system with 5 LangGraph agents, FastAPI backend, PostgreSQL/Redis, and Next.js dashboard: fully Dockerized.
 
 **Architecture:** Monorepo with backend (FastAPI + LangGraph orchestrating 5 Gemini-powered agents), frontend (Next.js), PostgreSQL for persistence, Redis for caching/agent state. LangGraph manages the investigation workflow as a directed graph with parallel agent execution.
 
@@ -216,27 +216,27 @@ AsyncSession dependency via `get_db()`.
 
 **Step 2: Create alerts router**
 
-- `POST /alerts` — ingest alert, auto-create investigation, trigger LangGraph workflow
-- `GET /alerts` — list alerts with pagination/filtering
+- `POST /alerts`: ingest alert, auto-create investigation, trigger LangGraph workflow
+- `GET /alerts`: list alerts with pagination/filtering
 
 **Step 3: Create investigations router**
 
-- `GET /investigations` — list with status/risk filters
-- `GET /investigations/{id}` — full detail with findings, audit trail
-- `POST /investigations/{id}/approve` — human sign-off
-- `GET /investigations/{id}/timeline` — agent action timeline
+- `GET /investigations`: list with status/risk filters
+- `GET /investigations/{id}`: full detail with findings, audit trail
+- `POST /investigations/{id}/approve`: human sign-off
+- `GET /investigations/{id}/timeline`: agent action timeline
 
 **Step 4: Create dashboard router**
 
-- `GET /dashboard/stats` — total investigations, resolution rate, avg time, risk distribution
-- `GET /dashboard/recent` — recent activity feed
+- `GET /dashboard/stats`: total investigations, resolution rate, avg time, risk distribution
+- `GET /dashboard/recent`: recent activity feed
 
 **Step 5: Create SAR router**
 
-- `GET /sar` — list SAR drafts
-- `GET /sar/{id}` — full SAR detail
-- `POST /sar/{id}/submit` — submit after human review
-- `PUT /sar/{id}` — edit SAR narrative
+- `GET /sar`: list SAR drafts
+- `GET /sar/{id}`: full SAR detail
+- `POST /sar/{id}/submit`: submit after human review
+- `PUT /sar/{id}`: edit SAR narrative
 
 **Step 6: Create WebSocket endpoint for real-time investigation updates**
 
@@ -354,7 +354,7 @@ Searches: sanctions/watchlists (OFAC, UN, EU), PEP databases, adverse media (sim
 
 **Step 3: Create Document Agent**
 
-Uses Gemini multimodal to analyze KYC documents — extract names, dates, ID numbers, detect inconsistencies. Returns extracted data + anomaly flags.
+Uses Gemini multimodal to analyze KYC documents: extract names, dates, ID numbers, detect inconsistencies. Returns extracted data + anomaly flags.
 
 **Step 4: Create Regulatory Agent**
 
@@ -464,7 +464,7 @@ Each agent node broadcasts progress via Redis pub/sub → WebSocket.
 
 **Step 3: Add sample data seeder script**
 
-`scripts/seed.py` — creates sample customers, alerts, investigations for demo.
+`scripts/seed.py`: creates sample customers, alerts, investigations for demo.
 
 **Step 4: Test full Docker stack**
 

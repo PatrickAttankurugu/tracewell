@@ -5,6 +5,7 @@ from typing import Any
 
 from backend.agents.base import BaseAgent
 from backend.agents.prompts import SAR_AGENT_PROMPT
+from backend.services.tracing import mark_fallback, tool
 
 logger = logging.getLogger(__name__)
 
@@ -53,7 +54,10 @@ Provide the SAR as structured JSON."""
         sar_draft = await self.query_llm_json(prompt)
 
         # If LLM failed, generate a template SAR
-        if sar_draft.get("parse_error") or "narrative" not in sar_draft:
+        if sar_draft.get("parse_error") or not isinstance(sar_draft.get("narrative"), str) \
+                or not sar_draft.get("narrative", "").strip():
+            if sar_draft.get("mode") != "mock" and not sar_draft.get("parse_error"):
+                mark_fallback("llm_output_missing_fields")
             sar_draft = self._template_sar(
                 investigation_id, customer_data, alert_data, risk_assessment
             )
@@ -64,6 +68,13 @@ Provide the SAR as structured JSON."""
 
         return sar_draft
 
+    @tool(
+        "template.sar_draft",
+        args=lambda investigation_id, customer_data, alert_data, risk_assessment: {
+            "subject": customer_data.get("name"), "risk_score": risk_assessment.get("risk_score"),
+        },
+        result=lambda r: {"filing_priority": r.get("filing_priority"), "narrative_chars": len(r.get("narrative", ""))},
+    )
     def _template_sar(
         self,
         investigation_id: str,

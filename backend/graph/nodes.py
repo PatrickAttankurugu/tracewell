@@ -153,20 +153,16 @@ async def risk_assessment_node(state: InvestigationState) -> dict:
 
 
 async def decision_node(state: InvestigationState) -> dict:
-    """Route based on risk level."""
-    risk_score = state.get("risk_score", 0)
+    """Route on the shared score bands plus policy floors (see backend/graph/policy.py)."""
+    from backend.graph.policy import decide
 
-    if risk_score >= 75:
-        decision = "high"
-    elif risk_score >= 40:
-        decision = "medium"
-    else:
-        decision = "low"
+    decision, explanation = decide(state)
 
     return {
         "decision": decision,
         "status_updates": [
             {"agent": "decision", "status": "completed", "decision": decision,
+             "explanation": explanation,
              "timestamp": datetime.now(timezone.utc).isoformat()}
         ],
     }

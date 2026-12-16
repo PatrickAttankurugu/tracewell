@@ -87,7 +87,7 @@ export default function SARQueuePage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">SAR Queue</h1>
           <p className="text-sm text-gray-500 mt-1">
-            Suspicious Activity Reports — maker/checker filing workflow
+            Suspicious Activity Reports: maker/checker filing workflow
           </p>
         </div>
         <div className="flex items-center gap-2 text-sm text-gray-500">

@@ -5,6 +5,7 @@ from typing import Any
 
 from backend.agents.base import BaseAgent
 from backend.agents.prompts import REGULATORY_AGENT_PROMPT
+from backend.services.tracing import tool
 
 logger = logging.getLogger(__name__)
 
@@ -57,6 +58,15 @@ Provide your findings as structured JSON."""
 
         return findings
 
+    @tool(
+        "rules.due_diligence_level",
+        args=lambda customer_data, alert_data: {
+            "customer_type": customer_data.get("customer_type"),
+            "risk_rating": customer_data.get("risk_rating"),
+            "priority": alert_data.get("priority"),
+        },
+        result=lambda r: {"level": r.get("due_diligence_level"), "triggers": r.get("edd_triggers")},
+    )
     def _determine_due_diligence(self, customer_data: dict, alert_data: dict) -> dict:
         """Determine required due diligence level based on rules."""
         customer_type = customer_data.get("customer_type", "individual")
@@ -72,8 +82,17 @@ Provide your findings as structured JSON."""
         if alert_priority in ("high", "critical"):
             edd_triggers.append("High priority alert")
 
+        # FATF Recommendation 12: a PEP (or close associate) requires EDD on its own.
+        from backend.services.knowledge_base import KnowledgeBase
+
+        pep_hits = KnowledgeBase().search_pep(
+            customer_data.get("name", ""), customer_data.get("jurisdiction", "")
+        )
+        if pep_hits:
+            edd_triggers.append("PEP or PEP associate (FATF Recommendation 12)")
+
         # Determine level
-        if len(edd_triggers) >= 2:
+        if pep_hits or len(edd_triggers) >= 2:
             level = "EDD"
         elif len(edd_triggers) == 1 or risk_rating == "medium":
             level = "CDD"

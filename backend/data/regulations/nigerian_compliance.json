@@ -1,4 +1,5 @@
 {
+  "provenance": "Paraphrased summary of public regulatory texts, written for this demo. Not legal advice and not an official copy; check the official source before relying on any figure.",
   "source": "Nigerian Compliance Framework",
   "jurisdiction": "NG",
   "laws": [
@@ -44,6 +45,12 @@
     "non_compliance_fine_range": "NGN 2,000,000 - NGN 50,000,000",
     "individual_imprisonment_max_years": 3,
     "license_revocation": true,
-    "regulatory_bodies": ["CBN", "NFIU", "SEC", "NAICOM", "EFCC"]
+    "regulatory_bodies": [
+      "CBN",
+      "NFIU",
+      "SEC",
+      "NAICOM",
+      "EFCC"
+    ]
   }
 }

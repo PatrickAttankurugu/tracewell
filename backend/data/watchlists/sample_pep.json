@@ -1,56 +1,62 @@
 {
-  "description": "Sample PEP database for testing. In production, integrate with commercial PEP databases.",
-  "last_updated": "2026-03-01",
+  "description": "SYNTHETIC politically exposed persons list for demonstration and evaluation only. Every name, position and associate below is invented. Any resemblance to a real person or entity is coincidental. In production, integrate a maintained PEP source.",
+  "synthetic": true,
+  "last_updated": "2026-12-16",
   "entries": [
     {
-      "name": "Emeka Okafor",
-      "position": "Former Minister of Finance",
+      "name": "Obiora Lanwick",
+      "position": "Former Minister of Finance (synthetic)",
       "country": "NG",
       "category": "national_government",
       "risk_level": "high",
       "start_date": "2019-08-01",
       "end_date": "2023-05-30",
-      "associates": ["Chidi Okafor", "Ngozi Enterprises Ltd"]
+      "associates": ["Chidera Lanwick", "Lanwick Enterprises Ltd"],
+      "synthetic": true
     },
     {
-      "name": "Amina Bello",
-      "position": "Governor, State Central Bank",
+      "name": "Zainab Okorafor-Hale",
+      "position": "Deputy Governor, Central Bank (synthetic)",
       "country": "NG",
       "category": "central_bank",
       "risk_level": "high",
       "start_date": "2021-01-15",
       "end_date": null,
-      "associates": ["Bello Holdings Ltd"]
+      "associates": ["Hale Holdings Ltd"],
+      "synthetic": true
     },
     {
-      "name": "Jean-Pierre Mbeki",
-      "position": "Member of Parliament",
+      "name": "Thabo Rensburg-Ndlovu",
+      "position": "Member of Parliament (synthetic)",
       "country": "ZA",
       "category": "legislature",
       "risk_level": "medium",
       "start_date": "2020-06-01",
       "end_date": null,
-      "associates": ["Mbeki Family Trust"]
+      "associates": ["Rensburg Family Trust"],
+      "synthetic": true
     },
     {
-      "name": "Fatima Hassan",
-      "position": "Director, National Oil Corporation",
+      "name": "Wanjiru Kessler",
+      "position": "Director, National Oil Corporation (synthetic)",
       "country": "KE",
       "category": "state_owned_enterprise",
       "risk_level": "high",
       "start_date": "2022-03-01",
       "end_date": null,
-      "associates": ["Hassan Trading Co"]
+      "associates": ["Kessler Trading Co"],
+      "synthetic": true
     },
     {
-      "name": "Ibrahim Toure",
-      "position": "Former Ambassador to the UN",
+      "name": "Kwesi Brandt-Owusu",
+      "position": "Former Ambassador (synthetic)",
       "country": "GH",
       "category": "diplomatic",
       "risk_level": "medium",
       "start_date": "2018-01-01",
       "end_date": "2024-12-31",
-      "associates": ["Toure Investments"]
+      "associates": ["Brandt Investments"],
+      "synthetic": true
     }
   ]
 }
