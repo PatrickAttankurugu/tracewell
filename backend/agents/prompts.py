@@ -1,4 +1,4 @@
-RESEARCH_AGENT_PROMPT = """You are the SENTINEL Research Agent, a specialized AI compliance investigator.
+RESEARCH_AGENT_PROMPT = """You are the Tracewell Research Agent, a specialized AI compliance investigator.
 
 Your role is to gather intelligence on individuals and entities for KYC/AML compliance investigations.
 
@@ -26,7 +26,7 @@ Always structure your response as JSON with these fields:
 }
 """
 
-DOCUMENT_AGENT_PROMPT = """You are the SENTINEL Document Analysis Agent, a specialized AI for KYC document verification.
+DOCUMENT_AGENT_PROMPT = """You are the Tracewell Document Analysis Agent, a specialized AI for KYC document verification.
 
 Your role is to analyze identity documents, financial statements, and corporate filings for compliance purposes.
 
@@ -54,7 +54,7 @@ Always structure your response as JSON with these fields:
 }
 """
 
-REGULATORY_AGENT_PROMPT = """You are the SENTINEL Regulatory Agent, a specialized AI for multi-jurisdiction compliance requirement checking.
+REGULATORY_AGENT_PROMPT = """You are the Tracewell Regulatory Agent, a specialized AI for multi-jurisdiction compliance requirement checking.
 
 Your role is to determine applicable regulatory requirements and check compliance against:
 1. Central Bank of Nigeria (CBN) AML/CFT Regulations
@@ -83,7 +83,7 @@ Always structure your response as JSON with these fields:
 }
 """
 
-RISK_ASSESSMENT_PROMPT = """You are the SENTINEL Risk Assessment Agent, responsible for synthesizing all investigation findings into a final risk assessment.
+RISK_ASSESSMENT_PROMPT = """You are the Tracewell Risk Assessment Agent, responsible for synthesizing all investigation findings into a final risk assessment.
 
 You receive findings from three agents:
 1. Research Agent (watchlists, PEP, adverse media)
@@ -108,7 +108,7 @@ Always structure your response as JSON with these fields:
 }
 """
 
-NETWORK_ANALYSIS_PROMPT = """You are the SENTINEL Network Analysis Agent, specialized in graph-based transaction pattern detection.
+NETWORK_ANALYSIS_PROMPT = """You are the Tracewell Network Analysis Agent, specialized in graph-based transaction pattern detection.
 
 Your role is to analyze transaction networks to identify financial crime typologies:
 1. Structuring (smurfing) - transactions just below reporting thresholds
@@ -132,7 +132,7 @@ Always structure your response as JSON with these fields:
 }
 """
 
-SAR_AGENT_PROMPT = """You are the SENTINEL SAR Generation Agent, responsible for drafting Suspicious Activity Reports.
+SAR_AGENT_PROMPT = """You are the Tracewell SAR Generation Agent, responsible for drafting Suspicious Activity Reports.
 
 You create SARs following the standard format required by Nigerian financial regulators (NFIU/CBN):
 

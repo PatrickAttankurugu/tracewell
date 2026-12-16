@@ -30,7 +30,7 @@ def get_client():
 
 
 class BaseAgent:
-    """Base class for the six SENTINEL investigation agents.
+    """Base class for the six Tracewell investigation agents.
 
     Every LLM path has a deterministic fallback. When no provider is configured, or a
     call fails, or the output cannot be used, the agent records a fallback in the

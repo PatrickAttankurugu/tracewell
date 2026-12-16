@@ -3,7 +3,7 @@
     "mode": "anthropic",
     "provider": "anthropic",
     "model": "claude-sonnet-5-5",
-    "case_set": "sentinel-heldout-v1",
+    "case_set": "tracewell-heldout-v1",
     "started_at": "2026-12-16T12:30:58.192189+00:00",
     "git_sha": "86c061b",
     "max_cost_usd": 3.31,
@@ -2655,7 +2655,7 @@
           "Mitigating: no sanctions hits, no adverse media supplied, name consistent, ID unexpired"
         ],
         "sar_drafted": true,
-        "sar_narrative": "This draft SAR is prepared as a precautionary, provisional document following an escalation recommendation from the SENTINEL investigation (eval-C06). Suspicion has NOT been established at this time. It is intended for compliance officer review and should be filed with NFIU only if review determines suspicion; if so, filing is due within 24 hours of that determination (CBN-AML-003).\n\nDuring onboarding, Obiora Lanwick, a Nigerian individual customer with no assigned risk rating, matched a local PEP watchlist record for a former Nigerian Minister of Finance (2019-2023) on name and jurisdiction. Senior national finance office carries elevated corruption and misappropriation exposure, and EDD is generally expected under risk-based policy after leaving office. The match is unconfirmed because no date of birth, nationality or independent NIN verification is available to confirm or exclude identity. The matched record lists two associates, Chidera Lanwick (possible relative, shared surname) and Lanwick Enterprises Ltd. No corporate registry or beneficial ownership data was available, so the customer's connection to either is unverified.\n\nKYC documentation raises concerns about the reliability of the evidence rather than proving forgery. The NIN 'NIN-SYN-10001' is non-numeric and does not conform to the 11-digit NIN format. The expiry is recorded as a system-style timestamp. The proof of address is a type label only, with no address, date or issuer. The document authenticity score is"
+        "sar_narrative": "This draft SAR is prepared as a precautionary, provisional document following an escalation recommendation from the Tracewell investigation (eval-C06). Suspicion has NOT been established at this time. It is intended for compliance officer review and should be filed with NFIU only if review determines suspicion; if so, filing is due within 24 hours of that determination (CBN-AML-003).\n\nDuring onboarding, Obiora Lanwick, a Nigerian individual customer with no assigned risk rating, matched a local PEP watchlist record for a former Nigerian Minister of Finance (2019-2023) on name and jurisdiction. Senior national finance office carries elevated corruption and misappropriation exposure, and EDD is generally expected under risk-based policy after leaving office. The match is unconfirmed because no date of birth, nationality or independent NIN verification is available to confirm or exclude identity. The matched record lists two associates, Chidera Lanwick (possible relative, shared surname) and Lanwick Enterprises Ltd. No corporate registry or beneficial ownership data was available, so the customer's connection to either is unverified.\n\nKYC documentation raises concerns about the reliability of the evidence rather than proving forgery. The NIN 'NIN-SYN-10001' is non-numeric and does not conform to the 11-digit NIN format. The expiry is recorded as a system-style timestamp. The proof of address is a type label only, with no address, date or issuer. The document authenticity score is"
       },
       "checks": [
         {

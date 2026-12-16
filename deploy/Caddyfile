@@ -1,6 +1,6 @@
-# Caddy reverse proxy for SENTINEL. Caddy gets and renews the TLS certificate itself.
-# The hostname comes from SENTINEL_HOSTNAME in the environment.
-{$SENTINEL_HOSTNAME} {
+# Caddy reverse proxy for Tracewell. Caddy gets and renews the TLS certificate itself.
+# The hostname comes from TRACEWELL_HOSTNAME in the environment.
+{$TRACEWELL_HOSTNAME} {
 	encode gzip
 
 	handle /api/* {

@@ -1,5 +1,5 @@
 """
-SENTINEL Seed Script - Generates SYNTHETIC financial crime investigation data.
+Tracewell Seed Script - Generates SYNTHETIC financial crime investigation data.
 
 Every person, company, bank and transaction here is invented for the demo. Any
 resemblance to a real person or organisation is coincidental.
@@ -320,7 +320,7 @@ def _generate_high_risk_transactions(customer_id: uuid.UUID) -> list[Transaction
 
 async def seed_database():
     """Seed the database with realistic demo data."""
-    print("SENTINEL Database Seeder")
+    print("Tracewell Database Seeder")
     print("=" * 50)
 
     async with engine.begin() as conn:
@@ -585,9 +585,9 @@ async def seed_database():
         # --- Seed analysts (case ownership / maker-checker) ---
         from sqlalchemy import select, func
         analysts = [
-            Analyst(name="Amara Okafor", email="amara.okafor@sentinel.demo", role=AnalystRole.analyst.value),
-            Analyst(name="Tunde Bakare", email="tunde.bakare@sentinel.demo", role=AnalystRole.senior_analyst.value),
-            Analyst(name="Zainab Mohammed", email="zainab.mohammed@sentinel.demo", role=AnalystRole.compliance_officer.value),
+            Analyst(name="Amara Okafor", email="amara.okafor@tracewell.demo", role=AnalystRole.analyst.value),
+            Analyst(name="Tunde Bakare", email="tunde.bakare@tracewell.demo", role=AnalystRole.senior_analyst.value),
+            Analyst(name="Zainab Mohammed", email="zainab.mohammed@tracewell.demo", role=AnalystRole.compliance_officer.value),
         ]
         for a in analysts:
             db.add(a)

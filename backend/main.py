@@ -18,13 +18,13 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("SENTINEL starting up...")
+    logger.info("Tracewell starting up...")
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     logger.info("Database tables created.")
     yield
     await engine.dispose()
-    logger.info("SENTINEL shutting down...")
+    logger.info("Tracewell shutting down...")
 
 
 app = FastAPI(

@@ -5,8 +5,8 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    APP_NAME: str = "SENTINEL"
-    DATABASE_URL: str = "postgresql+asyncpg://sentinel:sentinel@db:5432/sentinel"
+    APP_NAME: str = "Tracewell"
+    DATABASE_URL: str = "postgresql+asyncpg://tracewell:tracewell@db:5432/tracewell"
     REDIS_URL: str = "redis://redis:6379/0"
     # Which model runs the six investigation agents: "anthropic" (default), "gemini" or
     # "none". When the selected provider has no API key, the agents use their

@@ -35,7 +35,7 @@ export default function Sidebar() {
       <div className="lg:hidden fixed top-0 inset-x-0 z-40 h-14 bg-slate-900 text-white flex items-center justify-between px-4">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-xs">S</div>
-          <span className="font-bold tracking-wide">SENTINEL</span>
+          <span className="font-bold tracking-wide">Tracewell</span>
         </div>
         <button onClick={() => setOpen(true)} aria-label="Open menu" className="p-2">
           <Menu size={20} />
@@ -56,7 +56,7 @@ export default function Sidebar() {
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-sm">S</div>
             <div>
-              <h1 className="text-lg font-bold tracking-wide">SENTINEL</h1>
+              <h1 className="text-lg font-bold tracking-wide">Tracewell</h1>
               <p className="text-xs text-slate-400">Compliance AI</p>
             </div>
           </div>

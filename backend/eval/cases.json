@@ -1,5 +1,5 @@
 {
-  "name": "sentinel-heldout-v1",
+  "name": "tracewell-heldout-v1",
   "description": "Held-out agent evaluation cases. Written by hand on 16 Dec 2026, separately from backend/seed.py: different subjects, amounts, counterparties and structures, plus adversarial cases the seeder never produces (name near-misses, legitimate activity that looks like a typology, data-quality traps). Expected outcomes record what a competent AML analyst would decide from the facts in the case; they were written before the runner was executed and were not tuned to the engine's output. All people, companies and transactions are synthetic.",
   "synthetic": true,
   "dispositions": {

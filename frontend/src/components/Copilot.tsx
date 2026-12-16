@@ -53,7 +53,7 @@ export default function Copilot() {
         <button
           onClick={() => setOpen(true)}
           className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-700 transition-colors"
-          aria-label="Open SENTINEL Copilot"
+          aria-label="Open Tracewell Copilot"
         >
           <Bot size={18} />
           <span className="text-sm font-medium">Ask Copilot</span>
@@ -68,7 +68,7 @@ export default function Copilot() {
             <div className="flex items-center gap-2 text-white">
               <Bot size={18} />
               <div>
-                <p className="text-sm font-semibold leading-tight">SENTINEL Copilot</p>
+                <p className="text-sm font-semibold leading-tight">Tracewell Copilot</p>
                 <p className="text-[11px] text-blue-100">AML analyst assistant</p>
               </div>
             </div>

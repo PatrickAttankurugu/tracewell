@@ -11,7 +11,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "SENTINEL - Compliance AI Dashboard",
+  title: "Tracewell - Compliance AI Dashboard",
   description: "Autonomous compliance monitoring and investigation platform",
 };
 

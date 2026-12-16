@@ -1,4 +1,4 @@
-# Deploying SENTINEL
+# Deploying Tracewell
 
 Not deployed yet. These steps put the public-data demo on one small VM. Every public
 URL comes from environment variables; nothing in the code names a domain.
@@ -19,7 +19,7 @@ Any Ubuntu 24.04 VM with 2 vCPU and 2 GB RAM works (Hetzner CX22, a DigitalOcean
 droplet, an Azure B2s, or an Oracle Cloud free-tier Ampere VM). The Next.js build needs
 about 2 GB, so add swap on a 1 to 2 GB machine.
 
-1. **DNS.** Pick the hostname, for example `sentinel.patrickattankurugu.com`, and add an
+1. **DNS.** Pick the hostname, for example `tracewell.patrickattankurugu.com`, and add an
    A record pointing to the VM's public IP. (Not pointed yet.)
 2. **Firewall.** Allow 22, 80 and 443 only.
 3. **Install Docker and Caddy.**
@@ -37,17 +37,17 @@ about 2 GB, so add swap on a 1 to 2 GB machine.
    ```
 5. **Get the code.** The repo is private, so use a read-only deploy key:
    ```bash
-   ssh-keygen -t ed25519 -f ~/.ssh/sentinel_deploy -N ""
-   # add ~/.ssh/sentinel_deploy.pub to GitHub: repo Settings > Deploy keys (read-only)
-   GIT_SSH_COMMAND="ssh -i ~/.ssh/sentinel_deploy" git clone git@github.com:PatrickAttankurugu/sentinel-ai.git
-   cd sentinel-ai
+   ssh-keygen -t ed25519 -f ~/.ssh/tracewell_deploy -N ""
+   # add ~/.ssh/tracewell_deploy.pub to GitHub: repo Settings > Deploy keys (read-only)
+   GIT_SSH_COMMAND="ssh -i ~/.ssh/tracewell_deploy" git clone git@github.com:PatrickAttankurugu/tracewell-ai.git
+   cd tracewell-ai
    ```
 6. **Environment.** Create `.env` in the repo root:
    ```bash
    cat > .env <<'EOF'
    POSTGRES_PASSWORD=<long random string>
    SECRET_KEY=<long random string>
-   CORS_ORIGINS=https://sentinel.patrickattankurugu.com
+   CORS_ORIGINS=https://tracewell.patrickattankurugu.com
    ADMIN_TOKEN=<long random string>
    LLM_PROVIDER=anthropic
    ANTHROPIC_API_KEY=
@@ -81,7 +81,7 @@ about 2 GB, so add swap on a 1 to 2 GB machine.
 9. **Caddy.**
    ```bash
    sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
-   echo 'SENTINEL_HOSTNAME=sentinel.patrickattankurugu.com' | sudo tee /etc/default/caddy
+   echo 'TRACEWELL_HOSTNAME=tracewell.patrickattankurugu.com' | sudo tee /etc/default/caddy
    sudo mkdir -p /etc/systemd/system/caddy.service.d
    printf '[Service]\nEnvironmentFile=/etc/default/caddy\n' | sudo tee /etc/systemd/system/caddy.service.d/env.conf
    sudo systemctl daemon-reload && sudo systemctl restart caddy
@@ -93,7 +93,7 @@ about 2 GB, so add swap on a 1 to 2 GB machine.
 Push to GitHub first, then pull on the server:
 
 ```bash
-cd ~/sentinel-ai && GIT_SSH_COMMAND="ssh -i ~/.ssh/sentinel_deploy" git pull
+cd ~/tracewell-ai && GIT_SSH_COMMAND="ssh -i ~/.ssh/tracewell_deploy" git pull
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 

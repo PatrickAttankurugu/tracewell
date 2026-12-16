@@ -1,4 +1,4 @@
-# SENTINEL Implementation Plan
+# Tracewell Implementation Plan
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
@@ -13,16 +13,16 @@
 ### Task 1: Project Scaffolding & Docker Infrastructure
 
 **Files:**
-- Create: `sentinel/backend/requirements.txt`
-- Create: `sentinel/backend/main.py`
-- Create: `sentinel/backend/config.py`
-- Create: `sentinel/backend/__init__.py`
-- Create: `sentinel/frontend/package.json`
-- Create: `sentinel/docker-compose.yml`
-- Create: `sentinel/backend/Dockerfile`
-- Create: `sentinel/frontend/Dockerfile`
-- Create: `sentinel/.env.example`
-- Create: `sentinel/.gitignore`
+- Create: `tracewell/backend/requirements.txt`
+- Create: `tracewell/backend/main.py`
+- Create: `tracewell/backend/config.py`
+- Create: `tracewell/backend/__init__.py`
+- Create: `tracewell/frontend/package.json`
+- Create: `tracewell/docker-compose.yml`
+- Create: `tracewell/backend/Dockerfile`
+- Create: `tracewell/frontend/Dockerfile`
+- Create: `tracewell/.env.example`
+- Create: `tracewell/.gitignore`
 
 **Step 1: Create backend requirements.txt**
 
@@ -51,8 +51,8 @@ celery==5.4.0
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
-    APP_NAME: str = "SENTINEL"
-    DATABASE_URL: str = "postgresql+asyncpg://sentinel:sentinel@db:5432/sentinel"
+    APP_NAME: str = "Tracewell"
+    DATABASE_URL: str = "postgresql+asyncpg://tracewell:tracewell@db:5432/tracewell"
     REDIS_URL: str = "redis://redis:6379/0"
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-2.0-flash"
@@ -110,9 +110,9 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: sentinel
-      POSTGRES_PASSWORD: sentinel
-      POSTGRES_DB: sentinel
+      POSTGRES_USER: tracewell
+      POSTGRES_PASSWORD: tracewell
+      POSTGRES_DB: tracewell
     ports:
       - "5432:5432"
     volumes:
@@ -128,7 +128,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=postgresql+asyncpg://sentinel:sentinel@db:5432/sentinel
+      - DATABASE_URL=postgresql+asyncpg://tracewell:tracewell@db:5432/tracewell
       - REDIS_URL=redis://redis:6379/0
       - GEMINI_API_KEY=${GEMINI_API_KEY}
     depends_on:
@@ -159,7 +159,7 @@ volumes:
 **Step 6: Init git, commit**
 
 ```bash
-cd sentinel && git init && git add -A && git commit -m "feat: project scaffolding with Docker infrastructure"
+cd tracewell && git init && git add -A && git commit -m "feat: project scaffolding with Docker infrastructure"
 ```
 
 ---
@@ -167,19 +167,19 @@ cd sentinel && git init && git add -A && git commit -m "feat: project scaffoldin
 ### Task 2: Database Models & Migrations
 
 **Files:**
-- Create: `sentinel/backend/database.py`
-- Create: `sentinel/backend/models/__init__.py`
-- Create: `sentinel/backend/models/alert.py`
-- Create: `sentinel/backend/models/investigation.py`
-- Create: `sentinel/backend/models/customer.py`
-- Create: `sentinel/backend/models/finding.py`
-- Create: `sentinel/backend/models/sar_report.py`
-- Create: `sentinel/backend/models/audit_log.py`
-- Create: `sentinel/backend/schemas/__init__.py`
-- Create: `sentinel/backend/schemas/alert.py`
-- Create: `sentinel/backend/schemas/investigation.py`
-- Create: `sentinel/backend/schemas/customer.py`
-- Create: `sentinel/backend/schemas/sar.py`
+- Create: `tracewell/backend/database.py`
+- Create: `tracewell/backend/models/__init__.py`
+- Create: `tracewell/backend/models/alert.py`
+- Create: `tracewell/backend/models/investigation.py`
+- Create: `tracewell/backend/models/customer.py`
+- Create: `tracewell/backend/models/finding.py`
+- Create: `tracewell/backend/models/sar_report.py`
+- Create: `tracewell/backend/models/audit_log.py`
+- Create: `tracewell/backend/schemas/__init__.py`
+- Create: `tracewell/backend/schemas/alert.py`
+- Create: `tracewell/backend/schemas/investigation.py`
+- Create: `tracewell/backend/schemas/customer.py`
+- Create: `tracewell/backend/schemas/sar.py`
 
 **Step 1: Create database.py with async engine**
 
@@ -202,13 +202,13 @@ git add -A && git commit -m "feat: database models and Pydantic schemas"
 ### Task 3: API Endpoints (CRUD)
 
 **Files:**
-- Create: `sentinel/backend/api/__init__.py`
-- Create: `sentinel/backend/api/alerts.py`
-- Create: `sentinel/backend/api/investigations.py`
-- Create: `sentinel/backend/api/dashboard.py`
-- Create: `sentinel/backend/api/sar.py`
-- Create: `sentinel/backend/api/websocket.py`
-- Create: `sentinel/backend/api/deps.py`
+- Create: `tracewell/backend/api/__init__.py`
+- Create: `tracewell/backend/api/alerts.py`
+- Create: `tracewell/backend/api/investigations.py`
+- Create: `tracewell/backend/api/dashboard.py`
+- Create: `tracewell/backend/api/sar.py`
+- Create: `tracewell/backend/api/websocket.py`
+- Create: `tracewell/backend/api/deps.py`
 
 **Step 1: Create dependency injection (deps.py)**
 
@@ -251,10 +251,10 @@ git add -A && git commit -m "feat: REST API endpoints and WebSocket support"
 ### Task 4: LangGraph Investigation Workflow
 
 **Files:**
-- Create: `sentinel/backend/graph/__init__.py`
-- Create: `sentinel/backend/graph/state.py`
-- Create: `sentinel/backend/graph/workflow.py`
-- Create: `sentinel/backend/graph/nodes.py`
+- Create: `tracewell/backend/graph/__init__.py`
+- Create: `tracewell/backend/graph/state.py`
+- Create: `tracewell/backend/graph/workflow.py`
+- Create: `tracewell/backend/graph/nodes.py`
 
 **Step 1: Define InvestigationState (state.py)**
 
@@ -335,14 +335,14 @@ git add -A && git commit -m "feat: LangGraph investigation workflow with state m
 ### Task 5: AI Agents Implementation
 
 **Files:**
-- Create: `sentinel/backend/agents/__init__.py`
-- Create: `sentinel/backend/agents/base.py`
-- Create: `sentinel/backend/agents/research.py`
-- Create: `sentinel/backend/agents/document.py`
-- Create: `sentinel/backend/agents/regulatory.py`
-- Create: `sentinel/backend/agents/risk_assessment.py`
-- Create: `sentinel/backend/agents/sar.py`
-- Create: `sentinel/backend/agents/prompts.py`
+- Create: `tracewell/backend/agents/__init__.py`
+- Create: `tracewell/backend/agents/base.py`
+- Create: `tracewell/backend/agents/research.py`
+- Create: `tracewell/backend/agents/document.py`
+- Create: `tracewell/backend/agents/regulatory.py`
+- Create: `tracewell/backend/agents/risk_assessment.py`
+- Create: `tracewell/backend/agents/sar.py`
+- Create: `tracewell/backend/agents/prompts.py`
 
 **Step 1: Create base agent class**
 
@@ -381,12 +381,12 @@ git add -A && git commit -m "feat: 5 specialized AI agents with Gemini integrati
 ### Task 6: Regulatory Knowledge Base (Seed Data)
 
 **Files:**
-- Create: `sentinel/backend/data/regulations/cbn_aml_cft.json`
-- Create: `sentinel/backend/data/regulations/fatf_recommendations.json`
-- Create: `sentinel/backend/data/regulations/nigerian_compliance.json`
-- Create: `sentinel/backend/data/watchlists/sample_pep.json`
-- Create: `sentinel/backend/data/watchlists/sample_sanctions.json`
-- Create: `sentinel/backend/services/knowledge_base.py`
+- Create: `tracewell/backend/data/regulations/cbn_aml_cft.json`
+- Create: `tracewell/backend/data/regulations/fatf_recommendations.json`
+- Create: `tracewell/backend/data/regulations/nigerian_compliance.json`
+- Create: `tracewell/backend/data/watchlists/sample_pep.json`
+- Create: `tracewell/backend/data/watchlists/sample_sanctions.json`
+- Create: `tracewell/backend/services/knowledge_base.py`
 
 **Step 1: Create seed regulation data (JSON)**
 
@@ -411,7 +411,7 @@ git add -A && git commit -m "feat: regulatory knowledge base with seed data"
 ### Task 7: Next.js Frontend Dashboard
 
 **Files:**
-- Create: `sentinel/frontend/` (full Next.js app with app router)
+- Create: `tracewell/frontend/` (full Next.js app with app router)
 - Key pages: dashboard, investigations, investigation detail, SAR queue, alerts
 
 **Step 1: Initialize Next.js with TypeScript, TailwindCSS, shadcn/ui**
@@ -487,7 +487,7 @@ git add -A && git commit -m "feat: full integration with seeder and Docker verif
 **Step 1: Create GitHub repo**
 
 ```bash
-gh repo create sentinel-ai --public --description "Autonomous Compliance AI - KYC/AML investigation system"
+gh repo create tracewell-ai --public --description "Autonomous Compliance AI - KYC/AML investigation system"
 ```
 
 **Step 2: Add README.md with project overview**

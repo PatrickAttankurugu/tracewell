@@ -3,7 +3,7 @@
     "mode": "fallback",
     "provider": "none",
     "model": null,
-    "case_set": "sentinel-heldout-v1",
+    "case_set": "tracewell-heldout-v1",
     "started_at": "2026-12-16T10:36:53.211298+00:00",
     "git_sha": "c0879a7",
     "note": "Deterministic path, recorded BEFORE the four fixes this eval exposed (decision threshold mismatch, naive-date expiry bug, PEP not forcing EDD, no policy floors). Kept for comparison.",
