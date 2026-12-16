@@ -4,8 +4,8 @@
     "provider": "scripted",
     "model": "gemini-2.5-flash",
     "case_set": "sentinel-heldout-v1",
-    "started_at": "2026-12-16T10:38:47.691375+00:00",
-    "git_sha": "c0879a7",
+    "started_at": "2026-12-16T11:07:57.975802+00:00",
+    "git_sha": "2611a16",
     "note": "Fake LLM with canned responses (risk agent returns no score, so the rule scorer decides). Verifies tracing, token and cost accounting and fallback recording. Quality numbers here are not a model measurement; token counts are estimates (chars/4) and cost is priced as the named model."
   },
   "summary": {
@@ -27,9 +27,9 @@
     "tokens_estimated": true,
     "mean_cost_usd": 0.001863,
     "total_cost_usd": 0.029802,
-    "mean_latency_ms": 30.64,
-    "p50_latency_ms": 27.23,
-    "p95_latency_ms": 41.44,
+    "mean_latency_ms": 53.75,
+    "p50_latency_ms": 35.4,
+    "p95_latency_ms": 77.97,
     "typology_detection": {
       "structuring": {
         "tp": 2,
@@ -237,7 +237,7 @@
       "passed": true,
       "disposition_exact": true,
       "metrics": {
-        "latency_ms": 72.12,
+        "latency_ms": 239.94,
         "llm_calls": 5,
         "llm_errors": 0,
         "input_tokens": 4480,
@@ -250,13 +250,13 @@
       },
       "trace": {
         "run_id": "eval-C01",
-        "total_ms": 72.12,
+        "total_ms": 239.94,
         "steps": [
           {
             "name": "triage",
-            "started_ms": 14.33,
-            "ended_ms": 14.44,
-            "latency_ms": 0.11,
+            "started_ms": 73.79,
+            "ended_ms": 74.26,
+            "latency_ms": 0.47,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -265,9 +265,9 @@
           },
           {
             "name": "document_analysis",
-            "started_ms": 18.23,
-            "ended_ms": 28.1,
-            "latency_ms": 9.87,
+            "started_ms": 79.94,
+            "ended_ms": 94.86,
+            "latency_ms": 14.92,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -278,7 +278,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.06,
+                "latency_ms": 0.3,
                 "input_tokens": 463,
                 "output_tokens": 14,
                 "tokens_estimated": true,
@@ -297,7 +297,7 @@
                     "proof_of_address"
                   ]
                 },
-                "latency_ms": 0.069,
+                "latency_ms": 0.338,
                 "ok": true,
                 "result": [
                   "name_consistency:pass"
@@ -307,9 +307,9 @@
           },
           {
             "name": "network_analysis",
-            "started_ms": 28.14,
-            "ended_ms": 31.8,
-            "latency_ms": 3.66,
+            "started_ms": 97.18,
+            "ended_ms": 124.63,
+            "latency_ms": 27.44,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -320,7 +320,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.06,
+                "latency_ms": 1.4,
                 "input_tokens": 340,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -333,7 +333,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.094,
+                "latency_ms": 0.337,
                 "ok": true,
                 "result": {
                   "nodes": 4,
@@ -345,7 +345,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.066,
+                "latency_ms": 0.32,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -357,7 +357,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.04,
+                "latency_ms": 0.231,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -369,7 +369,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.252,
+                "latency_ms": 3.452,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -381,7 +381,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.036,
+                "latency_ms": 0.23,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -393,7 +393,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.128,
+                "latency_ms": 2.941,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -405,7 +405,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.033,
+                "latency_ms": 0.303,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -416,9 +416,9 @@
           },
           {
             "name": "regulatory",
-            "started_ms": 31.84,
-            "ended_ms": 43.0,
-            "latency_ms": 11.16,
+            "started_ms": 124.81,
+            "ended_ms": 152.71,
+            "latency_ms": 27.91,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -429,7 +429,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.06,
+                "latency_ms": 0.08,
                 "input_tokens": 1195,
                 "output_tokens": 17,
                 "tokens_estimated": true,
@@ -443,7 +443,7 @@
                   "jurisdiction": "GH",
                   "alert_type": "transaction_monitoring"
                 },
-                "latency_ms": 1.127,
+                "latency_ms": 0.802,
                 "ok": true,
                 "result": {
                   "count": 6,
@@ -462,7 +462,7 @@
                 "args": {
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 1.188,
+                "latency_ms": 7.45,
                 "ok": true,
                 "result": {
                   "keys": [
@@ -478,7 +478,7 @@
                   "name": "Ama Serwaa Boateng",
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 0.506,
+                "latency_ms": 0.821,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -492,7 +492,7 @@
                   "risk_rating": "low",
                   "priority": "low"
                 },
-                "latency_ms": 0.566,
+                "latency_ms": 1.021,
                 "ok": true,
                 "result": {
                   "level": "SDD",
@@ -503,9 +503,9 @@
           },
           {
             "name": "research",
-            "started_ms": 43.07,
-            "ended_ms": 51.34,
-            "latency_ms": 8.27,
+            "started_ms": 152.86,
+            "ended_ms": 163.44,
+            "latency_ms": 10.58,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -516,7 +516,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.17,
+                "latency_ms": 0.06,
                 "input_tokens": 445,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -529,7 +529,7 @@
                 "args": {
                   "name": "Ama Serwaa Boateng"
                 },
-                "latency_ms": 0.569,
+                "latency_ms": 1.14,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -542,7 +542,7 @@
                   "name": "Ama Serwaa Boateng",
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 0.909,
+                "latency_ms": 0.432,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -553,9 +553,9 @@
           },
           {
             "name": "risk_assessment",
-            "started_ms": 55.27,
-            "ended_ms": 63.11,
-            "latency_ms": 7.83,
+            "started_ms": 187.43,
+            "ended_ms": 226.46,
+            "latency_ms": 39.03,
             "error": null,
             "fallback": true,
             "fallback_reasons": [
@@ -568,7 +568,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.07,
+                "latency_ms": 0.17,
                 "input_tokens": 2037,
                 "output_tokens": 12,
                 "tokens_estimated": true,
@@ -581,7 +581,7 @@
                 "args": {
                   "priority": "low"
                 },
-                "latency_ms": 2.855,
+                "latency_ms": 12.474,
                 "ok": true,
                 "result": {
                   "risk_score": 0,
@@ -593,9 +593,9 @@
           },
           {
             "name": "decision",
-            "started_ms": 64.19,
-            "ended_ms": 64.24,
-            "latency_ms": 0.05,
+            "started_ms": 227.45,
+            "ended_ms": 227.49,
+            "latency_ms": 0.04,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -604,9 +604,9 @@
           },
           {
             "name": "auto_close",
-            "started_ms": 71.2,
-            "ended_ms": 71.24,
-            "latency_ms": 0.04,
+            "started_ms": 239.35,
+            "ended_ms": 239.38,
+            "latency_ms": 0.03,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -767,7 +767,7 @@
       "passed": false,
       "disposition_exact": false,
       "metrics": {
-        "latency_ms": 26.04,
+        "latency_ms": 60.52,
         "llm_calls": 5,
         "llm_errors": 0,
         "input_tokens": 5968,
@@ -780,13 +780,13 @@
       },
       "trace": {
         "run_id": "eval-C02",
-        "total_ms": 26.04,
+        "total_ms": 60.52,
         "steps": [
           {
             "name": "triage",
-            "started_ms": 1.94,
-            "ended_ms": 1.98,
-            "latency_ms": 0.04,
+            "started_ms": 3.67,
+            "ended_ms": 3.7,
+            "latency_ms": 0.03,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -795,9 +795,9 @@
           },
           {
             "name": "document_analysis",
-            "started_ms": 7.66,
-            "ended_ms": 9.02,
-            "latency_ms": 1.36,
+            "started_ms": 4.95,
+            "ended_ms": 5.46,
+            "latency_ms": 0.52,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -808,7 +808,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.83,
+                "latency_ms": 0.09,
                 "input_tokens": 464,
                 "output_tokens": 14,
                 "tokens_estimated": true,
@@ -827,7 +827,7 @@
                     "proof_of_address"
                   ]
                 },
-                "latency_ms": 0.077,
+                "latency_ms": 0.158,
                 "ok": true,
                 "result": [
                   "name_consistency:pass"
@@ -837,9 +837,9 @@
           },
           {
             "name": "network_analysis",
-            "started_ms": 9.13,
-            "ended_ms": 10.02,
-            "latency_ms": 0.88,
+            "started_ms": 5.52,
+            "ended_ms": 9.71,
+            "latency_ms": 4.19,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -850,7 +850,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.14,
                 "input_tokens": 344,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -863,7 +863,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.154,
+                "latency_ms": 0.193,
                 "ok": true,
                 "result": {
                   "nodes": 3,
@@ -875,7 +875,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.065,
+                "latency_ms": 2.49,
                 "ok": true,
                 "result": {
                   "detected": true,
@@ -887,7 +887,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.078,
+                "latency_ms": 0.152,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -899,7 +899,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.034,
+                "latency_ms": 0.109,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -911,7 +911,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.031,
+                "latency_ms": 0.102,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -923,7 +923,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.128,
+                "latency_ms": 0.295,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -935,7 +935,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.051,
+                "latency_ms": 0.08,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -946,9 +946,9 @@
           },
           {
             "name": "regulatory",
-            "started_ms": 10.05,
-            "ended_ms": 16.26,
-            "latency_ms": 6.22,
+            "started_ms": 9.79,
+            "ended_ms": 31.12,
+            "latency_ms": 21.33,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -959,7 +959,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.07,
+                "latency_ms": 0.06,
                 "input_tokens": 1782,
                 "output_tokens": 17,
                 "tokens_estimated": true,
@@ -973,7 +973,7 @@
                   "jurisdiction": "US",
                   "alert_type": "transaction_monitoring"
                 },
-                "latency_ms": 2.671,
+                "latency_ms": 7.337,
                 "ok": true,
                 "result": {
                   "count": 12,
@@ -995,7 +995,7 @@
                 "args": {
                   "jurisdiction": "US"
                 },
-                "latency_ms": 1.91,
+                "latency_ms": 12.501,
                 "ok": true,
                 "result": {
                   "keys": [
@@ -1013,7 +1013,7 @@
                   "name": "Darnell Okoye-Price",
                   "jurisdiction": "US"
                 },
-                "latency_ms": 0.531,
+                "latency_ms": 0.493,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -1027,7 +1027,7 @@
                   "risk_rating": "medium",
                   "priority": "high"
                 },
-                "latency_ms": 0.597,
+                "latency_ms": 0.55,
                 "ok": true,
                 "result": {
                   "level": "CDD",
@@ -1040,9 +1040,9 @@
           },
           {
             "name": "research",
-            "started_ms": 16.29,
-            "ended_ms": 18.05,
-            "latency_ms": 1.76,
+            "started_ms": 31.15,
+            "ended_ms": 40.15,
+            "latency_ms": 9.0,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -1053,7 +1053,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.09,
+                "latency_ms": 0.06,
                 "input_tokens": 446,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -1066,7 +1066,7 @@
                 "args": {
                   "name": "Darnell Okoye-Price"
                 },
-                "latency_ms": 0.787,
+                "latency_ms": 0.448,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -1079,7 +1079,7 @@
                   "name": "Darnell Okoye-Price",
                   "jurisdiction": "US"
                 },
-                "latency_ms": 0.476,
+                "latency_ms": 5.162,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -1090,9 +1090,9 @@
           },
           {
             "name": "risk_assessment",
-            "started_ms": 20.19,
-            "ended_ms": 21.33,
-            "latency_ms": 1.14,
+            "started_ms": 45.17,
+            "ended_ms": 51.66,
+            "latency_ms": 6.48,
             "error": null,
             "fallback": true,
             "fallback_reasons": [
@@ -1105,7 +1105,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.08,
+                "latency_ms": 0.06,
                 "input_tokens": 2932,
                 "output_tokens": 12,
                 "tokens_estimated": true,
@@ -1118,7 +1118,7 @@
                 "args": {
                   "priority": "high"
                 },
-                "latency_ms": 0.091,
+                "latency_ms": 0.085,
                 "ok": true,
                 "result": {
                   "risk_score": 40,
@@ -1130,8 +1130,8 @@
           },
           {
             "name": "decision",
-            "started_ms": 22.78,
-            "ended_ms": 22.85,
+            "started_ms": 54.56,
+            "ended_ms": 54.63,
             "latency_ms": 0.07,
             "error": null,
             "fallback": false,
@@ -1141,9 +1141,9 @@
           },
           {
             "name": "escalation",
-            "started_ms": 25.46,
-            "ended_ms": 25.48,
-            "latency_ms": 0.03,
+            "started_ms": 57.17,
+            "ended_ms": 57.32,
+            "latency_ms": 0.15,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -1302,7 +1302,7 @@
       "passed": false,
       "disposition_exact": false,
       "metrics": {
-        "latency_ms": 26.41,
+        "latency_ms": 46.86,
         "llm_calls": 5,
         "llm_errors": 0,
         "input_tokens": 6284,
@@ -1315,13 +1315,13 @@
       },
       "trace": {
         "run_id": "eval-C03",
-        "total_ms": 26.41,
+        "total_ms": 46.86,
         "steps": [
           {
             "name": "triage",
-            "started_ms": 1.64,
-            "ended_ms": 1.68,
-            "latency_ms": 0.04,
+            "started_ms": 5.41,
+            "ended_ms": 5.52,
+            "latency_ms": 0.11,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -1330,9 +1330,9 @@
           },
           {
             "name": "document_analysis",
-            "started_ms": 5.58,
-            "ended_ms": 5.93,
-            "latency_ms": 0.34,
+            "started_ms": 7.23,
+            "ended_ms": 7.5,
+            "latency_ms": 0.27,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -1343,7 +1343,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.06,
+                "latency_ms": 0.05,
                 "input_tokens": 465,
                 "output_tokens": 14,
                 "tokens_estimated": true,
@@ -1362,7 +1362,7 @@
                     "proof_of_address"
                   ]
                 },
-                "latency_ms": 0.082,
+                "latency_ms": 0.06,
                 "ok": true,
                 "result": [
                   "name_consistency:pass"
@@ -1372,9 +1372,9 @@
           },
           {
             "name": "network_analysis",
-            "started_ms": 5.95,
-            "ended_ms": 6.41,
-            "latency_ms": 0.47,
+            "started_ms": 7.52,
+            "ended_ms": 7.92,
+            "latency_ms": 0.4,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -1385,7 +1385,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.04,
+                "latency_ms": 0.03,
                 "input_tokens": 344,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -1398,7 +1398,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.052,
+                "latency_ms": 0.044,
                 "ok": true,
                 "result": {
                   "nodes": 2,
@@ -1410,7 +1410,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.05,
+                "latency_ms": 0.048,
                 "ok": true,
                 "result": {
                   "detected": true,
@@ -1422,7 +1422,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.03,
+                "latency_ms": 0.025,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -1434,7 +1434,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.027,
+                "latency_ms": 0.024,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -1446,7 +1446,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.025,
+                "latency_ms": 0.021,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -1458,7 +1458,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.052,
+                "latency_ms": 0.043,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -1470,7 +1470,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.022,
+                "latency_ms": 0.019,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -1481,9 +1481,9 @@
           },
           {
             "name": "regulatory",
-            "started_ms": 6.43,
-            "ended_ms": 12.4,
-            "latency_ms": 5.96,
+            "started_ms": 7.93,
+            "ended_ms": 14.92,
+            "latency_ms": 6.98,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -1494,7 +1494,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.06,
+                "latency_ms": 0.08,
                 "input_tokens": 2022,
                 "output_tokens": 17,
                 "tokens_estimated": true,
@@ -1508,7 +1508,7 @@
                   "jurisdiction": "NG",
                   "alert_type": "transaction_monitoring"
                 },
-                "latency_ms": 3.438,
+                "latency_ms": 1.395,
                 "ok": true,
                 "result": {
                   "count": 15,
@@ -1530,7 +1530,7 @@
                 "args": {
                   "jurisdiction": "NG"
                 },
-                "latency_ms": 0.993,
+                "latency_ms": 3.835,
                 "ok": true,
                 "result": {
                   "keys": [
@@ -1550,7 +1550,7 @@
                   "name": "Tobenna Achebe-Wright",
                   "jurisdiction": "NG"
                 },
-                "latency_ms": 0.5,
+                "latency_ms": 0.525,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -1564,7 +1564,7 @@
                   "risk_rating": "low",
                   "priority": "medium"
                 },
-                "latency_ms": 0.563,
+                "latency_ms": 0.599,
                 "ok": true,
                 "result": {
                   "level": "SDD",
@@ -1575,9 +1575,9 @@
           },
           {
             "name": "research",
-            "started_ms": 12.43,
-            "ended_ms": 13.54,
-            "latency_ms": 1.11,
+            "started_ms": 14.95,
+            "ended_ms": 15.99,
+            "latency_ms": 1.04,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -1601,7 +1601,7 @@
                 "args": {
                   "name": "Tobenna Achebe-Wright"
                 },
-                "latency_ms": 0.43,
+                "latency_ms": 0.407,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -1614,7 +1614,7 @@
                   "name": "Tobenna Achebe-Wright",
                   "jurisdiction": "NG"
                 },
-                "latency_ms": 0.38,
+                "latency_ms": 0.392,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -1625,9 +1625,9 @@
           },
           {
             "name": "risk_assessment",
-            "started_ms": 21.67,
-            "ended_ms": 22.58,
-            "latency_ms": 0.91,
+            "started_ms": 30.06,
+            "ended_ms": 38.25,
+            "latency_ms": 8.2,
             "error": null,
             "fallback": true,
             "fallback_reasons": [
@@ -1640,7 +1640,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.19,
                 "input_tokens": 3005,
                 "output_tokens": 12,
                 "tokens_estimated": true,
@@ -1653,7 +1653,7 @@
                 "args": {
                   "priority": "medium"
                 },
-                "latency_ms": 0.091,
+                "latency_ms": 2.938,
                 "ok": true,
                 "result": {
                   "risk_score": 30,
@@ -1665,9 +1665,9 @@
           },
           {
             "name": "decision",
-            "started_ms": 23.64,
-            "ended_ms": 23.7,
-            "latency_ms": 0.05,
+            "started_ms": 43.99,
+            "ended_ms": 44.06,
+            "latency_ms": 0.06,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -1676,8 +1676,8 @@
           },
           {
             "name": "escalation",
-            "started_ms": 25.67,
-            "ended_ms": 25.71,
+            "started_ms": 46.17,
+            "ended_ms": 46.19,
             "latency_ms": 0.03,
             "error": null,
             "fallback": false,
@@ -1821,7 +1821,7 @@
       "passed": false,
       "disposition_exact": true,
       "metrics": {
-        "latency_ms": 23.7,
+        "latency_ms": 77.97,
         "llm_calls": 5,
         "llm_errors": 0,
         "input_tokens": 5281,
@@ -1834,12 +1834,12 @@
       },
       "trace": {
         "run_id": "eval-C04",
-        "total_ms": 23.7,
+        "total_ms": 77.97,
         "steps": [
           {
             "name": "triage",
-            "started_ms": 3.47,
-            "ended_ms": 3.5,
+            "started_ms": 1.39,
+            "ended_ms": 1.43,
             "latency_ms": 0.03,
             "error": null,
             "fallback": false,
@@ -1849,9 +1849,9 @@
           },
           {
             "name": "document_analysis",
-            "started_ms": 4.8,
-            "ended_ms": 5.1,
-            "latency_ms": 0.3,
+            "started_ms": 12.94,
+            "ended_ms": 13.22,
+            "latency_ms": 0.29,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -1880,7 +1880,7 @@
                     "proof_of_address"
                   ]
                 },
-                "latency_ms": 0.062,
+                "latency_ms": 0.056,
                 "ok": true,
                 "result": [
                   "name_consistency:pass"
@@ -1890,8 +1890,8 @@
           },
           {
             "name": "network_analysis",
-            "started_ms": 5.12,
-            "ended_ms": 5.16,
+            "started_ms": 13.24,
+            "ended_ms": 13.28,
             "latency_ms": 0.04,
             "error": null,
             "fallback": false,
@@ -1901,9 +1901,9 @@
           },
           {
             "name": "regulatory",
-            "started_ms": 5.17,
-            "ended_ms": 8.72,
-            "latency_ms": 3.55,
+            "started_ms": 13.29,
+            "ended_ms": 27.37,
+            "latency_ms": 14.08,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -1928,7 +1928,7 @@
                   "jurisdiction": "AE",
                   "alert_type": "onboarding_screening"
                 },
-                "latency_ms": 0.492,
+                "latency_ms": 0.518,
                 "ok": true,
                 "result": {
                   "count": 6,
@@ -1947,7 +1947,7 @@
                 "args": {
                   "jurisdiction": "AE"
                 },
-                "latency_ms": 1.631,
+                "latency_ms": 12.39,
                 "ok": true,
                 "result": {
                   "keys": [
@@ -1963,7 +1963,7 @@
                   "name": "Ardent Meridian Shipping LLC",
                   "jurisdiction": "AE"
                 },
-                "latency_ms": 0.526,
+                "latency_ms": 0.65,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -1977,7 +1977,7 @@
                   "risk_rating": "unrated",
                   "priority": "high"
                 },
-                "latency_ms": 0.589,
+                "latency_ms": 0.731,
                 "ok": true,
                 "result": {
                   "level": "EDD",
@@ -1991,9 +1991,9 @@
           },
           {
             "name": "research",
-            "started_ms": 8.75,
-            "ended_ms": 10.24,
-            "latency_ms": 1.48,
+            "started_ms": 27.41,
+            "ended_ms": 28.98,
+            "latency_ms": 1.57,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -2017,7 +2017,7 @@
                 "args": {
                   "name": "Ardent Meridian Shipping LLC"
                 },
-                "latency_ms": 0.439,
+                "latency_ms": 0.541,
                 "ok": true,
                 "result": {
                   "hits": 1,
@@ -2032,7 +2032,7 @@
                   "name": "Ardent Meridian Shipping LLC",
                   "jurisdiction": "AE"
                 },
-                "latency_ms": 0.381,
+                "latency_ms": 0.437,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -2043,9 +2043,9 @@
           },
           {
             "name": "risk_assessment",
-            "started_ms": 11.67,
-            "ended_ms": 12.31,
-            "latency_ms": 0.64,
+            "started_ms": 49.28,
+            "ended_ms": 50.29,
+            "latency_ms": 1.02,
             "error": null,
             "fallback": true,
             "fallback_reasons": [
@@ -2058,7 +2058,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.06,
                 "input_tokens": 1434,
                 "output_tokens": 12,
                 "tokens_estimated": true,
@@ -2071,7 +2071,7 @@
                 "args": {
                   "priority": "high"
                 },
-                "latency_ms": 0.113,
+                "latency_ms": 0.087,
                 "ok": true,
                 "result": {
                   "risk_score": 65,
@@ -2083,9 +2083,9 @@
           },
           {
             "name": "decision",
-            "started_ms": 16.1,
-            "ended_ms": 16.34,
-            "latency_ms": 0.24,
+            "started_ms": 62.06,
+            "ended_ms": 62.12,
+            "latency_ms": 0.07,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -2094,9 +2094,9 @@
           },
           {
             "name": "sar_generation",
-            "started_ms": 18.22,
-            "ended_ms": 22.97,
-            "latency_ms": 4.75,
+            "started_ms": 64.83,
+            "ended_ms": 77.2,
+            "latency_ms": 12.37,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -2107,7 +2107,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.07,
                 "input_tokens": 1687,
                 "output_tokens": 22,
                 "tokens_estimated": true,
@@ -2255,7 +2255,7 @@
       "passed": true,
       "disposition_exact": true,
       "metrics": {
-        "latency_ms": 29.4,
+        "latency_ms": 49.47,
         "llm_calls": 5,
         "llm_errors": 0,
         "input_tokens": 4336,
@@ -2268,12 +2268,12 @@
       },
       "trace": {
         "run_id": "eval-C05",
-        "total_ms": 29.4,
+        "total_ms": 49.47,
         "steps": [
           {
             "name": "triage",
-            "started_ms": 3.89,
-            "ended_ms": 3.93,
+            "started_ms": 1.3,
+            "ended_ms": 1.33,
             "latency_ms": 0.03,
             "error": null,
             "fallback": false,
@@ -2283,9 +2283,9 @@
           },
           {
             "name": "document_analysis",
-            "started_ms": 5.32,
-            "ended_ms": 6.4,
-            "latency_ms": 1.07,
+            "started_ms": 14.38,
+            "ended_ms": 14.7,
+            "latency_ms": 0.31,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -2296,7 +2296,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.21,
+                "latency_ms": 0.05,
                 "input_tokens": 454,
                 "output_tokens": 14,
                 "tokens_estimated": true,
@@ -2315,7 +2315,7 @@
                     "proof_of_address"
                   ]
                 },
-                "latency_ms": 0.274,
+                "latency_ms": 0.07,
                 "ok": true,
                 "result": [
                   "name_consistency:pass"
@@ -2325,9 +2325,9 @@
           },
           {
             "name": "network_analysis",
-            "started_ms": 6.56,
-            "ended_ms": 8.75,
-            "latency_ms": 2.19,
+            "started_ms": 14.83,
+            "ended_ms": 15.53,
+            "latency_ms": 0.7,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -2351,7 +2351,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 1.769,
+                "latency_ms": 0.322,
                 "ok": true,
                 "result": {
                   "nodes": 3,
@@ -2363,7 +2363,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.025,
+                "latency_ms": 0.024,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -2375,7 +2375,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.023,
+                "latency_ms": 0.025,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -2387,7 +2387,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.022,
+                "latency_ms": 0.023,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -2399,7 +2399,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.023,
+                "latency_ms": 0.043,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -2411,7 +2411,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.035,
+                "latency_ms": 0.033,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -2423,7 +2423,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.019,
+                "latency_ms": 0.021,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -2434,9 +2434,9 @@
           },
           {
             "name": "regulatory",
-            "started_ms": 8.77,
-            "ended_ms": 11.84,
-            "latency_ms": 3.07,
+            "started_ms": 15.55,
+            "ended_ms": 23.94,
+            "latency_ms": 8.39,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -2447,7 +2447,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.23,
                 "input_tokens": 1188,
                 "output_tokens": 17,
                 "tokens_estimated": true,
@@ -2461,7 +2461,7 @@
                   "jurisdiction": "GB",
                   "alert_type": "onboarding_screening"
                 },
-                "latency_ms": 0.453,
+                "latency_ms": 0.592,
                 "ok": true,
                 "result": {
                   "count": 6,
@@ -2480,7 +2480,7 @@
                 "args": {
                   "jurisdiction": "GB"
                 },
-                "latency_ms": 0.919,
+                "latency_ms": 1.132,
                 "ok": true,
                 "result": {
                   "keys": [
@@ -2496,7 +2496,7 @@
                   "name": "Tessa Vane",
                   "jurisdiction": "GB"
                 },
-                "latency_ms": 0.687,
+                "latency_ms": 4.077,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -2510,7 +2510,7 @@
                   "risk_rating": "low",
                   "priority": "medium"
                 },
-                "latency_ms": 0.896,
+                "latency_ms": 4.383,
                 "ok": true,
                 "result": {
                   "level": "SDD",
@@ -2521,9 +2521,9 @@
           },
           {
             "name": "research",
-            "started_ms": 11.94,
-            "ended_ms": 15.67,
-            "latency_ms": 3.72,
+            "started_ms": 24.04,
+            "ended_ms": 28.26,
+            "latency_ms": 4.22,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -2534,7 +2534,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.04,
+                "latency_ms": 0.13,
                 "input_tokens": 540,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -2547,7 +2547,7 @@
                 "args": {
                   "name": "Tessa Vane"
                 },
-                "latency_ms": 1.818,
+                "latency_ms": 2.04,
                 "ok": true,
                 "result": {
                   "hits": 1,
@@ -2562,7 +2562,7 @@
                   "name": "Tessa Vane",
                   "jurisdiction": "GB"
                 },
-                "latency_ms": 1.436,
+                "latency_ms": 1.272,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -2573,9 +2573,9 @@
           },
           {
             "name": "risk_assessment",
-            "started_ms": 17.18,
-            "ended_ms": 21.92,
-            "latency_ms": 4.74,
+            "started_ms": 36.31,
+            "ended_ms": 38.95,
+            "latency_ms": 2.64,
             "error": null,
             "fallback": true,
             "fallback_reasons": [
@@ -2588,7 +2588,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.07,
+                "latency_ms": 0.14,
                 "input_tokens": 1816,
                 "output_tokens": 12,
                 "tokens_estimated": true,
@@ -2601,7 +2601,7 @@
                 "args": {
                   "priority": "medium"
                 },
-                "latency_ms": 0.1,
+                "latency_ms": 0.339,
                 "ok": true,
                 "result": {
                   "risk_score": 45,
@@ -2613,9 +2613,9 @@
           },
           {
             "name": "decision",
-            "started_ms": 22.87,
-            "ended_ms": 22.92,
-            "latency_ms": 0.05,
+            "started_ms": 43.83,
+            "ended_ms": 44.02,
+            "latency_ms": 0.19,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -2624,9 +2624,9 @@
           },
           {
             "name": "escalation",
-            "started_ms": 26.43,
-            "ended_ms": 26.55,
-            "latency_ms": 0.12,
+            "started_ms": 48.98,
+            "ended_ms": 49.0,
+            "latency_ms": 0.02,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -2778,7 +2778,7 @@
       "passed": true,
       "disposition_exact": true,
       "metrics": {
-        "latency_ms": 41.44,
+        "latency_ms": 34.59,
         "llm_calls": 5,
         "llm_errors": 0,
         "input_tokens": 6237,
@@ -2791,13 +2791,13 @@
       },
       "trace": {
         "run_id": "eval-C06",
-        "total_ms": 41.44,
+        "total_ms": 34.59,
         "steps": [
           {
             "name": "triage",
-            "started_ms": 1.98,
-            "ended_ms": 2.02,
-            "latency_ms": 0.04,
+            "started_ms": 1.17,
+            "ended_ms": 1.2,
+            "latency_ms": 0.03,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -2806,9 +2806,9 @@
           },
           {
             "name": "document_analysis",
-            "started_ms": 3.68,
-            "ended_ms": 4.33,
-            "latency_ms": 0.65,
+            "started_ms": 2.42,
+            "ended_ms": 2.67,
+            "latency_ms": 0.25,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -2819,7 +2819,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.04,
                 "input_tokens": 452,
                 "output_tokens": 14,
                 "tokens_estimated": true,
@@ -2838,7 +2838,7 @@
                     "proof_of_address"
                   ]
                 },
-                "latency_ms": 0.28,
+                "latency_ms": 0.052,
                 "ok": true,
                 "result": [
                   "name_consistency:pass"
@@ -2848,9 +2848,9 @@
           },
           {
             "name": "network_analysis",
-            "started_ms": 4.42,
-            "ended_ms": 6.25,
-            "latency_ms": 1.83,
+            "started_ms": 2.69,
+            "ended_ms": 3.03,
+            "latency_ms": 0.34,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -2861,7 +2861,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.18,
+                "latency_ms": 0.03,
                 "input_tokens": 339,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -2874,7 +2874,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.191,
+                "latency_ms": 0.035,
                 "ok": true,
                 "result": {
                   "nodes": 3,
@@ -2886,7 +2886,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.113,
+                "latency_ms": 0.02,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -2898,7 +2898,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.129,
+                "latency_ms": 0.03,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -2910,7 +2910,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.104,
+                "latency_ms": 0.021,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -2922,7 +2922,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.101,
+                "latency_ms": 0.021,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -2934,7 +2934,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.215,
+                "latency_ms": 0.03,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -2946,7 +2946,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.094,
+                "latency_ms": 0.017,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -2957,9 +2957,9 @@
           },
           {
             "name": "regulatory",
-            "started_ms": 6.34,
-            "ended_ms": 17.84,
-            "latency_ms": 11.5,
+            "started_ms": 3.04,
+            "ended_ms": 17.48,
+            "latency_ms": 14.44,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -2970,7 +2970,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.19,
+                "latency_ms": 0.05,
                 "input_tokens": 2010,
                 "output_tokens": 17,
                 "tokens_estimated": true,
@@ -2984,7 +2984,7 @@
                   "jurisdiction": "NG",
                   "alert_type": "onboarding_screening"
                 },
-                "latency_ms": 4.93,
+                "latency_ms": 4.015,
                 "ok": true,
                 "result": {
                   "count": 15,
@@ -3006,7 +3006,7 @@
                 "args": {
                   "jurisdiction": "NG"
                 },
-                "latency_ms": 3.183,
+                "latency_ms": 5.426,
                 "ok": true,
                 "result": {
                   "keys": [
@@ -3026,7 +3026,7 @@
                   "name": "Obiora Lanwick",
                   "jurisdiction": "NG"
                 },
-                "latency_ms": 1.6,
+                "latency_ms": 0.515,
                 "ok": true,
                 "result": {
                   "hits": 1,
@@ -3042,7 +3042,7 @@
                   "risk_rating": "unrated",
                   "priority": "medium"
                 },
-                "latency_ms": 1.86,
+                "latency_ms": 0.576,
                 "ok": true,
                 "result": {
                   "level": "EDD",
@@ -3055,9 +3055,9 @@
           },
           {
             "name": "research",
-            "started_ms": 17.94,
-            "ended_ms": 20.64,
-            "latency_ms": 2.7,
+            "started_ms": 17.51,
+            "ended_ms": 18.96,
+            "latency_ms": 1.45,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -3068,7 +3068,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.13,
+                "latency_ms": 0.04,
                 "input_tokens": 547,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -3081,7 +3081,7 @@
                 "args": {
                   "name": "Obiora Lanwick"
                 },
-                "latency_ms": 1.135,
+                "latency_ms": 0.421,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -3094,7 +3094,7 @@
                   "name": "Obiora Lanwick",
                   "jurisdiction": "NG"
                 },
-                "latency_ms": 0.672,
+                "latency_ms": 0.705,
                 "ok": true,
                 "result": {
                   "hits": 1,
@@ -3107,9 +3107,9 @@
           },
           {
             "name": "risk_assessment",
-            "started_ms": 30.44,
-            "ended_ms": 31.47,
-            "latency_ms": 1.03,
+            "started_ms": 22.4,
+            "ended_ms": 23.13,
+            "latency_ms": 0.73,
             "error": null,
             "fallback": true,
             "fallback_reasons": [
@@ -3122,7 +3122,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.04,
                 "input_tokens": 2889,
                 "output_tokens": 12,
                 "tokens_estimated": true,
@@ -3135,7 +3135,7 @@
                 "args": {
                   "priority": "medium"
                 },
-                "latency_ms": 0.177,
+                "latency_ms": 0.076,
                 "ok": true,
                 "result": {
                   "risk_score": 35,
@@ -3147,9 +3147,9 @@
           },
           {
             "name": "decision",
-            "started_ms": 32.43,
-            "ended_ms": 32.47,
-            "latency_ms": 0.05,
+            "started_ms": 25.68,
+            "ended_ms": 25.84,
+            "latency_ms": 0.15,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -3158,9 +3158,9 @@
           },
           {
             "name": "escalation",
-            "started_ms": 38.38,
-            "ended_ms": 38.57,
-            "latency_ms": 0.18,
+            "started_ms": 32.29,
+            "ended_ms": 32.37,
+            "latency_ms": 0.08,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -3311,7 +3311,7 @@
       "passed": true,
       "disposition_exact": true,
       "metrics": {
-        "latency_ms": 26.71,
+        "latency_ms": 44.82,
         "llm_calls": 5,
         "llm_errors": 0,
         "input_tokens": 6377,
@@ -3324,13 +3324,13 @@
       },
       "trace": {
         "run_id": "eval-C07",
-        "total_ms": 26.71,
+        "total_ms": 44.82,
         "steps": [
           {
             "name": "triage",
-            "started_ms": 4.88,
-            "ended_ms": 4.95,
-            "latency_ms": 0.06,
+            "started_ms": 5.64,
+            "ended_ms": 5.75,
+            "latency_ms": 0.11,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -3339,9 +3339,9 @@
           },
           {
             "name": "document_analysis",
-            "started_ms": 8.74,
-            "ended_ms": 9.31,
-            "latency_ms": 0.57,
+            "started_ms": 11.3,
+            "ended_ms": 12.1,
+            "latency_ms": 0.8,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -3352,7 +3352,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.13,
                 "input_tokens": 464,
                 "output_tokens": 14,
                 "tokens_estimated": true,
@@ -3371,7 +3371,7 @@
                     "proof_of_address"
                   ]
                 },
-                "latency_ms": 0.065,
+                "latency_ms": 0.179,
                 "ok": true,
                 "result": [
                   "name_consistency:pass"
@@ -3381,9 +3381,9 @@
           },
           {
             "name": "network_analysis",
-            "started_ms": 9.33,
-            "ended_ms": 9.69,
-            "latency_ms": 0.36,
+            "started_ms": 13.08,
+            "ended_ms": 13.82,
+            "latency_ms": 0.74,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -3407,7 +3407,7 @@
                 "args": {
                   "transactions": 3
                 },
-                "latency_ms": 0.043,
+                "latency_ms": 0.201,
                 "ok": true,
                 "result": {
                   "nodes": 3,
@@ -3419,7 +3419,7 @@
                 "args": {
                   "transactions": 3
                 },
-                "latency_ms": 0.022,
+                "latency_ms": 0.04,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -3431,7 +3431,7 @@
                 "args": {
                   "transactions": 3
                 },
-                "latency_ms": 0.023,
+                "latency_ms": 0.025,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -3443,7 +3443,7 @@
                 "args": {
                   "transactions": 3
                 },
-                "latency_ms": 0.021,
+                "latency_ms": 0.029,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -3455,7 +3455,7 @@
                 "args": {
                   "transactions": 3
                 },
-                "latency_ms": 0.02,
+                "latency_ms": 0.023,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -3467,7 +3467,7 @@
                 "args": {
                   "transactions": 3
                 },
-                "latency_ms": 0.037,
+                "latency_ms": 0.041,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -3479,7 +3479,7 @@
                 "args": {
                   "transactions": 3
                 },
-                "latency_ms": 0.025,
+                "latency_ms": 0.038,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -3490,9 +3490,9 @@
           },
           {
             "name": "regulatory",
-            "started_ms": 9.71,
-            "ended_ms": 15.63,
-            "latency_ms": 5.92,
+            "started_ms": 13.84,
+            "ended_ms": 19.87,
+            "latency_ms": 6.02,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -3503,7 +3503,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.15,
+                "latency_ms": 0.05,
                 "input_tokens": 2019,
                 "output_tokens": 17,
                 "tokens_estimated": true,
@@ -3517,7 +3517,7 @@
                   "jurisdiction": "NG",
                   "alert_type": "transaction_monitoring"
                 },
-                "latency_ms": 1.159,
+                "latency_ms": 3.284,
                 "ok": true,
                 "result": {
                   "count": 15,
@@ -3539,7 +3539,7 @@
                 "args": {
                   "jurisdiction": "NG"
                 },
-                "latency_ms": 1.481,
+                "latency_ms": 1.324,
                 "ok": true,
                 "result": {
                   "keys": [
@@ -3559,7 +3559,7 @@
                   "name": "Lanwick Enterprises Ltd",
                   "jurisdiction": "NG"
                 },
-                "latency_ms": 1.843,
+                "latency_ms": 0.506,
                 "ok": true,
                 "result": {
                   "hits": 1,
@@ -3575,7 +3575,7 @@
                   "risk_rating": "medium",
                   "priority": "medium"
                 },
-                "latency_ms": 2.071,
+                "latency_ms": 0.569,
                 "ok": true,
                 "result": {
                   "level": "EDD",
@@ -3589,9 +3589,9 @@
           },
           {
             "name": "research",
-            "started_ms": 15.74,
-            "ended_ms": 17.59,
-            "latency_ms": 1.85,
+            "started_ms": 19.9,
+            "ended_ms": 23.13,
+            "latency_ms": 3.22,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -3602,7 +3602,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.16,
+                "latency_ms": 0.28,
                 "input_tokens": 562,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -3615,7 +3615,7 @@
                 "args": {
                   "name": "Lanwick Enterprises Ltd"
                 },
-                "latency_ms": 0.775,
+                "latency_ms": 1.003,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -3628,7 +3628,7 @@
                   "name": "Lanwick Enterprises Ltd",
                   "jurisdiction": "NG"
                 },
-                "latency_ms": 0.563,
+                "latency_ms": 1.393,
                 "ok": true,
                 "result": {
                   "hits": 1,
@@ -3641,9 +3641,9 @@
           },
           {
             "name": "risk_assessment",
-            "started_ms": 19.2,
-            "ended_ms": 22.82,
-            "latency_ms": 3.63,
+            "started_ms": 29.46,
+            "ended_ms": 30.41,
+            "latency_ms": 0.95,
             "error": null,
             "fallback": true,
             "fallback_reasons": [
@@ -3669,7 +3669,7 @@
                 "args": {
                   "priority": "medium"
                 },
-                "latency_ms": 0.096,
+                "latency_ms": 0.085,
                 "ok": true,
                 "result": {
                   "risk_score": 35,
@@ -3681,9 +3681,9 @@
           },
           {
             "name": "decision",
-            "started_ms": 23.77,
-            "ended_ms": 23.81,
-            "latency_ms": 0.05,
+            "started_ms": 32.64,
+            "ended_ms": 32.96,
+            "latency_ms": 0.32,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -3692,9 +3692,9 @@
           },
           {
             "name": "escalation",
-            "started_ms": 25.91,
-            "ended_ms": 25.93,
-            "latency_ms": 0.02,
+            "started_ms": 40.79,
+            "ended_ms": 40.89,
+            "latency_ms": 0.1,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -3861,7 +3861,7 @@
       "passed": false,
       "disposition_exact": true,
       "metrics": {
-        "latency_ms": 38.24,
+        "latency_ms": 32.11,
         "llm_calls": 6,
         "llm_errors": 0,
         "input_tokens": 6854,
@@ -3874,13 +3874,13 @@
       },
       "trace": {
         "run_id": "eval-C08",
-        "total_ms": 38.24,
+        "total_ms": 32.11,
         "steps": [
           {
             "name": "triage",
-            "started_ms": 7.39,
-            "ended_ms": 7.44,
-            "latency_ms": 0.05,
+            "started_ms": 1.67,
+            "ended_ms": 1.72,
+            "latency_ms": 0.04,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -3889,9 +3889,9 @@
           },
           {
             "name": "document_analysis",
-            "started_ms": 9.17,
-            "ended_ms": 10.56,
-            "latency_ms": 1.39,
+            "started_ms": 3.62,
+            "ended_ms": 4.23,
+            "latency_ms": 0.61,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -3902,7 +3902,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.21,
+                "latency_ms": 0.22,
                 "input_tokens": 474,
                 "output_tokens": 14,
                 "tokens_estimated": true,
@@ -3921,7 +3921,7 @@
                     "proof_of_address"
                   ]
                 },
-                "latency_ms": 0.272,
+                "latency_ms": 0.137,
                 "ok": true,
                 "result": [
                   "name_consistency:pass"
@@ -3931,9 +3931,9 @@
           },
           {
             "name": "network_analysis",
-            "started_ms": 10.65,
-            "ended_ms": 13.24,
-            "latency_ms": 2.59,
+            "started_ms": 4.26,
+            "ended_ms": 5.63,
+            "latency_ms": 1.37,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -3944,7 +3944,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.04,
                 "input_tokens": 345,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -3957,7 +3957,7 @@
                 "args": {
                   "transactions": 8
                 },
-                "latency_ms": 0.347,
+                "latency_ms": 0.076,
                 "ok": true,
                 "result": {
                   "nodes": 9,
@@ -3969,7 +3969,7 @@
                 "args": {
                   "transactions": 8
                 },
-                "latency_ms": 0.144,
+                "latency_ms": 0.146,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -3981,7 +3981,7 @@
                 "args": {
                   "transactions": 8
                 },
-                "latency_ms": 0.23,
+                "latency_ms": 0.241,
                 "ok": true,
                 "result": {
                   "detected": true,
@@ -3993,7 +3993,7 @@
                 "args": {
                   "transactions": 8
                 },
-                "latency_ms": 0.529,
+                "latency_ms": 0.338,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -4005,7 +4005,7 @@
                 "args": {
                   "transactions": 8
                 },
-                "latency_ms": 0.174,
+                "latency_ms": 0.037,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -4017,7 +4017,7 @@
                 "args": {
                   "transactions": 8
                 },
-                "latency_ms": 0.538,
+                "latency_ms": 0.131,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -4029,7 +4029,7 @@
                 "args": {
                   "transactions": 8
                 },
-                "latency_ms": 0.025,
+                "latency_ms": 0.026,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -4040,9 +4040,9 @@
           },
           {
             "name": "regulatory",
-            "started_ms": 13.27,
-            "ended_ms": 21.34,
-            "latency_ms": 8.07,
+            "started_ms": 5.65,
+            "ended_ms": 16.23,
+            "latency_ms": 10.58,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -4053,7 +4053,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.52,
+                "latency_ms": 0.13,
                 "input_tokens": 1204,
                 "output_tokens": 17,
                 "tokens_estimated": true,
@@ -4067,7 +4067,7 @@
                   "jurisdiction": "AE",
                   "alert_type": "transaction_monitoring"
                 },
-                "latency_ms": 0.543,
+                "latency_ms": 1.0,
                 "ok": true,
                 "result": {
                   "count": 6,
@@ -4086,7 +4086,7 @@
                 "args": {
                   "jurisdiction": "AE"
                 },
-                "latency_ms": 3.602,
+                "latency_ms": 5.236,
                 "ok": true,
                 "result": {
                   "keys": [
@@ -4102,7 +4102,7 @@
                   "name": "Brightwater Commodities FZE",
                   "jurisdiction": "AE"
                 },
-                "latency_ms": 1.077,
+                "latency_ms": 0.54,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -4116,7 +4116,7 @@
                   "risk_rating": "medium",
                   "priority": "high"
                 },
-                "latency_ms": 1.216,
+                "latency_ms": 0.61,
                 "ok": true,
                 "result": {
                   "level": "EDD",
@@ -4130,9 +4130,9 @@
           },
           {
             "name": "research",
-            "started_ms": 21.52,
-            "ended_ms": 23.83,
-            "latency_ms": 2.31,
+            "started_ms": 16.27,
+            "ended_ms": 20.11,
+            "latency_ms": 3.84,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -4143,7 +4143,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.2,
                 "input_tokens": 454,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -4156,7 +4156,7 @@
                 "args": {
                   "name": "Brightwater Commodities FZE"
                 },
-                "latency_ms": 1.501,
+                "latency_ms": 0.766,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -4169,7 +4169,7 @@
                   "name": "Brightwater Commodities FZE",
                   "jurisdiction": "AE"
                 },
-                "latency_ms": 0.474,
+                "latency_ms": 1.785,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -4180,9 +4180,9 @@
           },
           {
             "name": "risk_assessment",
-            "started_ms": 25.68,
-            "ended_ms": 26.84,
-            "latency_ms": 1.15,
+            "started_ms": 22.71,
+            "ended_ms": 23.72,
+            "latency_ms": 1.02,
             "error": null,
             "fallback": true,
             "fallback_reasons": [
@@ -4195,7 +4195,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.07,
+                "latency_ms": 0.06,
                 "input_tokens": 2730,
                 "output_tokens": 12,
                 "tokens_estimated": true,
@@ -4208,7 +4208,7 @@
                 "args": {
                   "priority": "high"
                 },
-                "latency_ms": 0.11,
+                "latency_ms": 0.087,
                 "ok": true,
                 "result": {
                   "risk_score": 55,
@@ -4220,9 +4220,9 @@
           },
           {
             "name": "decision",
-            "started_ms": 28.07,
-            "ended_ms": 28.27,
-            "latency_ms": 0.2,
+            "started_ms": 24.66,
+            "ended_ms": 24.7,
+            "latency_ms": 0.05,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -4231,9 +4231,9 @@
           },
           {
             "name": "sar_generation",
-            "started_ms": 33.68,
-            "ended_ms": 36.28,
-            "latency_ms": 2.61,
+            "started_ms": 30.96,
+            "ended_ms": 31.42,
+            "latency_ms": 0.46,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -4244,7 +4244,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.23,
+                "latency_ms": 0.06,
                 "input_tokens": 1647,
                 "output_tokens": 22,
                 "tokens_estimated": true,
@@ -4405,7 +4405,7 @@
       "passed": false,
       "disposition_exact": false,
       "metrics": {
-        "latency_ms": 35.96,
+        "latency_ms": 36.21,
         "llm_calls": 5,
         "llm_errors": 0,
         "input_tokens": 6418,
@@ -4418,13 +4418,13 @@
       },
       "trace": {
         "run_id": "eval-C09",
-        "total_ms": 35.96,
+        "total_ms": 36.21,
         "steps": [
           {
             "name": "triage",
-            "started_ms": 1.87,
-            "ended_ms": 1.91,
-            "latency_ms": 0.04,
+            "started_ms": 3.02,
+            "ended_ms": 3.07,
+            "latency_ms": 0.05,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -4433,9 +4433,9 @@
           },
           {
             "name": "document_analysis",
-            "started_ms": 3.88,
-            "ended_ms": 4.33,
-            "latency_ms": 0.45,
+            "started_ms": 4.88,
+            "ended_ms": 5.19,
+            "latency_ms": 0.31,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -4446,7 +4446,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.07,
+                "latency_ms": 0.06,
                 "input_tokens": 459,
                 "output_tokens": 14,
                 "tokens_estimated": true,
@@ -4465,7 +4465,7 @@
                     "proof_of_address"
                   ]
                 },
-                "latency_ms": 0.111,
+                "latency_ms": 0.069,
                 "ok": true,
                 "result": [
                   "name_consistency:pass"
@@ -4475,9 +4475,9 @@
           },
           {
             "name": "network_analysis",
-            "started_ms": 4.35,
-            "ended_ms": 4.85,
-            "latency_ms": 0.5,
+            "started_ms": 5.21,
+            "ended_ms": 5.7,
+            "latency_ms": 0.49,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -4488,7 +4488,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.04,
                 "input_tokens": 343,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -4501,7 +4501,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.061,
+                "latency_ms": 0.047,
                 "ok": true,
                 "result": {
                   "nodes": 3,
@@ -4513,7 +4513,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.028,
+                "latency_ms": 0.026,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -4525,7 +4525,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.028,
+                "latency_ms": 0.027,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -4537,7 +4537,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.048,
+                "latency_ms": 0.082,
                 "ok": true,
                 "result": {
                   "detected": true,
@@ -4549,7 +4549,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.026,
+                "latency_ms": 0.027,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -4561,7 +4561,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.061,
+                "latency_ms": 0.052,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -4573,7 +4573,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.019,
+                "latency_ms": 0.023,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -4584,9 +4584,9 @@
           },
           {
             "name": "regulatory",
-            "started_ms": 4.88,
-            "ended_ms": 18.29,
-            "latency_ms": 13.42,
+            "started_ms": 5.72,
+            "ended_ms": 13.27,
+            "latency_ms": 7.56,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -4597,7 +4597,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.2,
+                "latency_ms": 0.08,
                 "input_tokens": 2017,
                 "output_tokens": 17,
                 "tokens_estimated": true,
@@ -4611,7 +4611,7 @@
                   "jurisdiction": "NG",
                   "alert_type": "transaction_monitoring"
                 },
-                "latency_ms": 4.943,
+                "latency_ms": 2.873,
                 "ok": true,
                 "result": {
                   "count": 15,
@@ -4633,7 +4633,7 @@
                 "args": {
                   "jurisdiction": "NG"
                 },
-                "latency_ms": 1.282,
+                "latency_ms": 1.212,
                 "ok": true,
                 "result": {
                   "keys": [
@@ -4653,7 +4653,7 @@
                   "name": "Kelechi Mbanefo",
                   "jurisdiction": "NG"
                 },
-                "latency_ms": 0.582,
+                "latency_ms": 0.672,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -4667,7 +4667,7 @@
                   "risk_rating": "low",
                   "priority": "high"
                 },
-                "latency_ms": 0.661,
+                "latency_ms": 0.746,
                 "ok": true,
                 "result": {
                   "level": "CDD",
@@ -4680,9 +4680,9 @@
           },
           {
             "name": "research",
-            "started_ms": 18.33,
-            "ended_ms": 22.64,
-            "latency_ms": 4.3,
+            "started_ms": 13.31,
+            "ended_ms": 18.51,
+            "latency_ms": 5.2,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -4693,7 +4693,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.07,
+                "latency_ms": 0.06,
                 "input_tokens": 443,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -4706,7 +4706,7 @@
                 "args": {
                   "name": "Kelechi Mbanefo"
                 },
-                "latency_ms": 1.692,
+                "latency_ms": 1.328,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -4719,7 +4719,7 @@
                   "name": "Kelechi Mbanefo",
                   "jurisdiction": "NG"
                 },
-                "latency_ms": 1.631,
+                "latency_ms": 2.667,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -4730,9 +4730,9 @@
           },
           {
             "name": "risk_assessment",
-            "started_ms": 24.26,
-            "ended_ms": 26.83,
-            "latency_ms": 2.57,
+            "started_ms": 26.12,
+            "ended_ms": 27.04,
+            "latency_ms": 0.92,
             "error": null,
             "fallback": true,
             "fallback_reasons": [
@@ -4745,7 +4745,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.06,
+                "latency_ms": 0.05,
                 "input_tokens": 3156,
                 "output_tokens": 12,
                 "tokens_estimated": true,
@@ -4770,9 +4770,9 @@
           },
           {
             "name": "decision",
-            "started_ms": 28.56,
-            "ended_ms": 28.61,
-            "latency_ms": 0.05,
+            "started_ms": 31.47,
+            "ended_ms": 31.96,
+            "latency_ms": 0.49,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -4781,9 +4781,9 @@
           },
           {
             "name": "escalation",
-            "started_ms": 34.35,
-            "ended_ms": 34.46,
-            "latency_ms": 0.11,
+            "started_ms": 35.04,
+            "ended_ms": 35.07,
+            "latency_ms": 0.03,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -4942,7 +4942,7 @@
       "passed": false,
       "disposition_exact": false,
       "metrics": {
-        "latency_ms": 29.83,
+        "latency_ms": 32.54,
         "llm_calls": 5,
         "llm_errors": 0,
         "input_tokens": 4551,
@@ -4955,13 +4955,13 @@
       },
       "trace": {
         "run_id": "eval-C10",
-        "total_ms": 29.83,
+        "total_ms": 32.54,
         "steps": [
           {
             "name": "triage",
-            "started_ms": 3.88,
-            "ended_ms": 4.02,
-            "latency_ms": 0.13,
+            "started_ms": 1.99,
+            "ended_ms": 2.04,
+            "latency_ms": 0.04,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -4970,9 +4970,9 @@
           },
           {
             "name": "document_analysis",
-            "started_ms": 5.83,
-            "ended_ms": 6.18,
-            "latency_ms": 0.35,
+            "started_ms": 3.64,
+            "ended_ms": 4.37,
+            "latency_ms": 0.73,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -5002,7 +5002,7 @@
                     "proof_of_address"
                   ]
                 },
-                "latency_ms": 0.076,
+                "latency_ms": 0.068,
                 "ok": true,
                 "result": [
                   "name_consistency:pass"
@@ -5012,9 +5012,9 @@
           },
           {
             "name": "network_analysis",
-            "started_ms": 6.21,
-            "ended_ms": 6.79,
-            "latency_ms": 0.58,
+            "started_ms": 4.39,
+            "ended_ms": 4.94,
+            "latency_ms": 0.54,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -5025,7 +5025,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.04,
+                "latency_ms": 0.06,
                 "input_tokens": 346,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -5038,7 +5038,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.075,
+                "latency_ms": 0.067,
                 "ok": true,
                 "result": {
                   "nodes": 2,
@@ -5050,7 +5050,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.03,
+                "latency_ms": 0.028,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -5062,7 +5062,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.03,
+                "latency_ms": 0.028,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -5086,7 +5086,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.04,
+                "latency_ms": 0.039,
                 "ok": true,
                 "result": {
                   "detected": true,
@@ -5098,7 +5098,7 @@
                 "args": {
                   "transactions": 6
                 },
-                "latency_ms": 0.106,
+                "latency_ms": 0.078,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -5121,9 +5121,9 @@
           },
           {
             "name": "regulatory",
-            "started_ms": 6.81,
-            "ended_ms": 12.99,
-            "latency_ms": 6.18,
+            "started_ms": 4.96,
+            "ended_ms": 13.48,
+            "latency_ms": 8.52,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -5134,7 +5134,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.21,
+                "latency_ms": 0.07,
                 "input_tokens": 1199,
                 "output_tokens": 17,
                 "tokens_estimated": true,
@@ -5148,7 +5148,7 @@
                   "jurisdiction": "GH",
                   "alert_type": "transaction_monitoring"
                 },
-                "latency_ms": 0.508,
+                "latency_ms": 0.59,
                 "ok": true,
                 "result": {
                   "count": 6,
@@ -5167,7 +5167,7 @@
                 "args": {
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 1.129,
+                "latency_ms": 2.411,
                 "ok": true,
                 "result": {
                   "keys": [
@@ -5183,7 +5183,7 @@
                   "name": "Harlow Agro Processing Ltd",
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 2.182,
+                "latency_ms": 2.661,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -5197,7 +5197,7 @@
                   "risk_rating": "medium",
                   "priority": "medium"
                 },
-                "latency_ms": 2.456,
+                "latency_ms": 2.734,
                 "ok": true,
                 "result": {
                   "level": "CDD",
@@ -5210,9 +5210,9 @@
           },
           {
             "name": "research",
-            "started_ms": 13.12,
-            "ended_ms": 17.11,
-            "latency_ms": 4.0,
+            "started_ms": 13.52,
+            "ended_ms": 17.02,
+            "latency_ms": 3.5,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -5223,7 +5223,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.07,
+                "latency_ms": 0.05,
                 "input_tokens": 449,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -5236,7 +5236,7 @@
                 "args": {
                   "name": "Harlow Agro Processing Ltd"
                 },
-                "latency_ms": 2.538,
+                "latency_ms": 2.618,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -5249,7 +5249,7 @@
                   "name": "Harlow Agro Processing Ltd",
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 1.016,
+                "latency_ms": 0.591,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -5260,9 +5260,9 @@
           },
           {
             "name": "risk_assessment",
-            "started_ms": 21.54,
-            "ended_ms": 22.39,
-            "latency_ms": 0.85,
+            "started_ms": 24.44,
+            "ended_ms": 27.91,
+            "latency_ms": 3.47,
             "error": null,
             "fallback": true,
             "fallback_reasons": [
@@ -5288,7 +5288,7 @@
                 "args": {
                   "priority": "medium"
                 },
-                "latency_ms": 0.09,
+                "latency_ms": 0.113,
                 "ok": true,
                 "result": {
                   "risk_score": 30,
@@ -5300,8 +5300,8 @@
           },
           {
             "name": "decision",
-            "started_ms": 23.38,
-            "ended_ms": 23.42,
+            "started_ms": 28.79,
+            "ended_ms": 28.83,
             "latency_ms": 0.04,
             "error": null,
             "fallback": false,
@@ -5311,9 +5311,9 @@
           },
           {
             "name": "escalation",
-            "started_ms": 29.06,
-            "ended_ms": 29.12,
-            "latency_ms": 0.05,
+            "started_ms": 30.34,
+            "ended_ms": 30.36,
+            "latency_ms": 0.02,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -5473,7 +5473,7 @@
       "passed": true,
       "disposition_exact": true,
       "metrics": {
-        "latency_ms": 27.75,
+        "latency_ms": 26.86,
         "llm_calls": 5,
         "llm_errors": 0,
         "input_tokens": 4501,
@@ -5486,13 +5486,13 @@
       },
       "trace": {
         "run_id": "eval-C11",
-        "total_ms": 27.75,
+        "total_ms": 26.86,
         "steps": [
           {
             "name": "triage",
-            "started_ms": 5.49,
-            "ended_ms": 5.53,
-            "latency_ms": 0.04,
+            "started_ms": 2.74,
+            "ended_ms": 2.87,
+            "latency_ms": 0.13,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -5501,9 +5501,9 @@
           },
           {
             "name": "document_analysis",
-            "started_ms": 7.72,
-            "ended_ms": 8.14,
-            "latency_ms": 0.42,
+            "started_ms": 4.51,
+            "ended_ms": 5.77,
+            "latency_ms": 1.26,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -5514,7 +5514,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.2,
                 "input_tokens": 461,
                 "output_tokens": 14,
                 "tokens_estimated": true,
@@ -5533,7 +5533,7 @@
                     "proof_of_address"
                   ]
                 },
-                "latency_ms": 0.07,
+                "latency_ms": 0.26,
                 "ok": true,
                 "result": [
                   "name_consistency:pass"
@@ -5543,9 +5543,9 @@
           },
           {
             "name": "network_analysis",
-            "started_ms": 8.16,
-            "ended_ms": 8.61,
-            "latency_ms": 0.45,
+            "started_ms": 5.89,
+            "ended_ms": 8.22,
+            "latency_ms": 2.33,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -5556,7 +5556,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.04,
+                "latency_ms": 0.05,
                 "input_tokens": 345,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -5569,7 +5569,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.054,
+                "latency_ms": 0.346,
                 "ok": true,
                 "result": {
                   "nodes": 3,
@@ -5581,7 +5581,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.027,
+                "latency_ms": 0.07,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -5593,7 +5593,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.027,
+                "latency_ms": 0.032,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -5605,7 +5605,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.026,
+                "latency_ms": 0.03,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -5617,7 +5617,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.025,
+                "latency_ms": 0.026,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -5629,7 +5629,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.059,
+                "latency_ms": 0.055,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -5641,7 +5641,7 @@
                 "args": {
                   "transactions": 4
                 },
-                "latency_ms": 0.037,
+                "latency_ms": 0.04,
                 "ok": true,
                 "result": {
                   "detected": true,
@@ -5652,9 +5652,9 @@
           },
           {
             "name": "regulatory",
-            "started_ms": 8.63,
-            "ended_ms": 13.06,
-            "latency_ms": 4.43,
+            "started_ms": 8.26,
+            "ended_ms": 14.32,
+            "latency_ms": 6.07,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -5665,7 +5665,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.33,
+                "latency_ms": 0.38,
                 "input_tokens": 1192,
                 "output_tokens": 17,
                 "tokens_estimated": true,
@@ -5679,7 +5679,7 @@
                   "jurisdiction": "GH",
                   "alert_type": "transaction_monitoring"
                 },
-                "latency_ms": 0.49,
+                "latency_ms": 0.486,
                 "ok": true,
                 "result": {
                   "count": 6,
@@ -5698,7 +5698,7 @@
                 "args": {
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 1.083,
+                "latency_ms": 3.5,
                 "ok": true,
                 "result": {
                   "keys": [
@@ -5714,7 +5714,7 @@
                   "name": "Neema Mwakasege",
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 1.375,
+                "latency_ms": 0.723,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -5728,7 +5728,7 @@
                   "risk_rating": "low",
                   "priority": "low"
                 },
-                "latency_ms": 1.488,
+                "latency_ms": 0.844,
                 "ok": true,
                 "result": {
                   "level": "SDD",
@@ -5739,9 +5739,9 @@
           },
           {
             "name": "research",
-            "started_ms": 13.1,
-            "ended_ms": 15.13,
-            "latency_ms": 2.04,
+            "started_ms": 14.49,
+            "ended_ms": 16.48,
+            "latency_ms": 1.99,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -5765,7 +5765,7 @@
                 "args": {
                   "name": "Neema Mwakasege"
                 },
-                "latency_ms": 0.561,
+                "latency_ms": 1.004,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -5778,7 +5778,7 @@
                   "name": "Neema Mwakasege",
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 1.188,
+                "latency_ms": 0.59,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -5789,9 +5789,9 @@
           },
           {
             "name": "risk_assessment",
-            "started_ms": 17.77,
-            "ended_ms": 18.62,
-            "latency_ms": 0.85,
+            "started_ms": 18.19,
+            "ended_ms": 18.88,
+            "latency_ms": 0.68,
             "error": null,
             "fallback": true,
             "fallback_reasons": [
@@ -5804,7 +5804,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.06,
+                "latency_ms": 0.05,
                 "input_tokens": 2061,
                 "output_tokens": 12,
                 "tokens_estimated": true,
@@ -5817,7 +5817,7 @@
                 "args": {
                   "priority": "low"
                 },
-                "latency_ms": 0.09,
+                "latency_ms": 0.07,
                 "ok": true,
                 "result": {
                   "risk_score": 20,
@@ -5829,9 +5829,9 @@
           },
           {
             "name": "decision",
-            "started_ms": 22.87,
-            "ended_ms": 22.92,
-            "latency_ms": 0.05,
+            "started_ms": 21.07,
+            "ended_ms": 21.26,
+            "latency_ms": 0.19,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -5840,9 +5840,9 @@
           },
           {
             "name": "auto_close",
-            "started_ms": 25.57,
-            "ended_ms": 25.6,
-            "latency_ms": 0.03,
+            "started_ms": 26.37,
+            "ended_ms": 26.39,
+            "latency_ms": 0.02,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -6007,7 +6007,7 @@
       "passed": false,
       "disposition_exact": true,
       "metrics": {
-        "latency_ms": 30.36,
+        "latency_ms": 26.9,
         "llm_calls": 6,
         "llm_errors": 0,
         "input_tokens": 6160,
@@ -6020,13 +6020,13 @@
       },
       "trace": {
         "run_id": "eval-C12",
-        "total_ms": 30.36,
+        "total_ms": 26.9,
         "steps": [
           {
             "name": "triage",
-            "started_ms": 5.27,
-            "ended_ms": 5.42,
-            "latency_ms": 0.15,
+            "started_ms": 1.22,
+            "ended_ms": 1.25,
+            "latency_ms": 0.03,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -6035,9 +6035,9 @@
           },
           {
             "name": "document_analysis",
-            "started_ms": 7.32,
-            "ended_ms": 7.67,
-            "latency_ms": 0.35,
+            "started_ms": 7.06,
+            "ended_ms": 7.34,
+            "latency_ms": 0.28,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -6048,7 +6048,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.06,
+                "latency_ms": 0.05,
                 "input_tokens": 472,
                 "output_tokens": 14,
                 "tokens_estimated": true,
@@ -6067,7 +6067,7 @@
                     "proof_of_address"
                   ]
                 },
-                "latency_ms": 0.074,
+                "latency_ms": 0.059,
                 "ok": true,
                 "result": [
                   "name_consistency:pass"
@@ -6077,9 +6077,9 @@
           },
           {
             "name": "network_analysis",
-            "started_ms": 7.69,
-            "ended_ms": 8.11,
-            "latency_ms": 0.42,
+            "started_ms": 7.36,
+            "ended_ms": 7.73,
+            "latency_ms": 0.37,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -6090,7 +6090,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.04,
+                "latency_ms": 0.03,
                 "input_tokens": 348,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -6103,7 +6103,7 @@
                 "args": {
                   "transactions": 3
                 },
-                "latency_ms": 0.052,
+                "latency_ms": 0.042,
                 "ok": true,
                 "result": {
                   "nodes": 3,
@@ -6115,7 +6115,7 @@
                 "args": {
                   "transactions": 3
                 },
-                "latency_ms": 0.027,
+                "latency_ms": 0.024,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -6127,7 +6127,7 @@
                 "args": {
                   "transactions": 3
                 },
-                "latency_ms": 0.027,
+                "latency_ms": 0.023,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -6139,7 +6139,7 @@
                 "args": {
                   "transactions": 3
                 },
-                "latency_ms": 0.027,
+                "latency_ms": 0.024,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -6151,7 +6151,7 @@
                 "args": {
                   "transactions": 3
                 },
-                "latency_ms": 0.026,
+                "latency_ms": 0.024,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -6163,7 +6163,7 @@
                 "args": {
                   "transactions": 3
                 },
-                "latency_ms": 0.048,
+                "latency_ms": 0.04,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -6175,7 +6175,7 @@
                 "args": {
                   "transactions": 3
                 },
-                "latency_ms": 0.022,
+                "latency_ms": 0.021,
                 "ok": true,
                 "result": {
                   "detected": true,
@@ -6186,9 +6186,9 @@
           },
           {
             "name": "regulatory",
-            "started_ms": 8.13,
-            "ended_ms": 11.89,
-            "latency_ms": 3.76,
+            "started_ms": 7.75,
+            "ended_ms": 13.79,
+            "latency_ms": 6.04,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -6199,7 +6199,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.06,
+                "latency_ms": 0.12,
                 "input_tokens": 1202,
                 "output_tokens": 17,
                 "tokens_estimated": true,
@@ -6213,7 +6213,7 @@
                   "jurisdiction": "GH",
                   "alert_type": "transaction_monitoring"
                 },
-                "latency_ms": 0.481,
+                "latency_ms": 0.502,
                 "ok": true,
                 "result": {
                   "count": 6,
@@ -6232,7 +6232,7 @@
                 "args": {
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 1.801,
+                "latency_ms": 2.305,
                 "ok": true,
                 "result": {
                   "keys": [
@@ -6248,7 +6248,7 @@
                   "name": "Ridgeway Electronics Trading",
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 0.597,
+                "latency_ms": 1.004,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -6262,7 +6262,7 @@
                   "risk_rating": "medium",
                   "priority": "high"
                 },
-                "latency_ms": 0.663,
+                "latency_ms": 1.108,
                 "ok": true,
                 "result": {
                   "level": "EDD",
@@ -6276,9 +6276,9 @@
           },
           {
             "name": "research",
-            "started_ms": 11.94,
-            "ended_ms": 14.03,
-            "latency_ms": 2.1,
+            "started_ms": 13.82,
+            "ended_ms": 16.54,
+            "latency_ms": 2.72,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -6289,7 +6289,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.22,
                 "input_tokens": 451,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -6302,7 +6302,7 @@
                 "args": {
                   "name": "Ridgeway Electronics Trading"
                 },
-                "latency_ms": 0.496,
+                "latency_ms": 0.493,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -6315,7 +6315,7 @@
                   "name": "Ridgeway Electronics Trading",
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 1.3,
+                "latency_ms": 0.459,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -6326,9 +6326,9 @@
           },
           {
             "name": "risk_assessment",
-            "started_ms": 18.98,
-            "ended_ms": 22.9,
-            "latency_ms": 3.92,
+            "started_ms": 20.24,
+            "ended_ms": 22.25,
+            "latency_ms": 2.01,
             "error": null,
             "fallback": true,
             "fallback_reasons": [
@@ -6341,7 +6341,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.2,
+                "latency_ms": 0.17,
                 "input_tokens": 2044,
                 "output_tokens": 12,
                 "tokens_estimated": true,
@@ -6354,7 +6354,7 @@
                 "args": {
                   "priority": "high"
                 },
-                "latency_ms": 0.378,
+                "latency_ms": 0.463,
                 "ok": true,
                 "result": {
                   "risk_score": 45,
@@ -6366,8 +6366,8 @@
           },
           {
             "name": "decision",
-            "started_ms": 25.39,
-            "ended_ms": 25.45,
+            "started_ms": 23.38,
+            "ended_ms": 23.43,
             "latency_ms": 0.05,
             "error": null,
             "fallback": false,
@@ -6377,9 +6377,9 @@
           },
           {
             "name": "sar_generation",
-            "started_ms": 27.49,
-            "ended_ms": 29.36,
-            "latency_ms": 1.87,
+            "started_ms": 25.76,
+            "ended_ms": 26.23,
+            "latency_ms": 0.46,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -6390,7 +6390,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.23,
+                "latency_ms": 0.05,
                 "input_tokens": 1643,
                 "output_tokens": 22,
                 "tokens_estimated": true,
@@ -6548,7 +6548,7 @@
       "passed": true,
       "disposition_exact": true,
       "metrics": {
-        "latency_ms": 21.15,
+        "latency_ms": 30.34,
         "llm_calls": 5,
         "llm_errors": 0,
         "input_tokens": 4171,
@@ -6561,13 +6561,13 @@
       },
       "trace": {
         "run_id": "eval-C13",
-        "total_ms": 21.15,
+        "total_ms": 30.34,
         "steps": [
           {
             "name": "triage",
-            "started_ms": 2.85,
-            "ended_ms": 3.0,
-            "latency_ms": 0.15,
+            "started_ms": 3.24,
+            "ended_ms": 3.27,
+            "latency_ms": 0.03,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -6576,9 +6576,9 @@
           },
           {
             "name": "document_analysis",
-            "started_ms": 7.01,
-            "ended_ms": 8.02,
-            "latency_ms": 1.0,
+            "started_ms": 4.65,
+            "ended_ms": 4.93,
+            "latency_ms": 0.28,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -6589,7 +6589,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.22,
+                "latency_ms": 0.05,
                 "input_tokens": 429,
                 "output_tokens": 14,
                 "tokens_estimated": true,
@@ -6607,7 +6607,7 @@
                     "id_expiry"
                   ]
                 },
-                "latency_ms": 0.312,
+                "latency_ms": 0.067,
                 "ok": true,
                 "result": [
                   "name_consistency:mismatch",
@@ -6619,9 +6619,9 @@
           },
           {
             "name": "network_analysis",
-            "started_ms": 8.12,
-            "ended_ms": 8.53,
-            "latency_ms": 0.41,
+            "started_ms": 4.95,
+            "ended_ms": 5.31,
+            "latency_ms": 0.36,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -6645,7 +6645,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.047,
+                "latency_ms": 0.042,
                 "ok": true,
                 "result": {
                   "nodes": 3,
@@ -6657,7 +6657,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.025,
+                "latency_ms": 0.024,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -6669,7 +6669,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.024,
+                "latency_ms": 0.023,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -6681,7 +6681,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.023,
+                "latency_ms": 0.022,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -6693,7 +6693,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.024,
+                "latency_ms": 0.022,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -6705,7 +6705,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.034,
+                "latency_ms": 0.033,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -6717,7 +6717,7 @@
                 "args": {
                   "transactions": 2
                 },
-                "latency_ms": 0.021,
+                "latency_ms": 0.02,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -6728,9 +6728,9 @@
           },
           {
             "name": "regulatory",
-            "started_ms": 8.55,
-            "ended_ms": 11.54,
-            "latency_ms": 2.99,
+            "started_ms": 5.33,
+            "ended_ms": 13.11,
+            "latency_ms": 7.78,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -6741,7 +6741,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.04,
+                "latency_ms": 0.05,
                 "input_tokens": 1176,
                 "output_tokens": 17,
                 "tokens_estimated": true,
@@ -6755,7 +6755,7 @@
                   "jurisdiction": "GH",
                   "alert_type": "onboarding_screening"
                 },
-                "latency_ms": 0.867,
+                "latency_ms": 1.828,
                 "ok": true,
                 "result": {
                   "count": 6,
@@ -6774,7 +6774,7 @@
                 "args": {
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 0.945,
+                "latency_ms": 4.917,
                 "ok": true,
                 "result": {
                   "keys": [
@@ -6790,7 +6790,7 @@
                   "name": "Kwabena Asante-Mills",
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 0.692,
+                "latency_ms": 0.452,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -6804,7 +6804,7 @@
                   "risk_rating": "low",
                   "priority": "medium"
                 },
-                "latency_ms": 0.75,
+                "latency_ms": 0.514,
                 "ok": true,
                 "result": {
                   "level": "SDD",
@@ -6815,9 +6815,9 @@
           },
           {
             "name": "research",
-            "started_ms": 11.58,
-            "ended_ms": 12.77,
-            "latency_ms": 1.19,
+            "started_ms": 13.14,
+            "ended_ms": 14.26,
+            "latency_ms": 1.12,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -6828,7 +6828,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.04,
                 "input_tokens": 426,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -6841,7 +6841,7 @@
                 "args": {
                   "name": "Kwabena Asante-Mills"
                 },
-                "latency_ms": 0.497,
+                "latency_ms": 0.479,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -6854,7 +6854,7 @@
                   "name": "Kwabena Asante-Mills",
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 0.424,
+                "latency_ms": 0.401,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -6865,9 +6865,9 @@
           },
           {
             "name": "risk_assessment",
-            "started_ms": 14.43,
-            "ended_ms": 15.12,
-            "latency_ms": 0.69,
+            "started_ms": 20.28,
+            "ended_ms": 20.89,
+            "latency_ms": 0.61,
             "error": null,
             "fallback": true,
             "fallback_reasons": [
@@ -6893,7 +6893,7 @@
                 "args": {
                   "priority": "medium"
                 },
-                "latency_ms": 0.086,
+                "latency_ms": 0.071,
                 "ok": true,
                 "result": {
                   "risk_score": 40,
@@ -6905,9 +6905,9 @@
           },
           {
             "name": "decision",
-            "started_ms": 18.18,
-            "ended_ms": 18.24,
-            "latency_ms": 0.06,
+            "started_ms": 24.38,
+            "ended_ms": 24.58,
+            "latency_ms": 0.21,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -6916,8 +6916,8 @@
           },
           {
             "name": "escalation",
-            "started_ms": 20.37,
-            "ended_ms": 20.4,
+            "started_ms": 29.75,
+            "ended_ms": 29.78,
             "latency_ms": 0.03,
             "error": null,
             "fallback": false,
@@ -7078,7 +7078,7 @@
       "passed": false,
       "disposition_exact": false,
       "metrics": {
-        "latency_ms": 23.51,
+        "latency_ms": 33.23,
         "llm_calls": 5,
         "llm_errors": 0,
         "input_tokens": 5008,
@@ -7091,12 +7091,12 @@
       },
       "trace": {
         "run_id": "eval-C14",
-        "total_ms": 23.51,
+        "total_ms": 33.23,
         "steps": [
           {
             "name": "triage",
-            "started_ms": 2.7,
-            "ended_ms": 2.74,
+            "started_ms": 5.4,
+            "ended_ms": 5.44,
             "latency_ms": 0.04,
             "error": null,
             "fallback": false,
@@ -7106,9 +7106,9 @@
           },
           {
             "name": "document_analysis",
-            "started_ms": 4.35,
-            "ended_ms": 4.96,
-            "latency_ms": 0.61,
+            "started_ms": 6.8,
+            "ended_ms": 7.04,
+            "latency_ms": 0.24,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -7119,7 +7119,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.04,
                 "input_tokens": 461,
                 "output_tokens": 14,
                 "tokens_estimated": true,
@@ -7138,7 +7138,7 @@
                     "proof_of_address"
                   ]
                 },
-                "latency_ms": 0.069,
+                "latency_ms": 0.052,
                 "ok": true,
                 "result": [
                   "name_consistency:pass"
@@ -7148,9 +7148,9 @@
           },
           {
             "name": "network_analysis",
-            "started_ms": 4.99,
-            "ended_ms": 5.52,
-            "latency_ms": 0.54,
+            "started_ms": 7.05,
+            "ended_ms": 7.87,
+            "latency_ms": 0.81,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -7174,7 +7174,7 @@
                 "args": {
                   "transactions": 7
                 },
-                "latency_ms": 0.062,
+                "latency_ms": 0.064,
                 "ok": true,
                 "result": {
                   "nodes": 8,
@@ -7186,7 +7186,7 @@
                 "args": {
                   "transactions": 7
                 },
-                "latency_ms": 0.038,
+                "latency_ms": 0.031,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -7198,7 +7198,7 @@
                 "args": {
                   "transactions": 7
                 },
-                "latency_ms": 0.04,
+                "latency_ms": 0.037,
                 "ok": true,
                 "result": {
                   "detected": true,
@@ -7210,7 +7210,7 @@
                 "args": {
                   "transactions": 7
                 },
-                "latency_ms": 0.024,
+                "latency_ms": 0.023,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -7222,7 +7222,7 @@
                 "args": {
                   "transactions": 7
                 },
-                "latency_ms": 0.043,
+                "latency_ms": 0.028,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -7234,7 +7234,7 @@
                 "args": {
                   "transactions": 7
                 },
-                "latency_ms": 0.112,
+                "latency_ms": 0.092,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -7246,7 +7246,7 @@
                 "args": {
                   "transactions": 7
                 },
-                "latency_ms": 0.022,
+                "latency_ms": 0.028,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -7257,9 +7257,9 @@
           },
           {
             "name": "regulatory",
-            "started_ms": 5.55,
-            "ended_ms": 9.83,
-            "latency_ms": 4.29,
+            "started_ms": 7.99,
+            "ended_ms": 22.85,
+            "latency_ms": 14.85,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -7270,7 +7270,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.23,
                 "input_tokens": 1193,
                 "output_tokens": 17,
                 "tokens_estimated": true,
@@ -7284,7 +7284,7 @@
                   "jurisdiction": "GH",
                   "alert_type": "transaction_monitoring"
                 },
-                "latency_ms": 0.504,
+                "latency_ms": 2.639,
                 "ok": true,
                 "result": {
                   "count": 6,
@@ -7303,7 +7303,7 @@
                 "args": {
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 1.797,
+                "latency_ms": 3.685,
                 "ok": true,
                 "result": {
                   "keys": [
@@ -7319,7 +7319,7 @@
                   "name": "Kumasi Home Goods Ltd",
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 1.106,
+                "latency_ms": 3.464,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -7333,7 +7333,7 @@
                   "risk_rating": "low",
                   "priority": "low"
                 },
-                "latency_ms": 1.351,
+                "latency_ms": 3.59,
                 "ok": true,
                 "result": {
                   "level": "CDD",
@@ -7346,9 +7346,9 @@
           },
           {
             "name": "research",
-            "started_ms": 9.95,
-            "ended_ms": 15.01,
-            "latency_ms": 5.05,
+            "started_ms": 22.89,
+            "ended_ms": 25.12,
+            "latency_ms": 2.23,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -7359,7 +7359,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.06,
+                "latency_ms": 0.05,
                 "input_tokens": 443,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -7372,7 +7372,7 @@
                 "args": {
                   "name": "Kumasi Home Goods Ltd"
                 },
-                "latency_ms": 2.146,
+                "latency_ms": 0.546,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -7385,7 +7385,7 @@
                   "name": "Kumasi Home Goods Ltd",
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 2.064,
+                "latency_ms": 1.383,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -7396,9 +7396,9 @@
           },
           {
             "name": "risk_assessment",
-            "started_ms": 17.22,
-            "ended_ms": 19.84,
-            "latency_ms": 2.62,
+            "started_ms": 28.58,
+            "ended_ms": 29.41,
+            "latency_ms": 0.82,
             "error": null,
             "fallback": true,
             "fallback_reasons": [
@@ -7411,7 +7411,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.07,
+                "latency_ms": 0.05,
                 "input_tokens": 2568,
                 "output_tokens": 12,
                 "tokens_estimated": true,
@@ -7424,7 +7424,7 @@
                 "args": {
                   "priority": "low"
                 },
-                "latency_ms": 0.088,
+                "latency_ms": 0.07,
                 "ok": true,
                 "result": {
                   "risk_score": 30,
@@ -7436,8 +7436,8 @@
           },
           {
             "name": "decision",
-            "started_ms": 20.83,
-            "ended_ms": 20.88,
+            "started_ms": 30.8,
+            "ended_ms": 30.84,
             "latency_ms": 0.05,
             "error": null,
             "fallback": false,
@@ -7447,9 +7447,9 @@
           },
           {
             "name": "escalation",
-            "started_ms": 22.88,
-            "ended_ms": 22.91,
-            "latency_ms": 0.03,
+            "started_ms": 32.54,
+            "ended_ms": 32.57,
+            "latency_ms": 0.02,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -7599,7 +7599,7 @@
       "passed": true,
       "disposition_exact": true,
       "metrics": {
-        "latency_ms": 19.52,
+        "latency_ms": 34.33,
         "llm_calls": 5,
         "llm_errors": 0,
         "input_tokens": 4546,
@@ -7612,13 +7612,13 @@
       },
       "trace": {
         "run_id": "eval-C15",
-        "total_ms": 19.52,
+        "total_ms": 34.33,
         "steps": [
           {
             "name": "triage",
-            "started_ms": 1.72,
-            "ended_ms": 1.75,
-            "latency_ms": 0.04,
+            "started_ms": 3.08,
+            "ended_ms": 3.11,
+            "latency_ms": 0.03,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -7627,9 +7627,9 @@
           },
           {
             "name": "document_analysis",
-            "started_ms": 5.77,
-            "ended_ms": 6.11,
-            "latency_ms": 0.34,
+            "started_ms": 4.32,
+            "ended_ms": 4.55,
+            "latency_ms": 0.24,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -7640,7 +7640,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.07,
+                "latency_ms": 0.04,
                 "input_tokens": 465,
                 "output_tokens": 14,
                 "tokens_estimated": true,
@@ -7659,7 +7659,7 @@
                     "proof_of_address"
                   ]
                 },
-                "latency_ms": 0.077,
+                "latency_ms": 0.051,
                 "ok": true,
                 "result": [
                   "name_consistency:pass"
@@ -7669,9 +7669,9 @@
           },
           {
             "name": "network_analysis",
-            "started_ms": 6.14,
-            "ended_ms": 6.91,
-            "latency_ms": 0.77,
+            "started_ms": 4.57,
+            "ended_ms": 4.99,
+            "latency_ms": 0.42,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -7682,7 +7682,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.07,
+                "latency_ms": 0.03,
                 "input_tokens": 342,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -7695,7 +7695,7 @@
                 "args": {
                   "transactions": 5
                 },
-                "latency_ms": 0.088,
+                "latency_ms": 0.044,
                 "ok": true,
                 "result": {
                   "nodes": 6,
@@ -7707,7 +7707,7 @@
                 "args": {
                   "transactions": 5
                 },
-                "latency_ms": 0.103,
+                "latency_ms": 0.04,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -7719,7 +7719,7 @@
                 "args": {
                   "transactions": 5
                 },
-                "latency_ms": 0.032,
+                "latency_ms": 0.023,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -7731,7 +7731,7 @@
                 "args": {
                   "transactions": 5
                 },
-                "latency_ms": 0.033,
+                "latency_ms": 0.023,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -7743,7 +7743,7 @@
                 "args": {
                   "transactions": 5
                 },
-                "latency_ms": 0.031,
+                "latency_ms": 0.025,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -7755,7 +7755,7 @@
                 "args": {
                   "transactions": 5
                 },
-                "latency_ms": 0.081,
+                "latency_ms": 0.078,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -7767,7 +7767,7 @@
                 "args": {
                   "transactions": 5
                 },
-                "latency_ms": 0.037,
+                "latency_ms": 0.027,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -7778,9 +7778,9 @@
           },
           {
             "name": "regulatory",
-            "started_ms": 6.97,
-            "ended_ms": 10.23,
-            "latency_ms": 3.26,
+            "started_ms": 5.0,
+            "ended_ms": 9.52,
+            "latency_ms": 4.51,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -7791,7 +7791,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.07,
+                "latency_ms": 0.1,
                 "input_tokens": 1195,
                 "output_tokens": 17,
                 "tokens_estimated": true,
@@ -7805,7 +7805,7 @@
                   "jurisdiction": "GH",
                   "alert_type": "transaction_monitoring"
                 },
-                "latency_ms": 0.706,
+                "latency_ms": 1.305,
                 "ok": true,
                 "result": {
                   "count": 6,
@@ -7824,7 +7824,7 @@
                 "args": {
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 0.977,
+                "latency_ms": 1.11,
                 "ok": true,
                 "result": {
                   "keys": [
@@ -7840,7 +7840,7 @@
                   "name": "Volta Services Payroll Ltd",
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 0.572,
+                "latency_ms": 1.207,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -7854,7 +7854,7 @@
                   "risk_rating": "low",
                   "priority": "critical"
                 },
-                "latency_ms": 0.639,
+                "latency_ms": 1.303,
                 "ok": true,
                 "result": {
                   "level": "EDD",
@@ -7868,9 +7868,9 @@
           },
           {
             "name": "research",
-            "started_ms": 10.27,
-            "ended_ms": 11.6,
-            "latency_ms": 1.33,
+            "started_ms": 9.54,
+            "ended_ms": 10.58,
+            "latency_ms": 1.04,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -7881,7 +7881,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.04,
                 "input_tokens": 445,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -7894,7 +7894,7 @@
                 "args": {
                   "name": "Volta Services Payroll Ltd"
                 },
-                "latency_ms": 0.535,
+                "latency_ms": 0.431,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -7907,7 +7907,7 @@
                   "name": "Volta Services Payroll Ltd",
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 0.492,
+                "latency_ms": 0.387,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -7918,9 +7918,9 @@
           },
           {
             "name": "risk_assessment",
-            "started_ms": 14.2,
-            "ended_ms": 15.04,
-            "latency_ms": 0.84,
+            "started_ms": 14.07,
+            "ended_ms": 17.59,
+            "latency_ms": 3.52,
             "error": null,
             "fallback": true,
             "fallback_reasons": [
@@ -7933,7 +7933,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.05,
+                "latency_ms": 0.19,
                 "input_tokens": 2099,
                 "output_tokens": 12,
                 "tokens_estimated": true,
@@ -7946,7 +7946,7 @@
                 "args": {
                   "priority": "critical"
                 },
-                "latency_ms": 0.087,
+                "latency_ms": 0.371,
                 "ok": true,
                 "result": {
                   "risk_score": 35,
@@ -7958,9 +7958,9 @@
           },
           {
             "name": "decision",
-            "started_ms": 15.96,
-            "ended_ms": 16.0,
-            "latency_ms": 0.04,
+            "started_ms": 22.61,
+            "ended_ms": 22.8,
+            "latency_ms": 0.19,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -7969,9 +7969,9 @@
           },
           {
             "name": "escalation",
-            "started_ms": 17.89,
-            "ended_ms": 17.99,
-            "latency_ms": 0.11,
+            "started_ms": 30.55,
+            "ended_ms": 30.58,
+            "latency_ms": 0.02,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -8132,7 +8132,7 @@
       "passed": true,
       "disposition_exact": true,
       "metrics": {
-        "latency_ms": 18.18,
+        "latency_ms": 53.27,
         "llm_calls": 5,
         "llm_errors": 0,
         "input_tokens": 6463,
@@ -8145,13 +8145,13 @@
       },
       "trace": {
         "run_id": "eval-C16",
-        "total_ms": 18.18,
+        "total_ms": 53.27,
         "steps": [
           {
             "name": "triage",
-            "started_ms": 1.66,
-            "ended_ms": 1.7,
-            "latency_ms": 0.04,
+            "started_ms": 8.81,
+            "ended_ms": 8.91,
+            "latency_ms": 0.1,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -8160,9 +8160,9 @@
           },
           {
             "name": "document_analysis",
-            "started_ms": 4.31,
-            "ended_ms": 4.67,
-            "latency_ms": 0.36,
+            "started_ms": 18.07,
+            "ended_ms": 18.48,
+            "latency_ms": 0.42,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -8173,7 +8173,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.06,
+                "latency_ms": 0.05,
                 "input_tokens": 457,
                 "output_tokens": 14,
                 "tokens_estimated": true,
@@ -8192,7 +8192,7 @@
                     "proof_of_address"
                   ]
                 },
-                "latency_ms": 0.093,
+                "latency_ms": 0.111,
                 "ok": true,
                 "result": [
                   "name_consistency:pass"
@@ -8202,9 +8202,9 @@
           },
           {
             "name": "network_analysis",
-            "started_ms": 4.7,
-            "ended_ms": 5.5,
-            "latency_ms": 0.81,
+            "started_ms": 18.56,
+            "ended_ms": 20.87,
+            "latency_ms": 2.31,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -8228,7 +8228,7 @@
                 "args": {
                   "transactions": 21
                 },
-                "latency_ms": 0.125,
+                "latency_ms": 0.452,
                 "ok": true,
                 "result": {
                   "nodes": 22,
@@ -8240,7 +8240,7 @@
                 "args": {
                   "transactions": 21
                 },
-                "latency_ms": 0.048,
+                "latency_ms": 0.131,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -8252,7 +8252,7 @@
                 "args": {
                   "transactions": 21
                 },
-                "latency_ms": 0.038,
+                "latency_ms": 0.138,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -8264,7 +8264,7 @@
                 "args": {
                   "transactions": 21
                 },
-                "latency_ms": 0.073,
+                "latency_ms": 1.039,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -8276,7 +8276,7 @@
                 "args": {
                   "transactions": 21
                 },
-                "latency_ms": 0.06,
+                "latency_ms": 0.065,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -8288,7 +8288,7 @@
                 "args": {
                   "transactions": 21
                 },
-                "latency_ms": 0.196,
+                "latency_ms": 0.07,
                 "ok": true,
                 "result": {
                   "detected": true,
@@ -8300,7 +8300,7 @@
                 "args": {
                   "transactions": 21
                 },
-                "latency_ms": 0.032,
+                "latency_ms": 0.029,
                 "ok": true,
                 "result": {
                   "detected": false,
@@ -8311,9 +8311,9 @@
           },
           {
             "name": "regulatory",
-            "started_ms": 5.53,
-            "ended_ms": 8.7,
-            "latency_ms": 3.17,
+            "started_ms": 20.89,
+            "ended_ms": 29.91,
+            "latency_ms": 9.02,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -8338,7 +8338,7 @@
                   "jurisdiction": "GH",
                   "alert_type": "transaction_monitoring"
                 },
-                "latency_ms": 0.461,
+                "latency_ms": 0.454,
                 "ok": true,
                 "result": {
                   "count": 6,
@@ -8357,7 +8357,7 @@
                 "args": {
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 1.355,
+                "latency_ms": 5.208,
                 "ok": true,
                 "result": {
                   "keys": [
@@ -8373,7 +8373,7 @@
                   "name": "Abena Konadu Foods",
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 0.497,
+                "latency_ms": 2.34,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -8387,7 +8387,7 @@
                   "risk_rating": "low",
                   "priority": "low"
                 },
-                "latency_ms": 0.557,
+                "latency_ms": 2.545,
                 "ok": true,
                 "result": {
                   "level": "SDD",
@@ -8398,9 +8398,9 @@
           },
           {
             "name": "research",
-            "started_ms": 8.74,
-            "ended_ms": 9.88,
-            "latency_ms": 1.14,
+            "started_ms": 30.02,
+            "ended_ms": 36.54,
+            "latency_ms": 6.51,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -8411,7 +8411,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.04,
+                "latency_ms": 0.17,
                 "input_tokens": 439,
                 "output_tokens": 21,
                 "tokens_estimated": true,
@@ -8424,7 +8424,7 @@
                 "args": {
                   "name": "Abena Konadu Foods"
                 },
-                "latency_ms": 0.494,
+                "latency_ms": 1.986,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -8437,7 +8437,7 @@
                   "name": "Abena Konadu Foods",
                   "jurisdiction": "GH"
                 },
-                "latency_ms": 0.38,
+                "latency_ms": 3.499,
                 "ok": true,
                 "result": {
                   "hits": 0,
@@ -8448,9 +8448,9 @@
           },
           {
             "name": "risk_assessment",
-            "started_ms": 11.74,
-            "ended_ms": 13.31,
-            "latency_ms": 1.57,
+            "started_ms": 40.71,
+            "ended_ms": 46.02,
+            "latency_ms": 5.31,
             "error": null,
             "fallback": true,
             "fallback_reasons": [
@@ -8463,7 +8463,7 @@
                 "model": "gemini-2.5-flash",
                 "json_mode": true,
                 "outcome": "ok",
-                "latency_ms": 0.07,
+                "latency_ms": 0.17,
                 "input_tokens": 4033,
                 "output_tokens": 12,
                 "tokens_estimated": true,
@@ -8476,7 +8476,7 @@
                 "args": {
                   "priority": "low"
                 },
-                "latency_ms": 0.124,
+                "latency_ms": 0.221,
                 "ok": true,
                 "result": {
                   "risk_score": 15,
@@ -8488,9 +8488,9 @@
           },
           {
             "name": "decision",
-            "started_ms": 15.5,
-            "ended_ms": 15.57,
-            "latency_ms": 0.07,
+            "started_ms": 49.72,
+            "ended_ms": 49.96,
+            "latency_ms": 0.24,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],
@@ -8499,9 +8499,9 @@
           },
           {
             "name": "auto_close",
-            "started_ms": 17.51,
-            "ended_ms": 17.54,
-            "latency_ms": 0.03,
+            "started_ms": 52.75,
+            "ended_ms": 52.77,
+            "latency_ms": 0.02,
             "error": null,
             "fallback": false,
             "fallback_reasons": [],

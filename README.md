@@ -52,11 +52,11 @@ checks for each. Method and case list: [docs/EVAL.md](docs/EVAL.md).
 | Configuration | Case pass rate | Acceptable disposition | SAR recall | False SAR | Tool calls | Fallback rate | Cost per case | Latency per case |
 |---|---|---|---|---|---|---|---|---|
 | Rule path, before the fixes the eval exposed | 5/16 (31.2%) | 37.5% | 0.0% | 0.0% | 100% | 100% | $0 | 71 ms |
-| Rule path, after fixes | 11/16 (68.8%) | 75.0% | 42.9% | 0.0% | 100% | 100% | $0 | 36 ms |
-| Scripted fake LLM (pipeline check only) | 8/16 | 75.0% | 42.9% | 0.0% | 100% | 19.5% | $0.0019 (estimated tokens) | 31 ms |
+| Rule path, after fixes | 11/16 (68.8%) | 75.0% | 42.9% | 0.0% | 100% | 100% | $0 | 20 ms |
+| Scripted fake LLM (pipeline check only) | 8/16 | 75.0% | 42.9% | 0.0% | 100% | 19.5% | $0.0019 (estimated tokens) | 54 ms |
 | Gemini 2.5 Flash | Not run yet: needs API key | | | | | | estimate below | |
 
-Measured locally on 16 Dec 2026. Latency for the offline rows is graph overhead only.
+Measured locally on 16 Dec 2026. Latency for the offline rows is graph overhead only and varies run to run on the same machine.
 The scripted row checks that traces, token and cost accounting, fallbacks and the SAR
 content check work; its quality numbers are not a model measurement (its SAR narrative
 is canned, so the SAR check correctly fails it).
