@@ -21,7 +21,7 @@ class ChatRequest(BaseModel):
 
 @router.post("/chat", dependencies=[Depends(llm_rate_limit)])
 async def chat(req: ChatRequest, db: AsyncSession = Depends(get_db)):
-    """Ask the SENTINEL Copilot a compliance question (agentic tool-calling)."""
+    """Ask the Tracewell Copilot a compliance question (agentic tool-calling)."""
     return await run_copilot(
         db, req.message, [{"role": t.role, "content": t.content} for t in req.history]
     )

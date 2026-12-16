@@ -1,7 +1,7 @@
-# SENTINEL - Autonomous Compliance AI Design
+# Tracewell - Autonomous Compliance AI Design
 
 ## Overview
-SENTINEL is an autonomous AI system that performs end-to-end compliance investigations (KYC/AML) without human intervention for routine cases. It investigates alerts autonomously, gathers evidence, reasons about risk, and drafts SARs for human review.
+Tracewell is an autonomous AI system that performs end-to-end compliance investigations (KYC/AML) without human intervention for routine cases. It investigates alerts autonomously, gathers evidence, reasons about risk, and drafts SARs for human review.
 
 ## Tech Stack
 - **Backend:** Python FastAPI + LangGraph

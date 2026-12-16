@@ -17,7 +17,7 @@ class AnalystRole(str, enum.Enum):
 
 
 class Analyst(Base):
-    """A compliance analyst / officer. SENTINEL is SSO-ready: this entity models
+    """A compliance analyst / officer. Tracewell is SSO-ready: this entity models
     case ownership and the maker/checker split (analyst drafts, officer approves a SAR)
     without gating the public demo behind a login wall."""
 

@@ -19,8 +19,8 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
-_current_trace: ContextVar["Trace | None"] = ContextVar("sentinel_trace", default=None)
-_current_step: ContextVar[str | None] = ContextVar("sentinel_step", default=None)
+_current_trace: ContextVar["Trace | None"] = ContextVar("tracewell_trace", default=None)
+_current_step: ContextVar[str | None] = ContextVar("tracewell_step", default=None)
 
 _MAX_STR = 240
 _MAX_ITEMS = 8

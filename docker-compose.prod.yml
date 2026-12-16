@@ -7,13 +7,13 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: sentinel
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sentinel}
-      POSTGRES_DB: sentinel
+      POSTGRES_USER: tracewell
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tracewell}
+      POSTGRES_DB: tracewell
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sentinel"]
+      test: ["CMD-SHELL", "pg_isready -U tracewell"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -33,7 +33,7 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     environment:
-      - DATABASE_URL=postgresql+asyncpg://sentinel:${POSTGRES_PASSWORD:-sentinel}@db:5432/sentinel
+      - DATABASE_URL=postgresql+asyncpg://tracewell:${POSTGRES_PASSWORD:-tracewell}@db:5432/tracewell
       - REDIS_URL=redis://redis:6379/0
       - LLM_PROVIDER=${LLM_PROVIDER:-anthropic}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
@@ -49,7 +49,7 @@ services:
       - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
       # Empty disables the admin endpoints (POST /api/v1/seed).
       - ADMIN_TOKEN=${ADMIN_TOKEN:-}
-      # Comma-separated or JSON list, e.g. https://sentinel.example.com
+      # Comma-separated or JSON list, e.g. https://tracewell.example.com
       - CORS_ORIGINS=${CORS_ORIGINS:?set CORS_ORIGINS to the public frontend origin}
     depends_on:
       db:

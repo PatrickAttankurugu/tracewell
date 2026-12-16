@@ -3,7 +3,7 @@
     "mode": "fallback",
     "provider": "none",
     "model": null,
-    "case_set": "sentinel-heldout-v1",
+    "case_set": "tracewell-heldout-v1",
     "started_at": "2026-12-16T11:07:53.617631+00:00",
     "git_sha": "2611a16",
     "note": "No LLM. Every agent runs its deterministic path. These numbers measure the rule engines and the graph, not a model."

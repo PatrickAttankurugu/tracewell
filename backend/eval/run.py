@@ -22,7 +22,7 @@ def _fmt(v, pct=False):
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Run the SENTINEL agent eval")
+    parser = argparse.ArgumentParser(description="Run the Tracewell agent eval")
     parser.add_argument("--llm", choices=["fallback", "scripted", "anthropic", "gemini"], default="fallback")
     parser.add_argument("--model", default=None,
                         help="Model id (default: ANTHROPIC_MODEL or GEMINI_MODEL for the chosen mode)")

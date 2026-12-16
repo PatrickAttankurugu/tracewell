@@ -1,4 +1,4 @@
-"""SENTINEL Copilot: an agentic compliance analyst assistant.
+"""Tracewell Copilot: an agentic compliance analyst assistant.
 
 A compliance officer asks a natural-language question; the LLM decides which
 read-only tools to call against the live system, the tools execute, and the model
@@ -121,7 +121,7 @@ CLAUDE_TOOLS = [
 ]
 
 SYSTEM_PROMPT = (
-    "You are SENTINEL Copilot, an AML/KYC compliance analyst assistant embedded in a "
+    "You are Tracewell Copilot, an AML/KYC compliance analyst assistant embedded in a "
     "financial-crime investigation platform. Answer the analyst's questions by calling "
     "the provided tools to ground every claim in live system data. Be concise and "
     "factual. When you cite figures, they must come from tool results. If a question is "

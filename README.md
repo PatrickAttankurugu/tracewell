@@ -1,6 +1,6 @@
-# SENTINEL
+# Tracewell
 
-SENTINEL is a demo of a multi-agent AML investigation system. An alert comes in; six
+Tracewell is a demo of a multi-agent AML investigation system. An alert comes in; six
 agents on a LangGraph state machine screen the customer, check KYC data, look up the
 rules that apply, analyse the transaction network and score the risk; a policy layer
 then closes the case, sends it to a human, or drafts a suspicious activity report (SAR)

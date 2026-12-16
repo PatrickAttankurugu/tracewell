@@ -346,7 +346,7 @@ class ScriptedProvider:
 
 
 _UNSET = object()
-_provider_override: ContextVar[object] = ContextVar("sentinel_llm_provider", default=_UNSET)
+_provider_override: ContextVar[object] = ContextVar("tracewell_llm_provider", default=_UNSET)
 _default_provider: LLMProvider | None = None
 
 
