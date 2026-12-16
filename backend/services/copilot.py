@@ -4,7 +4,9 @@ A compliance officer asks a natural-language question; the LLM decides which
 read-only tools to call against the live system, the tools execute, and the model
 synthesises a grounded answer. This is real function-calling (not a scripted bot).
 
-Without an API key it degrades to a deterministic intent router that maps common
+The model comes from the same provider layer as the agents (``get_provider()``): Claude
+by default, Gemini when LLM_PROVIDER=gemini. Without a configured model it degrades to
+a deterministic intent router that maps common
 questions onto the same tools and templates an answer: so the copilot still works
 in the public demo and upgrades to full agentic reasoning when a key is present.
 """
@@ -15,6 +17,7 @@ from sqlalchemy import select, func, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.agents.base import get_client
+from backend.agents.llm import AnthropicProvider, GeminiProvider, get_provider
 from backend.config import settings
 from backend.models.investigation import Investigation
 from backend.models.customer import Customer
@@ -93,7 +96,7 @@ TOOLS = {
     "customer_lookup": tool_customer_lookup,
 }
 
-# Gemini function-calling declarations.
+# Function declarations (Gemini shape). Claude tools are derived from these below.
 TOOL_DECLARATIONS = [
     {"name": "compliance_overview",
      "description": "Get high-level platform counts: total/high-risk investigations, alerts, SARs, average risk score.",
@@ -112,6 +115,11 @@ TOOL_DECLARATIONS = [
      "parameters": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}},
 ]
 
+CLAUDE_TOOLS = [
+    {"name": d["name"], "description": d["description"], "input_schema": d["parameters"]}
+    for d in TOOL_DECLARATIONS
+]
+
 SYSTEM_PROMPT = (
     "You are SENTINEL Copilot, an AML/KYC compliance analyst assistant embedded in a "
     "financial-crime investigation platform. Answer the analyst's questions by calling "
@@ -123,16 +131,54 @@ SYSTEM_PROMPT = (
 
 async def run_copilot(db: AsyncSession, message: str, history: list[dict] | None = None) -> dict:
     """Answer a question, using LLM function-calling when available, else intent routing."""
-    client = get_client()
-    if client is None:
-        return await _fallback_router(db, message)
+    provider = get_provider()
     try:
+        if isinstance(provider, AnthropicProvider):
+            return await _agentic_claude(provider, db, message, history or [])
+        client = get_client() if isinstance(provider, GeminiProvider) else None
+        if client is None:
+            return await _fallback_router(db, message)
         return await _agentic(client, db, message, history or [])
     except Exception as e:  # noqa: BLE001
         logger.error(f"Copilot LLM error, falling back: {e}")
         result = await _fallback_router(db, message)
         result["degraded"] = True
         return result
+
+
+async def _agentic_claude(provider: AnthropicProvider, db: AsyncSession, message: str,
+                          history: list[dict]) -> dict:
+    messages: list[dict] = []
+    for turn in history[-6:]:
+        role = "user" if turn.get("role") == "user" else "assistant"
+        text = str(turn.get("content", "")).strip()
+        if not text:
+            continue
+        if messages and messages[-1]["role"] == role:
+            messages[-1]["content"] += "\n\n" + text
+        else:
+            messages.append({"role": role, "content": text})
+    if messages and messages[0]["role"] == "assistant":
+        messages.pop(0)
+    if messages and messages[-1]["role"] == "user":
+        messages[-1]["content"] += "\n\n" + message
+    else:
+        messages.append({"role": "user", "content": message})
+
+    tool_trace: list[dict] = []
+
+    async def execute(name: str, args: dict):
+        fn = TOOLS.get(name)
+        tool_trace.append({"tool": name, "args": args})
+        if fn is None:
+            return {"error": "unknown tool"}
+        return await fn(db, **args)
+
+    out = await provider.run_tool_loop(SYSTEM_PROMPT, messages, CLAUDE_TOOLS, execute)
+    answer = out["text"] or "I gathered the data but could not finalise a summary: please rephrase."
+    return {"answer": answer, "tools_used": tool_trace, "mode": "agentic", "model": out["model"],
+            "usage": {"input_tokens": out["input_tokens"], "output_tokens": out["output_tokens"],
+                      "cost_usd": out["cost_usd"]}}
 
 
 async def _agentic(client, db: AsyncSession, message: str, history: list[dict]) -> dict:

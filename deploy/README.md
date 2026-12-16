@@ -48,6 +48,7 @@ about 2 GB, so add swap on a 1 to 2 GB machine.
    POSTGRES_PASSWORD=<long random string>
    SECRET_KEY=<long random string>
    CORS_ORIGINS=https://sentinel.patrickattankurugu.com
+   ADMIN_TOKEN=<long random string>
    LLM_PROVIDER=anthropic
    ANTHROPIC_API_KEY=
    ANTHROPIC_MODEL=claude-sonnet-5-5
@@ -61,7 +62,11 @@ about 2 GB, so add swap on a 1 to 2 GB machine.
    rate limit and daily cap apply to the endpoints that can call a model (new alert,
    re-run, SAR draft, Copilot). At the measured eval cost (see the main README) the
    default daily cap of 200 bounds the worst case to roughly 200 investigations a day;
-   lower it for a cheaper ceiling. `docker-compose.prod.yml` sets
+   lower it for a cheaper ceiling. The Copilot runs on the same Claude provider and
+   counts against the same limits. No Gemini key is needed: without one, precedent
+   matching uses lexical similarity (no embedding model in the image).
+   `ADMIN_TOKEN` guards POST `/api/v1/seed`, which wipes and re-creates the demo data;
+   leave it empty to disable that endpoint. `docker-compose.prod.yml` sets
    `TRUST_PROXY_HEADERS=true` because the backend is only reachable through Caddy.
 7. **Start the stack.**
    ```bash
@@ -70,7 +75,8 @@ about 2 GB, so add swap on a 1 to 2 GB machine.
    ```
 8. **Seed the synthetic demo data.**
    ```bash
-   curl -s -X POST http://127.0.0.1:8077/api/v1/seed
+   curl -s -X POST -H "X-Admin-Token: $(grep ^ADMIN_TOKEN= .env | cut -d= -f2-)" \
+     http://127.0.0.1:8077/api/v1/seed
    ```
 9. **Caddy.**
    ```bash

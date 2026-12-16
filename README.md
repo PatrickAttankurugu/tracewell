@@ -38,9 +38,13 @@ alert -> triage -> research ------------\
 - **LLM providers** (`backend/agents/llm.py`): Claude through the official `anthropic`
   SDK (default, `LLM_PROVIDER=anthropic`, model `claude-sonnet-5-5`, effort `medium`,
   server-side refusal fallback on), Gemini (`LLM_PROVIDER=gemini`), a scripted fake for
-  tests, or none. Agents never call a vendor SDK directly. The Copilot and the
-  precedent-matching embeddings still use Gemini when `GEMINI_API_KEY` is set, and fall
-  back to keyword routing and lexical similarity when it is not.
+  tests, or none. Agents never call a vendor SDK directly. The Copilot uses the same
+  provider (a Claude tool-use loop over five read-only data tools) and falls back to a
+  keyword intent router when no model is configured or a call fails. Precedent matching
+  uses Gemini embeddings only when `GEMINI_API_KEY` is set and lexical similarity
+  otherwise; no embedding model ships in the image.
+- **Admin endpoint**: POST `/api/v1/seed` wipes and re-creates the demo data. It needs an
+  `X-Admin-Token` header equal to `ADMIN_TOKEN`, and is disabled when that is unset.
 - **Public demo limits** (`backend/services/rate_limit.py`): the endpoints that can call
   a model (new alert, re-run, SAR draft, Copilot) are limited per client IP
   (`LLM_RATE_LIMIT_PER_IP` per `LLM_RATE_LIMIT_WINDOW_SECONDS`, default 5 per hour) and
@@ -98,7 +102,7 @@ is canned, so the SAR check correctly fails it).
 Run it:
 
 ```bash
-pip install -r backend/requirements.txt
+pip install -r backend/requirements-dev.txt
 python -m backend.eval.run --llm fallback     # rule path, no model, free
 python -m backend.eval.run --llm scripted     # fake LLM, verifies the pipeline
 ANTHROPIC_API_KEY=... python -m backend.eval.run --llm anthropic --max-cost-usd 4   # Claude
@@ -124,11 +128,11 @@ Needs Python 3.11 and Node 20, or Docker.
 ```bash
 cp .env.example .env          # leave ANTHROPIC_API_KEY empty to run on the fallbacks
 docker compose up -d
-curl -X POST http://localhost:8000/api/v1/seed
+curl -X POST -H "X-Admin-Token: local-dev" http://localhost:8000/api/v1/seed
 # dashboard http://localhost:3000, API docs http://localhost:8000/docs
 ```
 
-Tests: `python -m pytest -q` (55 tests) and `cd frontend && npm run typecheck && npm run build`.
+Tests: `python -m pytest -q` (62 tests) and `cd frontend && npm run typecheck && npm run build`.
 CI runs both, plus the two offline evals, on every push.
 
 Deployment: [deploy/README.md](deploy/README.md). Not deployed yet.
@@ -152,7 +156,8 @@ Deployment: [deploy/README.md](deploy/README.md). Not deployed yet.
 - **LLM-judged SAR quality.** The SAR check confirms the draft names the subject and the
   typology. A rubric-based review (with human-labelled examples) would test whether the
   narrative is accurate and complete.
-- **Authentication.** The demo is open because it holds synthetic data only.
+- **Authentication.** The demo is open because it holds synthetic data only; only the
+  seed endpoint needs a token, and model-backed endpoints are rate limited.
 
 ## License
 

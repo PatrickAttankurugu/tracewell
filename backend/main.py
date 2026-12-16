@@ -1,9 +1,10 @@
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.api.admin_auth import require_admin
 from backend.config import settings
 from backend.database import engine, Base
 from backend.models import *  # noqa: F401 - register all models with Base
@@ -60,9 +61,10 @@ async def health_check():
     return {"status": "healthy", "service": settings.APP_NAME, "version": "3.0.0"}
 
 
-@app.post("/api/v1/seed", tags=["admin"])
+@app.post("/api/v1/seed", tags=["admin"], dependencies=[Depends(require_admin)])
 async def seed_data():
-    """Seed the database with demo data for testing."""
+    """Wipe and re-seed the database with demo data. Needs the X-Admin-Token header;
+    disabled when ADMIN_TOKEN is unset."""
     from backend.seed import seed_database
     await seed_database()
     return {"status": "seeded", "message": "Demo data created successfully"}

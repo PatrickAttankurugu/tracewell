@@ -38,6 +38,8 @@ services:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-sonnet-5-5}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      # Local development only. Production reads ADMIN_TOKEN from .env.
+      - ADMIN_TOKEN=${ADMIN_TOKEN:-local-dev}
     depends_on:
       db:
         condition: service_healthy

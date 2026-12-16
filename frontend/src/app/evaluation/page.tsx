@@ -252,7 +252,7 @@ export default function EvaluationPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Agent Eval</h1>
           <p className="text-sm text-gray-500 mt-1 max-w-3xl">
-            The full agent graph run on {s.cases} held-out synthetic cases written independently of the demo seeder.
+            The full agent graph run on {s.cases} synthetic cases written separately from the demo seeder (a development set, not held-out).
             Each case has an expected disposition, required and forbidden findings, and required tool calls.
           </p>
         </div>

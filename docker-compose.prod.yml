@@ -47,6 +47,8 @@ services:
       # The backend is reachable only through Caddy, which sets X-Forwarded-For.
       - TRUST_PROXY_HEADERS=true
       - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      # Empty disables the admin endpoints (POST /api/v1/seed).
+      - ADMIN_TOKEN=${ADMIN_TOKEN:-}
       # Comma-separated or JSON list, e.g. https://sentinel.example.com
       - CORS_ORIGINS=${CORS_ORIGINS:?set CORS_ORIGINS to the public frontend origin}
     depends_on:

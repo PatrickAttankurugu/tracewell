@@ -23,7 +23,7 @@ import random
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import Callable, Protocol
+from typing import Awaitable, Callable, Protocol
 
 from backend.config import settings
 
@@ -196,13 +196,7 @@ class AnthropicProvider:
         }
         if self.effort:
             kwargs["output_config"] = {"effort": self.effort}
-        async with self._semaphore:
-            if self.use_fallbacks:
-                response = await self._client.beta.messages.create(
-                    betas=[self.FALLBACK_BETA], fallbacks="default", **kwargs,
-                )
-            else:
-                response = await self._client.messages.create(**kwargs)
+        response = await self._create(**kwargs)
         if response.stop_reason == "refusal":
             details = getattr(response, "stop_details", None)
             raise LLMRefusal(f"model declined (category={getattr(details, 'category', None)})")
@@ -215,6 +209,71 @@ class AnthropicProvider:
         )
         out_tok = usage.output_tokens or 0
         return LLMResult(text, in_tok, out_tok, response.model or self.model)
+
+    async def _create(self, **kwargs):
+        async with self._semaphore:
+            if self.use_fallbacks:
+                return await self._client.beta.messages.create(
+                    betas=[self.FALLBACK_BETA], fallbacks="default", **kwargs,
+                )
+            return await self._client.messages.create(**kwargs)
+
+    async def run_tool_loop(
+        self,
+        system: str,
+        messages: list[dict],
+        tools: list[dict],
+        execute: Callable[[str, dict], Awaitable[object]],
+        max_turns: int = 5,
+        max_tokens: int = 4096,
+    ) -> dict:
+        """Manual tool-use loop for the Copilot.
+
+        ``tools`` are Anthropic tool definitions (name, description, input_schema).
+        ``execute(name, args)`` runs one tool and returns a JSON-serialisable result.
+        Each assistant turn is appended unchanged (thinking blocks included), and all
+        tool results of a turn go back in one user message. Returns the final text,
+        token usage, cost and the stop reason.
+        """
+        convo = list(messages)
+        in_tok = out_tok = 0
+        cost = 0.0
+        served_by = self.model
+        for _ in range(max_turns):
+            kwargs: dict = {
+                "model": self.model, "max_tokens": max_tokens, "system": system,
+                "messages": convo, "tools": tools,
+            }
+            if self.effort:
+                kwargs["output_config"] = {"effort": self.effort}
+            response = await self._create(**kwargs)
+            served_by = response.model or self.model
+            u = response.usage
+            call_in = (u.input_tokens or 0) + (getattr(u, "cache_creation_input_tokens", None) or 0) + (
+                getattr(u, "cache_read_input_tokens", None) or 0)
+            in_tok += call_in
+            out_tok += u.output_tokens or 0
+            cost += estimate_cost_usd(served_by, call_in, u.output_tokens or 0) or 0.0
+            if response.stop_reason == "refusal":
+                raise LLMRefusal("model declined the Copilot request")
+            tool_uses = [b for b in response.content if getattr(b, "type", None) == "tool_use"]
+            if response.stop_reason != "tool_use" or not tool_uses:
+                text = "".join(b.text for b in response.content if getattr(b, "type", None) == "text")
+                return {"text": text, "input_tokens": in_tok, "output_tokens": out_tok,
+                        "cost_usd": round(cost, 6), "model": served_by, "stop_reason": response.stop_reason}
+            convo.append({"role": "assistant", "content": response.content})
+            results = []
+            for block in tool_uses:
+                try:
+                    output = await execute(block.name, dict(block.input or {}))
+                    results.append({"type": "tool_result", "tool_use_id": block.id,
+                                    "content": json.dumps(output, default=str)})
+                except Exception as e:  # noqa: BLE001 - report the failure to the model
+                    results.append({"type": "tool_result", "tool_use_id": block.id,
+                                    "content": f"{type(e).__name__}: {e}", "is_error": True})
+            convo.append({"role": "user", "content": results})
+        return {"text": "", "input_tokens": in_tok, "output_tokens": out_tok,
+                "cost_usd": round(cost, 6), "model": served_by, "stop_reason": "max_turns"}
 
 
 Responder = Callable[[str, str], str]  # (agent_name, prompt) -> response text
