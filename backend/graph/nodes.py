@@ -139,6 +139,7 @@ async def risk_assessment_node(state: InvestigationState) -> dict:
         customer_data=state["customer_data"],
         alert_data=state["alert_data"],
         network_findings=state.get("network_findings", {}),
+        transactions=state.get("transactions", []),
     )
 
     return {
@@ -183,6 +184,8 @@ async def sar_node(state: InvestigationState) -> dict:
         document_findings=state.get("document_findings", {}),
         regulatory_findings=state.get("regulatory_findings", {}),
         risk_assessment=state.get("risk_assessment", {}),
+        network_findings=state.get("network_findings", {}),
+        transactions=state.get("transactions", []),
     )
 
     return {

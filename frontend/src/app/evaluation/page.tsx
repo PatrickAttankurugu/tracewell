@@ -252,8 +252,9 @@ export default function EvaluationPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Agent Eval</h1>
           <p className="text-sm text-gray-500 mt-1 max-w-3xl">
-            The full agent graph run on {s.cases} synthetic cases written separately from the demo seeder (a development set, not held-out).
+            The full agent graph run on {s.cases} synthetic cases written separately from the demo seeder.
             Each case has an expected disposition, required and forbidden findings, and required tool calls.
+            {run.run.case_set_note ? ` ${run.run.case_set_note}` : ""}
           </p>
         </div>
         <label className="text-xs text-gray-500">
@@ -336,7 +337,7 @@ export default function EvaluationPage() {
         <div className={`${card} overflow-hidden`}>
           <div className="px-5 py-3 border-b border-gray-200 dark:border-slate-700 flex items-center gap-2">
             <AlertTriangle size={14} className="text-amber-600" />
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Typology detector on the held-out cases</h2>
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Typology detector on these cases</h2>
           </div>
           <table className="w-full text-sm">
             <thead>

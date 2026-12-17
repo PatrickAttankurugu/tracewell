@@ -103,6 +103,7 @@ async def generate_sar(investigation_id: UUID, db: AsyncSession = Depends(get_db
         document_findings=findings_by_agent.get("document_analysis", {}),
         regulatory_findings=findings_by_agent.get("regulatory", {}),
         risk_assessment=findings_by_agent.get("risk_assessment", {}),
+        network_findings=findings_by_agent.get("network_analysis", {}),
     )
 
     count = (await db.execute(select(func.count(SARReport.id)))).scalar() or 0

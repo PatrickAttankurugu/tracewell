@@ -1,9 +1,9 @@
-import json
 import logging
 from datetime import datetime, timezone
 from typing import Any
 
 from backend.agents.base import BaseAgent
+from backend.agents.context import for_prompt
 from backend.agents.prompts import RESEARCH_AGENT_PROMPT
 
 logger = logging.getLogger(__name__)
@@ -19,20 +19,16 @@ class ResearchAgent(BaseAgent):
         local_findings = await self._check_local_watchlists(customer_data)
 
         # Build LLM prompt with context
-        prompt = f"""Analyze the following customer and alert for potential compliance risks:
+        prompt = f"""Interpret the watchlist search results for this customer.
 
-CUSTOMER DATA:
-{json.dumps(customer_data, indent=2, default=str)}
+CUSTOMER: {for_prompt(customer_data)}
 
-ALERT DATA:
-{json.dumps(alert_data, indent=2, default=str)}
+ALERT: {for_prompt(alert_data)}
 
-LOCAL WATCHLIST FINDINGS:
-{json.dumps(local_findings, indent=2, default=str)}
+WATCHLIST SEARCH RESULTS (sanctions and PEP lists, searched by name):
+{for_prompt(local_findings)}
 
-Based on the available information, perform a thorough risk research analysis.
-Consider sanctions lists, PEP databases, adverse media, and corporate links.
-Provide your findings as structured JSON."""
+Assess each hit, list the risk indicators the data supports, and list what was not checked."""
 
         findings = await self.query_llm_json(prompt)
 

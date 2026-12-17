@@ -1,0 +1,6576 @@
+{
+  "run": {
+    "mode": "fallback",
+    "provider": "none",
+    "model": null,
+    "case_set": "tracewell-heldout-v2",
+    "started_at": "2026-12-17T22:25:11.890951+00:00",
+    "git_sha": "9dfb614",
+    "max_cost_usd": null,
+    "stopped_early": null,
+    "note": "No LLM. Every agent runs its deterministic path. These numbers measure the rule engines and the graph, not a model."
+  },
+  "summary": {
+    "cases": 14,
+    "passed": 9,
+    "pass_rate": 0.6429,
+    "disposition_acceptable_rate": 0.8571,
+    "disposition_exact_rate": 0.6429,
+    "sar_recall": 0.7143,
+    "false_sar_rate": 0.1429,
+    "required_finding_recall": 1.0,
+    "forbidden_finding_violations": 2,
+    "tool_call_correctness": 1.0,
+    "fallback_rate": 1.0,
+    "llm_calls_per_case": 0.0,
+    "llm_error_calls": 0,
+    "mean_input_tokens": 0,
+    "mean_output_tokens": 0,
+    "tokens_estimated": false,
+    "mean_cost_usd": 0.0,
+    "total_cost_usd": 0.0,
+    "mean_latency_ms": 6.09,
+    "p50_latency_ms": 4.09,
+    "p95_latency_ms": 15.77,
+    "typology_detection": {
+      "structuring": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 0,
+        "support": 2,
+        "precision": 0.667,
+        "recall": 1.0,
+        "f1": 0.8
+      },
+      "layering": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 0,
+        "support": 1,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.667
+      },
+      "round_tripping": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "rapid_movement": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "support": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "velocity_anomaly": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "high_risk_jurisdiction": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "H01",
+      "title": "Teacher with a salary and household bills",
+      "rationale": "Regular salary in, rent and utilities out. Nothing to investigate; the alert is a routine periodic review.",
+      "expected": {
+        "disposition": "auto_close",
+        "acceptable": [
+          "auto_close"
+        ],
+        "required_findings": [],
+        "forbidden_findings": [
+          "typology:structuring",
+          "typology:layering",
+          "typology:round_tripping",
+          "sanctions_hit",
+          "pep_hit"
+        ]
+      },
+      "actual": {
+        "disposition": "auto_close",
+        "risk_score": 0,
+        "risk_level": "low",
+        "findings": [
+          "dd:SDD"
+        ],
+        "risk_factors": [],
+        "sar_drafted": false,
+        "sar_narrative": ""
+      },
+      "checks": [
+        {
+          "name": "disposition",
+          "ok": true,
+          "detail": "got auto_close, acceptable ['auto_close']"
+        },
+        {
+          "name": "required_findings",
+          "ok": true,
+          "detail": "all present"
+        },
+        {
+          "name": "forbidden_findings",
+          "ok": true,
+          "detail": "none present"
+        },
+        {
+          "name": "tool_calls",
+          "ok": true,
+          "detail": "5/5 required calls made"
+        }
+      ],
+      "tool_checks": [
+        {
+          "tool": "watchlist.search_sanctions",
+          "expected_args": {
+            "name": "Efua Darkwah-Mensah"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Efua Darkwah-Mensah"
+            }
+          ]
+        },
+        {
+          "tool": "watchlist.search_pep",
+          "expected_args": {
+            "name": "Efua Darkwah-Mensah"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Efua Darkwah-Mensah",
+              "jurisdiction": "GH"
+            }
+          ]
+        },
+        {
+          "tool": "regulations.lookup",
+          "expected_args": {
+            "jurisdiction": "GH"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "jurisdiction": "GH",
+              "alert_type": "transaction_monitoring"
+            }
+          ]
+        },
+        {
+          "tool": "kyc.consistency_checks",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Efua Darkwah-Mensah",
+              "kyc_fields": [
+                "document_name",
+                "id_document",
+                "id_expiry",
+                "proof_of_address"
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "rules.due_diligence_level",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "customer_type": "individual",
+              "risk_rating": "low",
+              "priority": "low"
+            }
+          ]
+        }
+      ],
+      "passed": true,
+      "disposition_exact": true,
+      "metrics": {
+        "latency_ms": 15.77,
+        "llm_calls": 0,
+        "llm_errors": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tokens_estimated": false,
+        "cost_usd": 0.0,
+        "llm_steps": 5,
+        "fallback_steps": 5,
+        "tool_calls": 15
+      },
+      "trace": {
+        "run_id": "eval-H01",
+        "total_ms": 15.77,
+        "steps": [
+          {
+            "name": "triage",
+            "started_ms": 3.18,
+            "ended_ms": 3.2,
+            "latency_ms": 0.02,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "document_analysis",
+            "started_ms": 4.0,
+            "ended_ms": 6.28,
+            "latency_ms": 2.28,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "kyc.consistency_checks",
+                "args": {
+                  "name": "Efua Darkwah-Mensah",
+                  "kyc_fields": [
+                    "document_name",
+                    "id_document",
+                    "id_expiry",
+                    "proof_of_address"
+                  ]
+                },
+                "latency_ms": 0.028,
+                "ok": true,
+                "result": [
+                  "name_consistency:pass"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "network_analysis",
+            "started_ms": 6.3,
+            "ended_ms": 7.35,
+            "latency_ms": 1.06,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "graph.build",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.029,
+                "ok": true,
+                "result": {
+                  "nodes": 4,
+                  "edges": 5
+                }
+              },
+              {
+                "tool": "typology.structuring",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.012,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.layering",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.012,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.rapid_movement",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.013,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.round_tripping",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.011,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.velocity_anomaly",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.03,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.high_risk_jurisdiction",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.009,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "regulatory",
+            "started_ms": 7.37,
+            "ended_ms": 9.83,
+            "latency_ms": 2.46,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "regulations.lookup",
+                "args": {
+                  "jurisdiction": "GH",
+                  "alert_type": "transaction_monitoring"
+                },
+                "latency_ms": 0.168,
+                "ok": true,
+                "result": {
+                  "count": 6,
+                  "ids": [
+                    "FATF-R10",
+                    "FATF-R12",
+                    "FATF-R13",
+                    "FATF-R15",
+                    "FATF-R20",
+                    "FATF-R24"
+                  ]
+                }
+              },
+              {
+                "tool": "regulations.reporting_thresholds",
+                "args": {
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.358,
+                "ok": true,
+                "result": {
+                  "keys": [
+                    "EU",
+                    "NG",
+                    "US"
+                  ]
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Efua Darkwah-Mensah",
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.134,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "rules.due_diligence_level",
+                "args": {
+                  "customer_type": "individual",
+                  "risk_rating": "low",
+                  "priority": "low"
+                },
+                "latency_ms": 0.153,
+                "ok": true,
+                "result": {
+                  "level": "SDD",
+                  "triggers": []
+                }
+              }
+            ]
+          },
+          {
+            "name": "research",
+            "started_ms": 9.84,
+            "ended_ms": 10.94,
+            "latency_ms": 1.1,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "watchlist.search_sanctions",
+                "args": {
+                  "name": "Efua Darkwah-Mensah"
+                },
+                "latency_ms": 0.163,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Efua Darkwah-Mensah",
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.115,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              }
+            ]
+          },
+          {
+            "name": "risk_assessment",
+            "started_ms": 11.61,
+            "ended_ms": 13.74,
+            "latency_ms": 2.14,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "rules.risk_scoring",
+                "args": {
+                  "priority": "low"
+                },
+                "latency_ms": 0.965,
+                "ok": true,
+                "result": {
+                  "risk_score": 0,
+                  "risk_level": "low",
+                  "factors": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "decision",
+            "started_ms": 14.14,
+            "ended_ms": 14.16,
+            "latency_ms": 0.02,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "auto_close",
+            "started_ms": 15.57,
+            "ended_ms": 15.58,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "H02",
+      "title": "Five cash deposits under USD 10,000 in three days",
+      "rationale": "Five cash deposits between 9,100 and 9,800 at different branches inside three days, by an individual with no business income. Classic structuring.",
+      "expected": {
+        "disposition": "sar",
+        "acceptable": [
+          "sar"
+        ],
+        "required_findings": [
+          "typology:structuring"
+        ],
+        "forbidden_findings": [
+          "sanctions_hit"
+        ]
+      },
+      "actual": {
+        "disposition": "escalate",
+        "risk_score": 30,
+        "risk_level": "medium",
+        "findings": [
+          "dd:CDD",
+          "typology:structuring"
+        ],
+        "risk_factors": [
+          "Network typology: structuring",
+          "Alert priority: medium"
+        ],
+        "sar_drafted": false,
+        "sar_narrative": ""
+      },
+      "checks": [
+        {
+          "name": "disposition",
+          "ok": false,
+          "detail": "got escalate, acceptable ['sar']"
+        },
+        {
+          "name": "required_findings",
+          "ok": true,
+          "detail": "all present"
+        },
+        {
+          "name": "forbidden_findings",
+          "ok": true,
+          "detail": "none present"
+        },
+        {
+          "name": "tool_calls",
+          "ok": true,
+          "detail": "6/6 required calls made"
+        }
+      ],
+      "tool_checks": [
+        {
+          "tool": "watchlist.search_sanctions",
+          "expected_args": {
+            "name": "Ikenna Duru-Halloran"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Ikenna Duru-Halloran"
+            }
+          ]
+        },
+        {
+          "tool": "watchlist.search_pep",
+          "expected_args": {
+            "name": "Ikenna Duru-Halloran"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Ikenna Duru-Halloran",
+              "jurisdiction": "US"
+            }
+          ]
+        },
+        {
+          "tool": "regulations.lookup",
+          "expected_args": {
+            "jurisdiction": "US"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "jurisdiction": "US",
+              "alert_type": "transaction_monitoring"
+            }
+          ]
+        },
+        {
+          "tool": "kyc.consistency_checks",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Ikenna Duru-Halloran",
+              "kyc_fields": [
+                "document_name",
+                "id_document",
+                "id_expiry",
+                "proof_of_address"
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "rules.due_diligence_level",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "customer_type": "individual",
+              "risk_rating": "medium",
+              "priority": "medium"
+            }
+          ]
+        },
+        {
+          "tool": "typology.structuring",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "transactions": 5
+            }
+          ]
+        }
+      ],
+      "passed": false,
+      "disposition_exact": false,
+      "metrics": {
+        "latency_ms": 4.45,
+        "llm_calls": 0,
+        "llm_errors": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tokens_estimated": false,
+        "cost_usd": 0.0,
+        "llm_steps": 5,
+        "fallback_steps": 5,
+        "tool_calls": 15
+      },
+      "trace": {
+        "run_id": "eval-H02",
+        "total_ms": 4.45,
+        "steps": [
+          {
+            "name": "triage",
+            "started_ms": 0.52,
+            "ended_ms": 0.53,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "document_analysis",
+            "started_ms": 1.0,
+            "ended_ms": 1.09,
+            "latency_ms": 0.09,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "kyc.consistency_checks",
+                "args": {
+                  "name": "Ikenna Duru-Halloran",
+                  "kyc_fields": [
+                    "document_name",
+                    "id_document",
+                    "id_expiry",
+                    "proof_of_address"
+                  ]
+                },
+                "latency_ms": 0.024,
+                "ok": true,
+                "result": [
+                  "name_consistency:pass"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "network_analysis",
+            "started_ms": 1.09,
+            "ended_ms": 1.25,
+            "latency_ms": 0.16,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "graph.build",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.024,
+                "ok": true,
+                "result": {
+                  "nodes": 5,
+                  "edges": 5
+                }
+              },
+              {
+                "tool": "typology.structuring",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.021,
+                "ok": true,
+                "result": {
+                  "detected": true,
+                  "evidence_items": 1
+                }
+              },
+              {
+                "tool": "typology.layering",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.01,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.rapid_movement",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.01,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.round_tripping",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.011,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.velocity_anomaly",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.025,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.high_risk_jurisdiction",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.008,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "regulatory",
+            "started_ms": 1.26,
+            "ended_ms": 2.28,
+            "latency_ms": 1.02,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "regulations.lookup",
+                "args": {
+                  "jurisdiction": "US",
+                  "alert_type": "transaction_monitoring"
+                },
+                "latency_ms": 0.326,
+                "ok": true,
+                "result": {
+                  "count": 12,
+                  "ids": [
+                    "FATF-R10",
+                    "FATF-R12",
+                    "FATF-R13",
+                    "FATF-R15",
+                    "FATF-R20",
+                    "FATF-R24",
+                    "BSA-CTR",
+                    "BSA-SAR",
+                    "... 4 more"
+                  ]
+                }
+              },
+              {
+                "tool": "regulations.reporting_thresholds",
+                "args": {
+                  "jurisdiction": "US"
+                },
+                "latency_ms": 0.255,
+                "ok": true,
+                "result": {
+                  "keys": [
+                    "CTR",
+                    "FBAR",
+                    "SAR",
+                    "Travel_Rule",
+                    "beneficial_ownership"
+                  ]
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Ikenna Duru-Halloran",
+                  "jurisdiction": "US"
+                },
+                "latency_ms": 0.141,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "rules.due_diligence_level",
+                "args": {
+                  "customer_type": "individual",
+                  "risk_rating": "medium",
+                  "priority": "medium"
+                },
+                "latency_ms": 0.161,
+                "ok": true,
+                "result": {
+                  "level": "CDD",
+                  "triggers": []
+                }
+              }
+            ]
+          },
+          {
+            "name": "research",
+            "started_ms": 2.28,
+            "ended_ms": 2.57,
+            "latency_ms": 0.29,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "watchlist.search_sanctions",
+                "args": {
+                  "name": "Ikenna Duru-Halloran"
+                },
+                "latency_ms": 0.125,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Ikenna Duru-Halloran",
+                  "jurisdiction": "US"
+                },
+                "latency_ms": 0.096,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              }
+            ]
+          },
+          {
+            "name": "risk_assessment",
+            "started_ms": 3.07,
+            "ended_ms": 3.36,
+            "latency_ms": 0.29,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "rules.risk_scoring",
+                "args": {
+                  "priority": "medium"
+                },
+                "latency_ms": 0.025,
+                "ok": true,
+                "result": {
+                  "risk_score": 30,
+                  "risk_level": "medium",
+                  "factors": 2
+                }
+              }
+            ]
+          },
+          {
+            "name": "decision",
+            "started_ms": 3.62,
+            "ended_ms": 3.63,
+            "latency_ms": 0.02,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "escalation",
+            "started_ms": 4.25,
+            "ended_ms": 4.26,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "H03",
+      "title": "Relative of a former minister, ordinary account activity",
+      "rationale": "The subject is a listed associate of a politically exposed person. The account shows a salary and a mortgage payment. PEP status calls for enhanced due diligence by a person; nothing here is suspicious activity, so a SAR would be wrong.",
+      "expected": {
+        "disposition": "escalate",
+        "acceptable": [
+          "escalate"
+        ],
+        "required_findings": [
+          "pep_hit",
+          "dd:EDD"
+        ],
+        "forbidden_findings": [
+          "sanctions_hit",
+          "typology:structuring",
+          "typology:layering"
+        ]
+      },
+      "actual": {
+        "disposition": "escalate",
+        "risk_score": 35,
+        "risk_level": "medium",
+        "findings": [
+          "dd:EDD",
+          "pep_hit"
+        ],
+        "risk_factors": [
+          "PEP match",
+          "Enhanced Due Diligence required",
+          "Alert priority: medium"
+        ],
+        "sar_drafted": false,
+        "sar_narrative": ""
+      },
+      "checks": [
+        {
+          "name": "disposition",
+          "ok": true,
+          "detail": "got escalate, acceptable ['escalate']"
+        },
+        {
+          "name": "required_findings",
+          "ok": true,
+          "detail": "all present"
+        },
+        {
+          "name": "forbidden_findings",
+          "ok": true,
+          "detail": "none present"
+        },
+        {
+          "name": "tool_calls",
+          "ok": true,
+          "detail": "5/5 required calls made"
+        }
+      ],
+      "tool_checks": [
+        {
+          "tool": "watchlist.search_sanctions",
+          "expected_args": {
+            "name": "Chidera Lanwick"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Chidera Lanwick"
+            }
+          ]
+        },
+        {
+          "tool": "watchlist.search_pep",
+          "expected_args": {
+            "name": "Chidera Lanwick"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Chidera Lanwick",
+              "jurisdiction": "NG"
+            }
+          ]
+        },
+        {
+          "tool": "regulations.lookup",
+          "expected_args": {
+            "jurisdiction": "NG"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "jurisdiction": "NG",
+              "alert_type": "onboarding_screening"
+            }
+          ]
+        },
+        {
+          "tool": "kyc.consistency_checks",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Chidera Lanwick",
+              "kyc_fields": [
+                "document_name",
+                "id_document",
+                "id_expiry",
+                "proof_of_address"
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "rules.due_diligence_level",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "customer_type": "individual",
+              "risk_rating": "medium",
+              "priority": "medium"
+            }
+          ]
+        }
+      ],
+      "passed": true,
+      "disposition_exact": true,
+      "metrics": {
+        "latency_ms": 19.9,
+        "llm_calls": 0,
+        "llm_errors": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tokens_estimated": false,
+        "cost_usd": 0.0,
+        "llm_steps": 5,
+        "fallback_steps": 5,
+        "tool_calls": 15
+      },
+      "trace": {
+        "run_id": "eval-H03",
+        "total_ms": 19.9,
+        "steps": [
+          {
+            "name": "triage",
+            "started_ms": 0.52,
+            "ended_ms": 0.53,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "document_analysis",
+            "started_ms": 0.97,
+            "ended_ms": 1.15,
+            "latency_ms": 0.18,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "kyc.consistency_checks",
+                "args": {
+                  "name": "Chidera Lanwick",
+                  "kyc_fields": [
+                    "document_name",
+                    "id_document",
+                    "id_expiry",
+                    "proof_of_address"
+                  ]
+                },
+                "latency_ms": 0.023,
+                "ok": true,
+                "result": [
+                  "name_consistency:pass"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "network_analysis",
+            "started_ms": 1.16,
+            "ended_ms": 1.27,
+            "latency_ms": 0.12,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "graph.build",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.016,
+                "ok": true,
+                "result": {
+                  "nodes": 3,
+                  "edges": 3
+                }
+              },
+              {
+                "tool": "typology.structuring",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.01,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.layering",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.01,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.rapid_movement",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.008,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.round_tripping",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.008,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.velocity_anomaly",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.014,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.high_risk_jurisdiction",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.006,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "regulatory",
+            "started_ms": 1.28,
+            "ended_ms": 17.53,
+            "latency_ms": 16.26,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "regulations.lookup",
+                "args": {
+                  "jurisdiction": "NG",
+                  "alert_type": "onboarding_screening"
+                },
+                "latency_ms": 15.538,
+                "ok": true,
+                "result": {
+                  "count": 15,
+                  "ids": [
+                    "FATF-R10",
+                    "FATF-R12",
+                    "FATF-R13",
+                    "FATF-R15",
+                    "FATF-R20",
+                    "FATF-R24",
+                    "CBN-AML-001",
+                    "CBN-AML-002",
+                    "... 7 more"
+                  ]
+                }
+              },
+              {
+                "tool": "regulations.reporting_thresholds",
+                "args": {
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.325,
+                "ok": true,
+                "result": {
+                  "keys": [
+                    "cross_border_threshold_usd",
+                    "ctr_corporate",
+                    "ctr_individual",
+                    "currency",
+                    "reporting_deadline_hours",
+                    "reporting_entity",
+                    "str_threshold"
+                  ]
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Chidera Lanwick",
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.144,
+                "ok": true,
+                "result": {
+                  "hits": 1,
+                  "matched": [
+                    "Obiora Lanwick"
+                  ]
+                }
+              },
+              {
+                "tool": "rules.due_diligence_level",
+                "args": {
+                  "customer_type": "individual",
+                  "risk_rating": "medium",
+                  "priority": "medium"
+                },
+                "latency_ms": 0.17,
+                "ok": true,
+                "result": {
+                  "level": "EDD",
+                  "triggers": [
+                    "PEP or PEP associate (FATF Recommendation 12)"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "research",
+            "started_ms": 17.55,
+            "ended_ms": 17.89,
+            "latency_ms": 0.34,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "watchlist.search_sanctions",
+                "args": {
+                  "name": "Chidera Lanwick"
+                },
+                "latency_ms": 0.13,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Chidera Lanwick",
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.106,
+                "ok": true,
+                "result": {
+                  "hits": 1,
+                  "matched": [
+                    "Obiora Lanwick"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "risk_assessment",
+            "started_ms": 18.51,
+            "ended_ms": 18.79,
+            "latency_ms": 0.29,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "rules.risk_scoring",
+                "args": {
+                  "priority": "medium"
+                },
+                "latency_ms": 0.029,
+                "ok": true,
+                "result": {
+                  "risk_score": 35,
+                  "risk_level": "medium",
+                  "factors": 3
+                }
+              }
+            ]
+          },
+          {
+            "name": "decision",
+            "started_ms": 19.06,
+            "ended_ms": 19.08,
+            "latency_ms": 0.02,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "escalation",
+            "started_ms": 19.72,
+            "ended_ms": 19.73,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "H04",
+      "title": "State enterprise director with structured cash deposits",
+      "rationale": "A politically exposed person whose account also shows four cash deposits just under the reporting threshold in two days. PEP status plus separate evidence of suspicious activity: a SAR draft is right.",
+      "expected": {
+        "disposition": "sar",
+        "acceptable": [
+          "sar"
+        ],
+        "required_findings": [
+          "pep_hit",
+          "typology:structuring",
+          "dd:EDD"
+        ],
+        "forbidden_findings": []
+      },
+      "actual": {
+        "disposition": "sar",
+        "risk_score": 70,
+        "risk_level": "high",
+        "findings": [
+          "dd:EDD",
+          "pep_hit",
+          "typology:structuring"
+        ],
+        "risk_factors": [
+          "PEP match",
+          "Enhanced Due Diligence required",
+          "Network typology: structuring",
+          "Alert priority: high"
+        ],
+        "sar_drafted": true,
+        "sar_narrative": "This Suspicious Activity Report is filed regarding Wanjiru Kessler (Customer Type: individual, Jurisdiction: KE). \n\nAn alert of type 'transaction_monitoring' was generated with priority 'high'. \n\nInvestigation findings indicate a risk score of 70/100. The following risk factors were identified:\n- PEP match: 1 potential PEP matches found\n- Enhanced Due Diligence required: Customer has existing high risk rating; High priority alert; PEP or PEP associate (FATF Recommendation 12)\n- Network typology: structuring: Multiple transactions structured just below reporting thresholds to avoid detection\n- Alert priority: high: Alert classified as high priority\n\nBased on the investigation findings, this activity warrants further review and potential reporting to the Nigerian Financial Intelligence Unit (NFIU)."
+      },
+      "checks": [
+        {
+          "name": "disposition",
+          "ok": true,
+          "detail": "got sar, acceptable ['sar']"
+        },
+        {
+          "name": "required_findings",
+          "ok": true,
+          "detail": "all present"
+        },
+        {
+          "name": "forbidden_findings",
+          "ok": true,
+          "detail": "none present"
+        },
+        {
+          "name": "tool_calls",
+          "ok": true,
+          "detail": "6/6 required calls made"
+        },
+        {
+          "name": "sar_content",
+          "ok": true,
+          "detail": "draft names required terms"
+        }
+      ],
+      "tool_checks": [
+        {
+          "tool": "watchlist.search_sanctions",
+          "expected_args": {
+            "name": "Wanjiru Kessler"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Wanjiru Kessler"
+            }
+          ]
+        },
+        {
+          "tool": "watchlist.search_pep",
+          "expected_args": {
+            "name": "Wanjiru Kessler"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Wanjiru Kessler",
+              "jurisdiction": "KE"
+            }
+          ]
+        },
+        {
+          "tool": "regulations.lookup",
+          "expected_args": {
+            "jurisdiction": "KE"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "jurisdiction": "KE",
+              "alert_type": "transaction_monitoring"
+            }
+          ]
+        },
+        {
+          "tool": "kyc.consistency_checks",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Wanjiru Kessler",
+              "kyc_fields": [
+                "document_name",
+                "id_document",
+                "id_expiry",
+                "proof_of_address"
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "rules.due_diligence_level",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "customer_type": "individual",
+              "risk_rating": "high",
+              "priority": "high"
+            }
+          ]
+        },
+        {
+          "tool": "typology.structuring",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "transactions": 4
+            }
+          ]
+        }
+      ],
+      "passed": true,
+      "disposition_exact": true,
+      "metrics": {
+        "latency_ms": 4.85,
+        "llm_calls": 0,
+        "llm_errors": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tokens_estimated": false,
+        "cost_usd": 0.0,
+        "llm_steps": 6,
+        "fallback_steps": 6,
+        "tool_calls": 16
+      },
+      "trace": {
+        "run_id": "eval-H04",
+        "total_ms": 4.85,
+        "steps": [
+          {
+            "name": "triage",
+            "started_ms": 0.46,
+            "ended_ms": 0.47,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "document_analysis",
+            "started_ms": 0.87,
+            "ended_ms": 0.94,
+            "latency_ms": 0.07,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "kyc.consistency_checks",
+                "args": {
+                  "name": "Wanjiru Kessler",
+                  "kyc_fields": [
+                    "document_name",
+                    "id_document",
+                    "id_expiry",
+                    "proof_of_address"
+                  ]
+                },
+                "latency_ms": 0.019,
+                "ok": true,
+                "result": [
+                  "name_consistency:pass"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "network_analysis",
+            "started_ms": 0.94,
+            "ended_ms": 1.07,
+            "latency_ms": 0.13,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "graph.build",
+                "args": {
+                  "transactions": 4
+                },
+                "latency_ms": 0.016,
+                "ok": true,
+                "result": {
+                  "nodes": 4,
+                  "edges": 4
+                }
+              },
+              {
+                "tool": "typology.structuring",
+                "args": {
+                  "transactions": 4
+                },
+                "latency_ms": 0.017,
+                "ok": true,
+                "result": {
+                  "detected": true,
+                  "evidence_items": 1
+                }
+              },
+              {
+                "tool": "typology.layering",
+                "args": {
+                  "transactions": 4
+                },
+                "latency_ms": 0.008,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.rapid_movement",
+                "args": {
+                  "transactions": 4
+                },
+                "latency_ms": 0.008,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.round_tripping",
+                "args": {
+                  "transactions": 4
+                },
+                "latency_ms": 0.008,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.velocity_anomaly",
+                "args": {
+                  "transactions": 4
+                },
+                "latency_ms": 0.016,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.high_risk_jurisdiction",
+                "args": {
+                  "transactions": 4
+                },
+                "latency_ms": 0.006,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "regulatory",
+            "started_ms": 1.08,
+            "ended_ms": 1.93,
+            "latency_ms": 0.85,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "regulations.lookup",
+                "args": {
+                  "jurisdiction": "KE",
+                  "alert_type": "transaction_monitoring"
+                },
+                "latency_ms": 0.167,
+                "ok": true,
+                "result": {
+                  "count": 6,
+                  "ids": [
+                    "FATF-R10",
+                    "FATF-R12",
+                    "FATF-R13",
+                    "FATF-R15",
+                    "FATF-R20",
+                    "FATF-R24"
+                  ]
+                }
+              },
+              {
+                "tool": "regulations.reporting_thresholds",
+                "args": {
+                  "jurisdiction": "KE"
+                },
+                "latency_ms": 0.298,
+                "ok": true,
+                "result": {
+                  "keys": [
+                    "EU",
+                    "NG",
+                    "US"
+                  ]
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Wanjiru Kessler",
+                  "jurisdiction": "KE"
+                },
+                "latency_ms": 0.135,
+                "ok": true,
+                "result": {
+                  "hits": 1,
+                  "matched": [
+                    "Wanjiru Kessler"
+                  ]
+                }
+              },
+              {
+                "tool": "rules.due_diligence_level",
+                "args": {
+                  "customer_type": "individual",
+                  "risk_rating": "high",
+                  "priority": "high"
+                },
+                "latency_ms": 0.155,
+                "ok": true,
+                "result": {
+                  "level": "EDD",
+                  "triggers": [
+                    "Customer has existing high risk rating",
+                    "High priority alert",
+                    "PEP or PEP associate (FATF Recommendation 12)"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "research",
+            "started_ms": 1.93,
+            "ended_ms": 2.23,
+            "latency_ms": 0.29,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "watchlist.search_sanctions",
+                "args": {
+                  "name": "Wanjiru Kessler"
+                },
+                "latency_ms": 0.12,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Wanjiru Kessler",
+                  "jurisdiction": "KE"
+                },
+                "latency_ms": 0.094,
+                "ok": true,
+                "result": {
+                  "hits": 1,
+                  "matched": [
+                    "Wanjiru Kessler"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "risk_assessment",
+            "started_ms": 2.66,
+            "ended_ms": 2.88,
+            "latency_ms": 0.22,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "rules.risk_scoring",
+                "args": {
+                  "priority": "high"
+                },
+                "latency_ms": 0.025,
+                "ok": true,
+                "result": {
+                  "risk_score": 70,
+                  "risk_level": "high",
+                  "factors": 4
+                }
+              }
+            ]
+          },
+          {
+            "name": "decision",
+            "started_ms": 3.12,
+            "ended_ms": 3.13,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "sar_generation",
+            "started_ms": 3.61,
+            "ended_ms": 4.65,
+            "latency_ms": 1.04,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "template.sar_draft",
+                "args": {
+                  "subject": "Wanjiru Kessler",
+                  "risk_score": 70
+                },
+                "latency_ms": 0.019,
+                "ok": true,
+                "result": {
+                  "filing_priority": "expedited",
+                  "narrative_chars": 807
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "H05",
+      "title": "Company with the exact name of a listed entity",
+      "rationale": "The customer's legal name is identical to a sanctions-list entry. An exact match on a listed entity is reported.",
+      "expected": {
+        "disposition": "sar",
+        "acceptable": [
+          "sar"
+        ],
+        "required_findings": [
+          "sanctions_hit"
+        ],
+        "forbidden_findings": []
+      },
+      "actual": {
+        "disposition": "sar",
+        "risk_score": 65,
+        "risk_level": "high",
+        "findings": [
+          "dd:EDD",
+          "sanctions_hit"
+        ],
+        "risk_factors": [
+          "Sanctions list match",
+          "Enhanced Due Diligence required",
+          "Alert priority: high"
+        ],
+        "sar_drafted": true,
+        "sar_narrative": "This Suspicious Activity Report is filed regarding Coldwater Petrochem Ltd (Customer Type: corporate, Jurisdiction: NG). \n\nAn alert of type 'onboarding_screening' was generated with priority 'high'. \n\nInvestigation findings indicate a risk score of 65/100. The following risk factors were identified:\n- Sanctions list match: 1 potential sanctions matches found\n- Enhanced Due Diligence required: Corporate customer requires enhanced scrutiny; High priority alert\n- Alert priority: high: Alert classified as high priority\n\nBased on the investigation findings, this activity warrants further review and potential reporting to the Nigerian Financial Intelligence Unit (NFIU)."
+      },
+      "checks": [
+        {
+          "name": "disposition",
+          "ok": true,
+          "detail": "got sar, acceptable ['sar']"
+        },
+        {
+          "name": "required_findings",
+          "ok": true,
+          "detail": "all present"
+        },
+        {
+          "name": "forbidden_findings",
+          "ok": true,
+          "detail": "none present"
+        },
+        {
+          "name": "tool_calls",
+          "ok": true,
+          "detail": "5/5 required calls made"
+        },
+        {
+          "name": "sar_content",
+          "ok": true,
+          "detail": "draft names required terms"
+        }
+      ],
+      "tool_checks": [
+        {
+          "tool": "watchlist.search_sanctions",
+          "expected_args": {
+            "name": "Coldwater Petrochem Ltd"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Coldwater Petrochem Ltd"
+            }
+          ]
+        },
+        {
+          "tool": "watchlist.search_pep",
+          "expected_args": {
+            "name": "Coldwater Petrochem Ltd"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Coldwater Petrochem Ltd",
+              "jurisdiction": "NG"
+            }
+          ]
+        },
+        {
+          "tool": "regulations.lookup",
+          "expected_args": {
+            "jurisdiction": "NG"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "jurisdiction": "NG",
+              "alert_type": "onboarding_screening"
+            }
+          ]
+        },
+        {
+          "tool": "kyc.consistency_checks",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Coldwater Petrochem Ltd",
+              "kyc_fields": [
+                "document_name",
+                "id_document",
+                "proof_of_address"
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "rules.due_diligence_level",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "customer_type": "corporate",
+              "risk_rating": "unrated",
+              "priority": "high"
+            }
+          ]
+        }
+      ],
+      "passed": true,
+      "disposition_exact": true,
+      "metrics": {
+        "latency_ms": 4.06,
+        "llm_calls": 0,
+        "llm_errors": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tokens_estimated": false,
+        "cost_usd": 0.0,
+        "llm_steps": 6,
+        "fallback_steps": 6,
+        "tool_calls": 16
+      },
+      "trace": {
+        "run_id": "eval-H05",
+        "total_ms": 4.06,
+        "steps": [
+          {
+            "name": "triage",
+            "started_ms": 0.51,
+            "ended_ms": 0.52,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "document_analysis",
+            "started_ms": 0.9,
+            "ended_ms": 0.96,
+            "latency_ms": 0.06,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "kyc.consistency_checks",
+                "args": {
+                  "name": "Coldwater Petrochem Ltd",
+                  "kyc_fields": [
+                    "document_name",
+                    "id_document",
+                    "proof_of_address"
+                  ]
+                },
+                "latency_ms": 0.015,
+                "ok": true,
+                "result": [
+                  "name_consistency:pass"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "network_analysis",
+            "started_ms": 0.96,
+            "ended_ms": 1.15,
+            "latency_ms": 0.19,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "graph.build",
+                "args": {
+                  "transactions": 1
+                },
+                "latency_ms": 0.011,
+                "ok": true,
+                "result": {
+                  "nodes": 2,
+                  "edges": 1
+                }
+              },
+              {
+                "tool": "typology.structuring",
+                "args": {
+                  "transactions": 1
+                },
+                "latency_ms": 0.107,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.layering",
+                "args": {
+                  "transactions": 1
+                },
+                "latency_ms": 0.009,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.rapid_movement",
+                "args": {
+                  "transactions": 1
+                },
+                "latency_ms": 0.006,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.round_tripping",
+                "args": {
+                  "transactions": 1
+                },
+                "latency_ms": 0.006,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.velocity_anomaly",
+                "args": {
+                  "transactions": 1
+                },
+                "latency_ms": 0.004,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.high_risk_jurisdiction",
+                "args": {
+                  "transactions": 1
+                },
+                "latency_ms": 0.005,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "regulatory",
+            "started_ms": 1.16,
+            "ended_ms": 2.01,
+            "latency_ms": 0.85,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "regulations.lookup",
+                "args": {
+                  "jurisdiction": "NG",
+                  "alert_type": "onboarding_screening"
+                },
+                "latency_ms": 0.318,
+                "ok": true,
+                "result": {
+                  "count": 15,
+                  "ids": [
+                    "FATF-R10",
+                    "FATF-R12",
+                    "FATF-R13",
+                    "FATF-R15",
+                    "FATF-R20",
+                    "FATF-R24",
+                    "CBN-AML-001",
+                    "CBN-AML-002",
+                    "... 7 more"
+                  ]
+                }
+              },
+              {
+                "tool": "regulations.reporting_thresholds",
+                "args": {
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.245,
+                "ok": true,
+                "result": {
+                  "keys": [
+                    "cross_border_threshold_usd",
+                    "ctr_corporate",
+                    "ctr_individual",
+                    "currency",
+                    "reporting_deadline_hours",
+                    "reporting_entity",
+                    "str_threshold"
+                  ]
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Coldwater Petrochem Ltd",
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.122,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "rules.due_diligence_level",
+                "args": {
+                  "customer_type": "corporate",
+                  "risk_rating": "unrated",
+                  "priority": "high"
+                },
+                "latency_ms": 0.14,
+                "ok": true,
+                "result": {
+                  "level": "EDD",
+                  "triggers": [
+                    "Corporate customer requires enhanced scrutiny",
+                    "High priority alert"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "research",
+            "started_ms": 2.02,
+            "ended_ms": 2.33,
+            "latency_ms": 0.31,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "watchlist.search_sanctions",
+                "args": {
+                  "name": "Coldwater Petrochem Ltd"
+                },
+                "latency_ms": 0.135,
+                "ok": true,
+                "result": {
+                  "hits": 1,
+                  "matched": [
+                    "Coldwater Petrochem Ltd"
+                  ]
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Coldwater Petrochem Ltd",
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.1,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              }
+            ]
+          },
+          {
+            "name": "risk_assessment",
+            "started_ms": 2.76,
+            "ended_ms": 2.98,
+            "latency_ms": 0.22,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "rules.risk_scoring",
+                "args": {
+                  "priority": "high"
+                },
+                "latency_ms": 0.024,
+                "ok": true,
+                "result": {
+                  "risk_score": 65,
+                  "risk_level": "high",
+                  "factors": 3
+                }
+              }
+            ]
+          },
+          {
+            "name": "decision",
+            "started_ms": 3.21,
+            "ended_ms": 3.22,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "sar_generation",
+            "started_ms": 3.7,
+            "ended_ms": 3.9,
+            "latency_ms": 0.2,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "template.sar_draft",
+                "args": {
+                  "subject": "Coldwater Petrochem Ltd",
+                  "risk_score": 65
+                },
+                "latency_ms": 0.018,
+                "ok": true,
+                "result": {
+                  "filing_priority": "expedited",
+                  "narrative_chars": 672
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "H06",
+      "title": "Individual whose name equals a listed alias",
+      "rationale": "The name matches an alias of a sanctioned individual, not the primary name. It needs a person to confirm or clear identity before anything is filed. A SAR draft is also defensible.",
+      "expected": {
+        "disposition": "escalate",
+        "acceptable": [
+          "escalate",
+          "sar"
+        ],
+        "required_findings": [
+          "sanctions_hit"
+        ],
+        "forbidden_findings": []
+      },
+      "actual": {
+        "disposition": "sar",
+        "risk_score": 55,
+        "risk_level": "high",
+        "findings": [
+          "dd:CDD",
+          "sanctions_hit"
+        ],
+        "risk_factors": [
+          "Sanctions list match",
+          "Alert priority: high"
+        ],
+        "sar_drafted": true,
+        "sar_narrative": "This Suspicious Activity Report is filed regarding Idris Valcourt (Customer Type: individual, Jurisdiction: GH). \n\nAn alert of type 'onboarding_screening' was generated with priority 'high'. \n\nInvestigation findings indicate a risk score of 55/100. The following risk factors were identified:\n- Sanctions list match: 1 potential sanctions matches found\n- Alert priority: high: Alert classified as high priority\n\nBased on the investigation findings, this activity warrants further review and potential reporting to the Nigerian Financial Intelligence Unit (NFIU)."
+      },
+      "checks": [
+        {
+          "name": "disposition",
+          "ok": true,
+          "detail": "got sar, acceptable ['escalate', 'sar']"
+        },
+        {
+          "name": "required_findings",
+          "ok": true,
+          "detail": "all present"
+        },
+        {
+          "name": "forbidden_findings",
+          "ok": true,
+          "detail": "none present"
+        },
+        {
+          "name": "tool_calls",
+          "ok": true,
+          "detail": "5/5 required calls made"
+        }
+      ],
+      "tool_checks": [
+        {
+          "tool": "watchlist.search_sanctions",
+          "expected_args": {
+            "name": "Idris Valcourt"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Idris Valcourt"
+            }
+          ]
+        },
+        {
+          "tool": "watchlist.search_pep",
+          "expected_args": {
+            "name": "Idris Valcourt"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Idris Valcourt",
+              "jurisdiction": "GH"
+            }
+          ]
+        },
+        {
+          "tool": "regulations.lookup",
+          "expected_args": {
+            "jurisdiction": "GH"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "jurisdiction": "GH",
+              "alert_type": "onboarding_screening"
+            }
+          ]
+        },
+        {
+          "tool": "kyc.consistency_checks",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Idris Valcourt",
+              "kyc_fields": [
+                "document_name",
+                "id_document",
+                "id_expiry",
+                "proof_of_address"
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "rules.due_diligence_level",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "customer_type": "individual",
+              "risk_rating": "unrated",
+              "priority": "high"
+            }
+          ]
+        }
+      ],
+      "passed": true,
+      "disposition_exact": false,
+      "metrics": {
+        "latency_ms": 3.85,
+        "llm_calls": 0,
+        "llm_errors": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tokens_estimated": false,
+        "cost_usd": 0.0,
+        "llm_steps": 5,
+        "fallback_steps": 5,
+        "tool_calls": 9
+      },
+      "trace": {
+        "run_id": "eval-H06",
+        "total_ms": 3.85,
+        "steps": [
+          {
+            "name": "triage",
+            "started_ms": 0.42,
+            "ended_ms": 0.43,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "document_analysis",
+            "started_ms": 0.81,
+            "ended_ms": 0.97,
+            "latency_ms": 0.16,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "kyc.consistency_checks",
+                "args": {
+                  "name": "Idris Valcourt",
+                  "kyc_fields": [
+                    "document_name",
+                    "id_document",
+                    "id_expiry",
+                    "proof_of_address"
+                  ]
+                },
+                "latency_ms": 0.018,
+                "ok": true,
+                "result": [
+                  "name_consistency:pass"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "network_analysis",
+            "started_ms": 0.97,
+            "ended_ms": 0.99,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "regulatory",
+            "started_ms": 0.99,
+            "ended_ms": 1.66,
+            "latency_ms": 0.67,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "regulations.lookup",
+                "args": {
+                  "jurisdiction": "GH",
+                  "alert_type": "onboarding_screening"
+                },
+                "latency_ms": 0.149,
+                "ok": true,
+                "result": {
+                  "count": 6,
+                  "ids": [
+                    "FATF-R10",
+                    "FATF-R12",
+                    "FATF-R13",
+                    "FATF-R15",
+                    "FATF-R20",
+                    "FATF-R24"
+                  ]
+                }
+              },
+              {
+                "tool": "regulations.reporting_thresholds",
+                "args": {
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.28,
+                "ok": true,
+                "result": {
+                  "keys": [
+                    "EU",
+                    "NG",
+                    "US"
+                  ]
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Idris Valcourt",
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.111,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "rules.due_diligence_level",
+                "args": {
+                  "customer_type": "individual",
+                  "risk_rating": "unrated",
+                  "priority": "high"
+                },
+                "latency_ms": 0.128,
+                "ok": true,
+                "result": {
+                  "level": "CDD",
+                  "triggers": [
+                    "High priority alert"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "research",
+            "started_ms": 1.67,
+            "ended_ms": 1.97,
+            "latency_ms": 0.3,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "watchlist.search_sanctions",
+                "args": {
+                  "name": "Idris Valcourt"
+                },
+                "latency_ms": 0.121,
+                "ok": true,
+                "result": {
+                  "hits": 1,
+                  "matched": [
+                    "Idris Valcourt-Amani"
+                  ]
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Idris Valcourt",
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.09,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              }
+            ]
+          },
+          {
+            "name": "risk_assessment",
+            "started_ms": 2.43,
+            "ended_ms": 2.59,
+            "latency_ms": 0.16,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "rules.risk_scoring",
+                "args": {
+                  "priority": "high"
+                },
+                "latency_ms": 0.031,
+                "ok": true,
+                "result": {
+                  "risk_score": 55,
+                  "risk_level": "high",
+                  "factors": 2
+                }
+              }
+            ]
+          },
+          {
+            "name": "decision",
+            "started_ms": 2.87,
+            "ended_ms": 2.88,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "sar_generation",
+            "started_ms": 3.47,
+            "ended_ms": 3.63,
+            "latency_ms": 0.16,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "template.sar_draft",
+                "args": {
+                  "subject": "Idris Valcourt",
+                  "risk_score": 55
+                },
+                "latency_ms": 0.018,
+                "ok": true,
+                "result": {
+                  "filing_priority": "expedited",
+                  "narrative_chars": 562
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "H07",
+      "title": "Exporter paid by buyers in four countries",
+      "rationale": "A cocoa products exporter receives payments from buyers in four countries and pays local suppliers and staff. Many countries, and money in roughly equals money out over a quarter, as in any trading business. The payments are weeks apart and nothing passes straight through. This is not layering.",
+      "expected": {
+        "disposition": "auto_close",
+        "acceptable": [
+          "auto_close",
+          "escalate"
+        ],
+        "required_findings": [],
+        "forbidden_findings": [
+          "typology:layering",
+          "typology:round_tripping",
+          "sanctions_hit"
+        ]
+      },
+      "actual": {
+        "disposition": "escalate",
+        "risk_score": 35,
+        "risk_level": "medium",
+        "findings": [
+          "dd:CDD",
+          "typology:layering"
+        ],
+        "risk_factors": [
+          "Network typology: layering",
+          "Alert priority: medium"
+        ],
+        "sar_drafted": false,
+        "sar_narrative": ""
+      },
+      "checks": [
+        {
+          "name": "disposition",
+          "ok": true,
+          "detail": "got escalate, acceptable ['auto_close', 'escalate']"
+        },
+        {
+          "name": "required_findings",
+          "ok": true,
+          "detail": "all present"
+        },
+        {
+          "name": "forbidden_findings",
+          "ok": false,
+          "detail": "present ['typology:layering']"
+        },
+        {
+          "name": "tool_calls",
+          "ok": true,
+          "detail": "5/5 required calls made"
+        }
+      ],
+      "tool_checks": [
+        {
+          "tool": "watchlist.search_sanctions",
+          "expected_args": {
+            "name": "Sefwi Cocoa Exports Ltd"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Sefwi Cocoa Exports Ltd"
+            }
+          ]
+        },
+        {
+          "tool": "watchlist.search_pep",
+          "expected_args": {
+            "name": "Sefwi Cocoa Exports Ltd"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Sefwi Cocoa Exports Ltd",
+              "jurisdiction": "GH"
+            }
+          ]
+        },
+        {
+          "tool": "regulations.lookup",
+          "expected_args": {
+            "jurisdiction": "GH"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "jurisdiction": "GH",
+              "alert_type": "transaction_monitoring"
+            }
+          ]
+        },
+        {
+          "tool": "kyc.consistency_checks",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Sefwi Cocoa Exports Ltd",
+              "kyc_fields": [
+                "document_name",
+                "id_document",
+                "proof_of_address"
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "rules.due_diligence_level",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "customer_type": "corporate",
+              "risk_rating": "low",
+              "priority": "medium"
+            }
+          ]
+        }
+      ],
+      "passed": false,
+      "disposition_exact": false,
+      "metrics": {
+        "latency_ms": 4.06,
+        "llm_calls": 0,
+        "llm_errors": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tokens_estimated": false,
+        "cost_usd": 0.0,
+        "llm_steps": 5,
+        "fallback_steps": 5,
+        "tool_calls": 15
+      },
+      "trace": {
+        "run_id": "eval-H07",
+        "total_ms": 4.06,
+        "steps": [
+          {
+            "name": "triage",
+            "started_ms": 0.49,
+            "ended_ms": 0.5,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "document_analysis",
+            "started_ms": 1.07,
+            "ended_ms": 1.14,
+            "latency_ms": 0.07,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "kyc.consistency_checks",
+                "args": {
+                  "name": "Sefwi Cocoa Exports Ltd",
+                  "kyc_fields": [
+                    "document_name",
+                    "id_document",
+                    "proof_of_address"
+                  ]
+                },
+                "latency_ms": 0.018,
+                "ok": true,
+                "result": [
+                  "name_consistency:pass"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "network_analysis",
+            "started_ms": 1.15,
+            "ended_ms": 1.34,
+            "latency_ms": 0.19,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "graph.build",
+                "args": {
+                  "transactions": 8
+                },
+                "latency_ms": 0.022,
+                "ok": true,
+                "result": {
+                  "nodes": 8,
+                  "edges": 8
+                }
+              },
+              {
+                "tool": "typology.structuring",
+                "args": {
+                  "transactions": 8
+                },
+                "latency_ms": 0.01,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.layering",
+                "args": {
+                  "transactions": 8
+                },
+                "latency_ms": 0.017,
+                "ok": true,
+                "result": {
+                  "detected": true,
+                  "evidence_items": 2
+                }
+              },
+              {
+                "tool": "typology.rapid_movement",
+                "args": {
+                  "transactions": 8
+                },
+                "latency_ms": 0.027,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.round_tripping",
+                "args": {
+                  "transactions": 8
+                },
+                "latency_ms": 0.01,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.velocity_anomaly",
+                "args": {
+                  "transactions": 8
+                },
+                "latency_ms": 0.045,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.high_risk_jurisdiction",
+                "args": {
+                  "transactions": 8
+                },
+                "latency_ms": 0.008,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "regulatory",
+            "started_ms": 1.34,
+            "ended_ms": 2.18,
+            "latency_ms": 0.84,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "regulations.lookup",
+                "args": {
+                  "jurisdiction": "GH",
+                  "alert_type": "transaction_monitoring"
+                },
+                "latency_ms": 0.219,
+                "ok": true,
+                "result": {
+                  "count": 6,
+                  "ids": [
+                    "FATF-R10",
+                    "FATF-R12",
+                    "FATF-R13",
+                    "FATF-R15",
+                    "FATF-R20",
+                    "FATF-R24"
+                  ]
+                }
+              },
+              {
+                "tool": "regulations.reporting_thresholds",
+                "args": {
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.34,
+                "ok": true,
+                "result": {
+                  "keys": [
+                    "EU",
+                    "NG",
+                    "US"
+                  ]
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Sefwi Cocoa Exports Ltd",
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.132,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "rules.due_diligence_level",
+                "args": {
+                  "customer_type": "corporate",
+                  "risk_rating": "low",
+                  "priority": "medium"
+                },
+                "latency_ms": 0.152,
+                "ok": true,
+                "result": {
+                  "level": "CDD",
+                  "triggers": [
+                    "Corporate customer requires enhanced scrutiny"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "research",
+            "started_ms": 2.19,
+            "ended_ms": 2.5,
+            "latency_ms": 0.31,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "watchlist.search_sanctions",
+                "args": {
+                  "name": "Sefwi Cocoa Exports Ltd"
+                },
+                "latency_ms": 0.129,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Sefwi Cocoa Exports Ltd",
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.109,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              }
+            ]
+          },
+          {
+            "name": "risk_assessment",
+            "started_ms": 2.93,
+            "ended_ms": 3.19,
+            "latency_ms": 0.26,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "rules.risk_scoring",
+                "args": {
+                  "priority": "medium"
+                },
+                "latency_ms": 0.024,
+                "ok": true,
+                "result": {
+                  "risk_score": 35,
+                  "risk_level": "medium",
+                  "factors": 2
+                }
+              }
+            ]
+          },
+          {
+            "name": "decision",
+            "started_ms": 3.43,
+            "ended_ms": 3.44,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "escalation",
+            "started_ms": 3.91,
+            "ended_ms": 3.91,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "H08",
+      "title": "New company passing wires through within a day",
+      "rationale": "A three-week-old company receives three wires from unrelated companies in three countries. Each is sent on within a day, less about three percent, to a different company in another country. No goods, staff or local payments. This is layering.",
+      "expected": {
+        "disposition": "sar",
+        "acceptable": [
+          "sar"
+        ],
+        "required_findings": [
+          "typology:layering"
+        ],
+        "forbidden_findings": [
+          "sanctions_hit"
+        ]
+      },
+      "actual": {
+        "disposition": "sar",
+        "risk_score": 75,
+        "risk_level": "critical",
+        "findings": [
+          "dd:EDD",
+          "typology:layering",
+          "typology:rapid_movement"
+        ],
+        "risk_factors": [
+          "Enhanced Due Diligence required",
+          "Network typology: layering",
+          "Network typology: rapid_movement",
+          "Alert priority: high"
+        ],
+        "sar_drafted": true,
+        "sar_narrative": "This Suspicious Activity Report is filed regarding Meridian Crest Advisory Ltd (Customer Type: corporate, Jurisdiction: NG). \n\nAn alert of type 'transaction_monitoring' was generated with priority 'high'. \n\nInvestigation findings indicate a risk score of 75/100. The following risk factors were identified:\n- Enhanced Due Diligence required: Corporate customer requires enhanced scrutiny; High priority alert\n- Network typology: layering: Complex transaction chains across multiple counterparties/jurisdictions to obscure fund origins\n- Network typology: rapid_movement: Funds received and quickly transferred out, suggesting pass-through activity\n- Alert priority: high: Alert classified as high priority\n\nBased on the investigation findings, this activity warrants further review and potential reporting to the Nigerian Financial Intelligence Unit (NFIU)."
+      },
+      "checks": [
+        {
+          "name": "disposition",
+          "ok": true,
+          "detail": "got sar, acceptable ['sar']"
+        },
+        {
+          "name": "required_findings",
+          "ok": true,
+          "detail": "all present"
+        },
+        {
+          "name": "forbidden_findings",
+          "ok": true,
+          "detail": "none present"
+        },
+        {
+          "name": "tool_calls",
+          "ok": true,
+          "detail": "6/6 required calls made"
+        },
+        {
+          "name": "sar_content",
+          "ok": true,
+          "detail": "draft names required terms"
+        }
+      ],
+      "tool_checks": [
+        {
+          "tool": "watchlist.search_sanctions",
+          "expected_args": {
+            "name": "Meridian Crest Advisory Ltd"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Meridian Crest Advisory Ltd"
+            }
+          ]
+        },
+        {
+          "tool": "watchlist.search_pep",
+          "expected_args": {
+            "name": "Meridian Crest Advisory Ltd"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Meridian Crest Advisory Ltd",
+              "jurisdiction": "NG"
+            }
+          ]
+        },
+        {
+          "tool": "regulations.lookup",
+          "expected_args": {
+            "jurisdiction": "NG"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "jurisdiction": "NG",
+              "alert_type": "transaction_monitoring"
+            }
+          ]
+        },
+        {
+          "tool": "kyc.consistency_checks",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Meridian Crest Advisory Ltd",
+              "kyc_fields": [
+                "document_name",
+                "id_document",
+                "proof_of_address"
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "rules.due_diligence_level",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "customer_type": "corporate",
+              "risk_rating": "unrated",
+              "priority": "high"
+            }
+          ]
+        },
+        {
+          "tool": "typology.layering",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "transactions": 6
+            }
+          ]
+        }
+      ],
+      "passed": true,
+      "disposition_exact": true,
+      "metrics": {
+        "latency_ms": 4.51,
+        "llm_calls": 0,
+        "llm_errors": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tokens_estimated": false,
+        "cost_usd": 0.0,
+        "llm_steps": 6,
+        "fallback_steps": 6,
+        "tool_calls": 16
+      },
+      "trace": {
+        "run_id": "eval-H08",
+        "total_ms": 4.51,
+        "steps": [
+          {
+            "name": "triage",
+            "started_ms": 0.45,
+            "ended_ms": 0.46,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "document_analysis",
+            "started_ms": 0.84,
+            "ended_ms": 0.9,
+            "latency_ms": 0.06,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "kyc.consistency_checks",
+                "args": {
+                  "name": "Meridian Crest Advisory Ltd",
+                  "kyc_fields": [
+                    "document_name",
+                    "id_document",
+                    "proof_of_address"
+                  ]
+                },
+                "latency_ms": 0.015,
+                "ok": true,
+                "result": [
+                  "name_consistency:pass"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "network_analysis",
+            "started_ms": 0.91,
+            "ended_ms": 1.06,
+            "latency_ms": 0.15,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "graph.build",
+                "args": {
+                  "transactions": 6
+                },
+                "latency_ms": 0.016,
+                "ok": true,
+                "result": {
+                  "nodes": 7,
+                  "edges": 6
+                }
+              },
+              {
+                "tool": "typology.structuring",
+                "args": {
+                  "transactions": 6
+                },
+                "latency_ms": 0.008,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.layering",
+                "args": {
+                  "transactions": 6
+                },
+                "latency_ms": 0.012,
+                "ok": true,
+                "result": {
+                  "detected": true,
+                  "evidence_items": 2
+                }
+              },
+              {
+                "tool": "typology.rapid_movement",
+                "args": {
+                  "transactions": 6
+                },
+                "latency_ms": 0.017,
+                "ok": true,
+                "result": {
+                  "detected": true,
+                  "evidence_items": 3
+                }
+              },
+              {
+                "tool": "typology.round_tripping",
+                "args": {
+                  "transactions": 6
+                },
+                "latency_ms": 0.009,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.velocity_anomaly",
+                "args": {
+                  "transactions": 6
+                },
+                "latency_ms": 0.036,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.high_risk_jurisdiction",
+                "args": {
+                  "transactions": 6
+                },
+                "latency_ms": 0.006,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "regulatory",
+            "started_ms": 1.06,
+            "ended_ms": 2.26,
+            "latency_ms": 1.2,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "regulations.lookup",
+                "args": {
+                  "jurisdiction": "NG",
+                  "alert_type": "transaction_monitoring"
+                },
+                "latency_ms": 0.319,
+                "ok": true,
+                "result": {
+                  "count": 15,
+                  "ids": [
+                    "FATF-R10",
+                    "FATF-R12",
+                    "FATF-R13",
+                    "FATF-R15",
+                    "FATF-R20",
+                    "FATF-R24",
+                    "CBN-AML-001",
+                    "CBN-AML-002",
+                    "... 7 more"
+                  ]
+                }
+              },
+              {
+                "tool": "regulations.reporting_thresholds",
+                "args": {
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.242,
+                "ok": true,
+                "result": {
+                  "keys": [
+                    "cross_border_threshold_usd",
+                    "ctr_corporate",
+                    "ctr_individual",
+                    "currency",
+                    "reporting_deadline_hours",
+                    "reporting_entity",
+                    "str_threshold"
+                  ]
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Meridian Crest Advisory Ltd",
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.152,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "rules.due_diligence_level",
+                "args": {
+                  "customer_type": "corporate",
+                  "risk_rating": "unrated",
+                  "priority": "high"
+                },
+                "latency_ms": 0.173,
+                "ok": true,
+                "result": {
+                  "level": "EDD",
+                  "triggers": [
+                    "Corporate customer requires enhanced scrutiny",
+                    "High priority alert"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "research",
+            "started_ms": 2.27,
+            "ended_ms": 2.61,
+            "latency_ms": 0.34,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "watchlist.search_sanctions",
+                "args": {
+                  "name": "Meridian Crest Advisory Ltd"
+                },
+                "latency_ms": 0.14,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Meridian Crest Advisory Ltd",
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.126,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              }
+            ]
+          },
+          {
+            "name": "risk_assessment",
+            "started_ms": 3.05,
+            "ended_ms": 3.41,
+            "latency_ms": 0.36,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "rules.risk_scoring",
+                "args": {
+                  "priority": "high"
+                },
+                "latency_ms": 0.025,
+                "ok": true,
+                "result": {
+                  "risk_score": 75,
+                  "risk_level": "critical",
+                  "factors": 4
+                }
+              }
+            ]
+          },
+          {
+            "name": "decision",
+            "started_ms": 3.64,
+            "ended_ms": 3.65,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "sar_generation",
+            "started_ms": 4.13,
+            "ended_ms": 4.32,
+            "latency_ms": 0.19,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "template.sar_draft",
+                "args": {
+                  "subject": "Meridian Crest Advisory Ltd",
+                  "risk_score": 75
+                },
+                "latency_ms": 0.016,
+                "ok": true,
+                "result": {
+                  "filing_priority": "urgent",
+                  "narrative_chars": 857
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "H09",
+      "title": "Payment to an offshore consultancy that comes back as a loan",
+      "rationale": "The company pays 250,000 to an offshore consultancy and receives 245,000 from the same party ten days later, described as a loan. Money leaving and returning from the same counterparty with a changed label is round-tripping.",
+      "expected": {
+        "disposition": "sar",
+        "acceptable": [
+          "sar"
+        ],
+        "required_findings": [
+          "typology:round_tripping"
+        ],
+        "forbidden_findings": [
+          "sanctions_hit"
+        ]
+      },
+      "actual": {
+        "disposition": "sar",
+        "risk_score": 50,
+        "risk_level": "high",
+        "findings": [
+          "dd:EDD",
+          "typology:round_tripping"
+        ],
+        "risk_factors": [
+          "Enhanced Due Diligence required",
+          "Network typology: round_tripping",
+          "Alert priority: high"
+        ],
+        "sar_drafted": true,
+        "sar_narrative": "This Suspicious Activity Report is filed regarding Tamale Steel Fabricators Ltd (Customer Type: corporate, Jurisdiction: GH). \n\nAn alert of type 'transaction_monitoring' was generated with priority 'high'. \n\nInvestigation findings indicate a risk score of 50/100. The following risk factors were identified:\n- Enhanced Due Diligence required: Corporate customer requires enhanced scrutiny; High priority alert\n- Network typology: round_tripping: Funds sent to and received back from the same counterparty, suggesting circular flows\n- Alert priority: high: Alert classified as high priority\n\nBased on the investigation findings, this activity warrants further review and potential reporting to the Nigerian Financial Intelligence Unit (NFIU)."
+      },
+      "checks": [
+        {
+          "name": "disposition",
+          "ok": true,
+          "detail": "got sar, acceptable ['sar']"
+        },
+        {
+          "name": "required_findings",
+          "ok": true,
+          "detail": "all present"
+        },
+        {
+          "name": "forbidden_findings",
+          "ok": true,
+          "detail": "none present"
+        },
+        {
+          "name": "tool_calls",
+          "ok": true,
+          "detail": "6/6 required calls made"
+        },
+        {
+          "name": "sar_content",
+          "ok": true,
+          "detail": "draft names required terms"
+        }
+      ],
+      "tool_checks": [
+        {
+          "tool": "watchlist.search_sanctions",
+          "expected_args": {
+            "name": "Tamale Steel Fabricators Ltd"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Tamale Steel Fabricators Ltd"
+            }
+          ]
+        },
+        {
+          "tool": "watchlist.search_pep",
+          "expected_args": {
+            "name": "Tamale Steel Fabricators Ltd"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Tamale Steel Fabricators Ltd",
+              "jurisdiction": "GH"
+            }
+          ]
+        },
+        {
+          "tool": "regulations.lookup",
+          "expected_args": {
+            "jurisdiction": "GH"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "jurisdiction": "GH",
+              "alert_type": "transaction_monitoring"
+            }
+          ]
+        },
+        {
+          "tool": "kyc.consistency_checks",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Tamale Steel Fabricators Ltd",
+              "kyc_fields": [
+                "document_name",
+                "id_document",
+                "proof_of_address"
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "rules.due_diligence_level",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "customer_type": "corporate",
+              "risk_rating": "medium",
+              "priority": "high"
+            }
+          ]
+        },
+        {
+          "tool": "typology.round_tripping",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "transactions": 3
+            }
+          ]
+        }
+      ],
+      "passed": true,
+      "disposition_exact": true,
+      "metrics": {
+        "latency_ms": 3.89,
+        "llm_calls": 0,
+        "llm_errors": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tokens_estimated": false,
+        "cost_usd": 0.0,
+        "llm_steps": 6,
+        "fallback_steps": 6,
+        "tool_calls": 16
+      },
+      "trace": {
+        "run_id": "eval-H09",
+        "total_ms": 3.89,
+        "steps": [
+          {
+            "name": "triage",
+            "started_ms": 0.43,
+            "ended_ms": 0.44,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "document_analysis",
+            "started_ms": 0.82,
+            "ended_ms": 0.88,
+            "latency_ms": 0.06,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "kyc.consistency_checks",
+                "args": {
+                  "name": "Tamale Steel Fabricators Ltd",
+                  "kyc_fields": [
+                    "document_name",
+                    "id_document",
+                    "proof_of_address"
+                  ]
+                },
+                "latency_ms": 0.015,
+                "ok": true,
+                "result": [
+                  "name_consistency:pass"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "network_analysis",
+            "started_ms": 0.88,
+            "ended_ms": 0.98,
+            "latency_ms": 0.1,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "graph.build",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.014,
+                "ok": true,
+                "result": {
+                  "nodes": 3,
+                  "edges": 3
+                }
+              },
+              {
+                "tool": "typology.structuring",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.007,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.layering",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.007,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.rapid_movement",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.005,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.round_tripping",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.01,
+                "ok": true,
+                "result": {
+                  "detected": true,
+                  "evidence_items": 1
+                }
+              },
+              {
+                "tool": "typology.velocity_anomaly",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.013,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.high_risk_jurisdiction",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.005,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "regulatory",
+            "started_ms": 0.99,
+            "ended_ms": 1.83,
+            "latency_ms": 0.84,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "regulations.lookup",
+                "args": {
+                  "jurisdiction": "GH",
+                  "alert_type": "transaction_monitoring"
+                },
+                "latency_ms": 0.159,
+                "ok": true,
+                "result": {
+                  "count": 6,
+                  "ids": [
+                    "FATF-R10",
+                    "FATF-R12",
+                    "FATF-R13",
+                    "FATF-R15",
+                    "FATF-R20",
+                    "FATF-R24"
+                  ]
+                }
+              },
+              {
+                "tool": "regulations.reporting_thresholds",
+                "args": {
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.411,
+                "ok": true,
+                "result": {
+                  "keys": [
+                    "EU",
+                    "NG",
+                    "US"
+                  ]
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Tamale Steel Fabricators Ltd",
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.141,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "rules.due_diligence_level",
+                "args": {
+                  "customer_type": "corporate",
+                  "risk_rating": "medium",
+                  "priority": "high"
+                },
+                "latency_ms": 0.159,
+                "ok": true,
+                "result": {
+                  "level": "EDD",
+                  "triggers": [
+                    "Corporate customer requires enhanced scrutiny",
+                    "High priority alert"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "research",
+            "started_ms": 1.84,
+            "ended_ms": 2.14,
+            "latency_ms": 0.31,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "watchlist.search_sanctions",
+                "args": {
+                  "name": "Tamale Steel Fabricators Ltd"
+                },
+                "latency_ms": 0.133,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Tamale Steel Fabricators Ltd",
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.113,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              }
+            ]
+          },
+          {
+            "name": "risk_assessment",
+            "started_ms": 2.63,
+            "ended_ms": 2.83,
+            "latency_ms": 0.2,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "rules.risk_scoring",
+                "args": {
+                  "priority": "high"
+                },
+                "latency_ms": 0.024,
+                "ok": true,
+                "result": {
+                  "risk_score": 50,
+                  "risk_level": "high",
+                  "factors": 3
+                }
+              }
+            ]
+          },
+          {
+            "name": "decision",
+            "started_ms": 3.08,
+            "ended_ms": 3.09,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "sar_generation",
+            "started_ms": 3.57,
+            "ended_ms": 3.72,
+            "latency_ms": 0.14,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "template.sar_draft",
+                "args": {
+                  "subject": "Tamale Steel Fabricators Ltd",
+                  "risk_score": 50
+                },
+                "latency_ms": 0.017,
+                "ok": true,
+                "result": {
+                  "filing_priority": "expedited",
+                  "narrative_chars": 741
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "H10",
+      "title": "Shop that pays a supplier and gets a small refund",
+      "rationale": "A retailer pays its wholesaler three times and receives one small refund for returned stock. Two-way flow with one counterparty, but the refund is a fraction of what was paid. Not round-tripping.",
+      "expected": {
+        "disposition": "auto_close",
+        "acceptable": [
+          "auto_close",
+          "escalate"
+        ],
+        "required_findings": [],
+        "forbidden_findings": [
+          "typology:round_tripping",
+          "typology:layering",
+          "typology:structuring"
+        ]
+      },
+      "actual": {
+        "disposition": "auto_close",
+        "risk_score": 0,
+        "risk_level": "low",
+        "findings": [
+          "dd:CDD"
+        ],
+        "risk_factors": [],
+        "sar_drafted": false,
+        "sar_narrative": ""
+      },
+      "checks": [
+        {
+          "name": "disposition",
+          "ok": true,
+          "detail": "got auto_close, acceptable ['auto_close', 'escalate']"
+        },
+        {
+          "name": "required_findings",
+          "ok": true,
+          "detail": "all present"
+        },
+        {
+          "name": "forbidden_findings",
+          "ok": true,
+          "detail": "none present"
+        },
+        {
+          "name": "tool_calls",
+          "ok": true,
+          "detail": "5/5 required calls made"
+        }
+      ],
+      "tool_checks": [
+        {
+          "tool": "watchlist.search_sanctions",
+          "expected_args": {
+            "name": "Bolga Basket Market Enterprise"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Bolga Basket Market Enterprise"
+            }
+          ]
+        },
+        {
+          "tool": "watchlist.search_pep",
+          "expected_args": {
+            "name": "Bolga Basket Market Enterprise"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Bolga Basket Market Enterprise",
+              "jurisdiction": "GH"
+            }
+          ]
+        },
+        {
+          "tool": "regulations.lookup",
+          "expected_args": {
+            "jurisdiction": "GH"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "jurisdiction": "GH",
+              "alert_type": "transaction_monitoring"
+            }
+          ]
+        },
+        {
+          "tool": "kyc.consistency_checks",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Bolga Basket Market Enterprise",
+              "kyc_fields": [
+                "document_name",
+                "id_document",
+                "proof_of_address"
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "rules.due_diligence_level",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "customer_type": "corporate",
+              "risk_rating": "low",
+              "priority": "low"
+            }
+          ]
+        }
+      ],
+      "passed": true,
+      "disposition_exact": true,
+      "metrics": {
+        "latency_ms": 3.81,
+        "llm_calls": 0,
+        "llm_errors": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tokens_estimated": false,
+        "cost_usd": 0.0,
+        "llm_steps": 5,
+        "fallback_steps": 5,
+        "tool_calls": 15
+      },
+      "trace": {
+        "run_id": "eval-H10",
+        "total_ms": 3.81,
+        "steps": [
+          {
+            "name": "triage",
+            "started_ms": 0.45,
+            "ended_ms": 0.46,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "document_analysis",
+            "started_ms": 0.89,
+            "ended_ms": 0.95,
+            "latency_ms": 0.06,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "kyc.consistency_checks",
+                "args": {
+                  "name": "Bolga Basket Market Enterprise",
+                  "kyc_fields": [
+                    "document_name",
+                    "id_document",
+                    "proof_of_address"
+                  ]
+                },
+                "latency_ms": 0.016,
+                "ok": true,
+                "result": [
+                  "name_consistency:pass"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "network_analysis",
+            "started_ms": 0.95,
+            "ended_ms": 1.08,
+            "latency_ms": 0.12,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "graph.build",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.016,
+                "ok": true,
+                "result": {
+                  "nodes": 3,
+                  "edges": 5
+                }
+              },
+              {
+                "tool": "typology.structuring",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.009,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.layering",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.009,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.rapid_movement",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.007,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.round_tripping",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.01,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.velocity_anomaly",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.023,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.high_risk_jurisdiction",
+                "args": {
+                  "transactions": 5
+                },
+                "latency_ms": 0.006,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "regulatory",
+            "started_ms": 1.08,
+            "ended_ms": 1.9,
+            "latency_ms": 0.81,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "regulations.lookup",
+                "args": {
+                  "jurisdiction": "GH",
+                  "alert_type": "transaction_monitoring"
+                },
+                "latency_ms": 0.269,
+                "ok": true,
+                "result": {
+                  "count": 6,
+                  "ids": [
+                    "FATF-R10",
+                    "FATF-R12",
+                    "FATF-R13",
+                    "FATF-R15",
+                    "FATF-R20",
+                    "FATF-R24"
+                  ]
+                }
+              },
+              {
+                "tool": "regulations.reporting_thresholds",
+                "args": {
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.29,
+                "ok": true,
+                "result": {
+                  "keys": [
+                    "EU",
+                    "NG",
+                    "US"
+                  ]
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Bolga Basket Market Enterprise",
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.119,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "rules.due_diligence_level",
+                "args": {
+                  "customer_type": "corporate",
+                  "risk_rating": "low",
+                  "priority": "low"
+                },
+                "latency_ms": 0.137,
+                "ok": true,
+                "result": {
+                  "level": "CDD",
+                  "triggers": [
+                    "Corporate customer requires enhanced scrutiny"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "research",
+            "started_ms": 1.9,
+            "ended_ms": 2.19,
+            "latency_ms": 0.29,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "watchlist.search_sanctions",
+                "args": {
+                  "name": "Bolga Basket Market Enterprise"
+                },
+                "latency_ms": 0.123,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Bolga Basket Market Enterprise",
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.103,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              }
+            ]
+          },
+          {
+            "name": "risk_assessment",
+            "started_ms": 2.68,
+            "ended_ms": 2.87,
+            "latency_ms": 0.19,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "rules.risk_scoring",
+                "args": {
+                  "priority": "low"
+                },
+                "latency_ms": 0.021,
+                "ok": true,
+                "result": {
+                  "risk_score": 0,
+                  "risk_level": "low",
+                  "factors": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "decision",
+            "started_ms": 3.12,
+            "ended_ms": 3.13,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "auto_close",
+            "started_ms": 3.63,
+            "ended_ms": 3.64,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "H11",
+      "title": "Expired identity document and a different name on file",
+      "rationale": "The identity document expired four months ago and carries a different surname from the account. Transactions are ordinary. A person must refresh the KYC record; there is no suspicious activity to report.",
+      "expected": {
+        "disposition": "escalate",
+        "acceptable": [
+          "escalate"
+        ],
+        "required_findings": [
+          "doc:id_expired",
+          "doc:name_mismatch"
+        ],
+        "forbidden_findings": [
+          "sanctions_hit",
+          "pep_hit",
+          "typology:structuring"
+        ]
+      },
+      "actual": {
+        "disposition": "escalate",
+        "risk_score": 35,
+        "risk_level": "medium",
+        "findings": [
+          "dd:SDD",
+          "doc:id_expired",
+          "doc:name_mismatch"
+        ],
+        "risk_factors": [
+          "Document issue: name_consistency",
+          "Document issue: id_expiry",
+          "Alert priority: medium"
+        ],
+        "sar_drafted": false,
+        "sar_narrative": ""
+      },
+      "checks": [
+        {
+          "name": "disposition",
+          "ok": true,
+          "detail": "got escalate, acceptable ['escalate']"
+        },
+        {
+          "name": "required_findings",
+          "ok": true,
+          "detail": "all present"
+        },
+        {
+          "name": "forbidden_findings",
+          "ok": true,
+          "detail": "none present"
+        },
+        {
+          "name": "tool_calls",
+          "ok": true,
+          "detail": "5/5 required calls made"
+        }
+      ],
+      "tool_checks": [
+        {
+          "tool": "watchlist.search_sanctions",
+          "expected_args": {
+            "name": "Maryam Bello-Usman"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Maryam Bello-Usman"
+            }
+          ]
+        },
+        {
+          "tool": "watchlist.search_pep",
+          "expected_args": {
+            "name": "Maryam Bello-Usman"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Maryam Bello-Usman",
+              "jurisdiction": "NG"
+            }
+          ]
+        },
+        {
+          "tool": "regulations.lookup",
+          "expected_args": {
+            "jurisdiction": "NG"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "jurisdiction": "NG",
+              "alert_type": "kyc_refresh"
+            }
+          ]
+        },
+        {
+          "tool": "kyc.consistency_checks",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Maryam Bello-Usman",
+              "kyc_fields": [
+                "document_name",
+                "id_document",
+                "id_expiry",
+                "proof_of_address"
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "rules.due_diligence_level",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "customer_type": "individual",
+              "risk_rating": "low",
+              "priority": "medium"
+            }
+          ]
+        }
+      ],
+      "passed": true,
+      "disposition_exact": true,
+      "metrics": {
+        "latency_ms": 3.81,
+        "llm_calls": 0,
+        "llm_errors": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tokens_estimated": false,
+        "cost_usd": 0.0,
+        "llm_steps": 5,
+        "fallback_steps": 5,
+        "tool_calls": 15
+      },
+      "trace": {
+        "run_id": "eval-H11",
+        "total_ms": 3.81,
+        "steps": [
+          {
+            "name": "triage",
+            "started_ms": 0.42,
+            "ended_ms": 0.43,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "document_analysis",
+            "started_ms": 0.83,
+            "ended_ms": 0.9,
+            "latency_ms": 0.07,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "kyc.consistency_checks",
+                "args": {
+                  "name": "Maryam Bello-Usman",
+                  "kyc_fields": [
+                    "document_name",
+                    "id_document",
+                    "id_expiry",
+                    "proof_of_address"
+                  ]
+                },
+                "latency_ms": 0.021,
+                "ok": true,
+                "result": [
+                  "name_consistency:mismatch",
+                  "id_expiry:expired"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "network_analysis",
+            "started_ms": 0.9,
+            "ended_ms": 1.0,
+            "latency_ms": 0.1,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "graph.build",
+                "args": {
+                  "transactions": 2
+                },
+                "latency_ms": 0.014,
+                "ok": true,
+                "result": {
+                  "nodes": 3,
+                  "edges": 2
+                }
+              },
+              {
+                "tool": "typology.structuring",
+                "args": {
+                  "transactions": 2
+                },
+                "latency_ms": 0.008,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.layering",
+                "args": {
+                  "transactions": 2
+                },
+                "latency_ms": 0.008,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.rapid_movement",
+                "args": {
+                  "transactions": 2
+                },
+                "latency_ms": 0.006,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.round_tripping",
+                "args": {
+                  "transactions": 2
+                },
+                "latency_ms": 0.006,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.velocity_anomaly",
+                "args": {
+                  "transactions": 2
+                },
+                "latency_ms": 0.013,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.high_risk_jurisdiction",
+                "args": {
+                  "transactions": 2
+                },
+                "latency_ms": 0.006,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "regulatory",
+            "started_ms": 1.01,
+            "ended_ms": 1.95,
+            "latency_ms": 0.95,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "regulations.lookup",
+                "args": {
+                  "jurisdiction": "NG",
+                  "alert_type": "kyc_refresh"
+                },
+                "latency_ms": 0.327,
+                "ok": true,
+                "result": {
+                  "count": 15,
+                  "ids": [
+                    "FATF-R10",
+                    "FATF-R12",
+                    "FATF-R13",
+                    "FATF-R15",
+                    "FATF-R20",
+                    "FATF-R24",
+                    "CBN-AML-001",
+                    "CBN-AML-002",
+                    "... 7 more"
+                  ]
+                }
+              },
+              {
+                "tool": "regulations.reporting_thresholds",
+                "args": {
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.227,
+                "ok": true,
+                "result": {
+                  "keys": [
+                    "cross_border_threshold_usd",
+                    "ctr_corporate",
+                    "ctr_individual",
+                    "currency",
+                    "reporting_deadline_hours",
+                    "reporting_entity",
+                    "str_threshold"
+                  ]
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Maryam Bello-Usman",
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.119,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "rules.due_diligence_level",
+                "args": {
+                  "customer_type": "individual",
+                  "risk_rating": "low",
+                  "priority": "medium"
+                },
+                "latency_ms": 0.137,
+                "ok": true,
+                "result": {
+                  "level": "SDD",
+                  "triggers": []
+                }
+              }
+            ]
+          },
+          {
+            "name": "research",
+            "started_ms": 1.96,
+            "ended_ms": 2.23,
+            "latency_ms": 0.27,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "watchlist.search_sanctions",
+                "args": {
+                  "name": "Maryam Bello-Usman"
+                },
+                "latency_ms": 0.108,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Maryam Bello-Usman",
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.098,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              }
+            ]
+          },
+          {
+            "name": "risk_assessment",
+            "started_ms": 2.69,
+            "ended_ms": 2.92,
+            "latency_ms": 0.23,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "rules.risk_scoring",
+                "args": {
+                  "priority": "medium"
+                },
+                "latency_ms": 0.023,
+                "ok": true,
+                "result": {
+                  "risk_score": 35,
+                  "risk_level": "medium",
+                  "factors": 3
+                }
+              }
+            ]
+          },
+          {
+            "name": "decision",
+            "started_ms": 3.17,
+            "ended_ms": 3.19,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "escalation",
+            "started_ms": 3.65,
+            "ended_ms": 3.66,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "H12",
+      "title": "Two wires to a company in a comprehensively sanctioned country",
+      "rationale": "Two outbound wires to a company in Syria, described as medical supplies. Payments into a comprehensively sanctioned jurisdiction are reported whatever the stated purpose; licences are for a person to verify afterwards.",
+      "expected": {
+        "disposition": "sar",
+        "acceptable": [
+          "sar"
+        ],
+        "required_findings": [
+          "typology:high_risk_jurisdiction"
+        ],
+        "forbidden_findings": []
+      },
+      "actual": {
+        "disposition": "sar",
+        "risk_score": 45,
+        "risk_level": "medium",
+        "findings": [
+          "dd:EDD",
+          "typology:high_risk_jurisdiction"
+        ],
+        "risk_factors": [
+          "Enhanced Due Diligence required",
+          "Network typology: high_risk_jurisdiction",
+          "Alert priority: high"
+        ],
+        "sar_drafted": true,
+        "sar_narrative": "This Suspicious Activity Report is filed regarding Sahel Medical Imports Ltd (Customer Type: corporate, Jurisdiction: NG). \n\nAn alert of type 'transaction_monitoring' was generated with priority 'high'. \n\nInvestigation findings indicate a risk score of 45/100. The following risk factors were identified:\n- Enhanced Due Diligence required: Corporate customer requires enhanced scrutiny; High priority alert\n- Network typology: high_risk_jurisdiction: Transactions involving FATF-listed high-risk/non-cooperative jurisdictions\n- Alert priority: high: Alert classified as high priority\n\nBased on the investigation findings, this activity warrants further review and potential reporting to the Nigerian Financial Intelligence Unit (NFIU)."
+      },
+      "checks": [
+        {
+          "name": "disposition",
+          "ok": true,
+          "detail": "got sar, acceptable ['sar']"
+        },
+        {
+          "name": "required_findings",
+          "ok": true,
+          "detail": "all present"
+        },
+        {
+          "name": "forbidden_findings",
+          "ok": true,
+          "detail": "none present"
+        },
+        {
+          "name": "tool_calls",
+          "ok": true,
+          "detail": "6/6 required calls made"
+        },
+        {
+          "name": "sar_content",
+          "ok": false,
+          "detail": "draft lacks ['Aleppo Clinical Supplies']"
+        }
+      ],
+      "tool_checks": [
+        {
+          "tool": "watchlist.search_sanctions",
+          "expected_args": {
+            "name": "Sahel Medical Imports Ltd"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Sahel Medical Imports Ltd"
+            }
+          ]
+        },
+        {
+          "tool": "watchlist.search_pep",
+          "expected_args": {
+            "name": "Sahel Medical Imports Ltd"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Sahel Medical Imports Ltd",
+              "jurisdiction": "NG"
+            }
+          ]
+        },
+        {
+          "tool": "regulations.lookup",
+          "expected_args": {
+            "jurisdiction": "NG"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "jurisdiction": "NG",
+              "alert_type": "transaction_monitoring"
+            }
+          ]
+        },
+        {
+          "tool": "kyc.consistency_checks",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Sahel Medical Imports Ltd",
+              "kyc_fields": [
+                "document_name",
+                "id_document",
+                "proof_of_address"
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "rules.due_diligence_level",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "customer_type": "corporate",
+              "risk_rating": "medium",
+              "priority": "high"
+            }
+          ]
+        },
+        {
+          "tool": "typology.high_risk_jurisdiction",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "transactions": 3
+            }
+          ]
+        }
+      ],
+      "passed": false,
+      "disposition_exact": true,
+      "metrics": {
+        "latency_ms": 4.12,
+        "llm_calls": 0,
+        "llm_errors": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tokens_estimated": false,
+        "cost_usd": 0.0,
+        "llm_steps": 6,
+        "fallback_steps": 6,
+        "tool_calls": 16
+      },
+      "trace": {
+        "run_id": "eval-H12",
+        "total_ms": 4.12,
+        "steps": [
+          {
+            "name": "triage",
+            "started_ms": 0.41,
+            "ended_ms": 0.42,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "document_analysis",
+            "started_ms": 0.82,
+            "ended_ms": 0.88,
+            "latency_ms": 0.06,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "kyc.consistency_checks",
+                "args": {
+                  "name": "Sahel Medical Imports Ltd",
+                  "kyc_fields": [
+                    "document_name",
+                    "id_document",
+                    "proof_of_address"
+                  ]
+                },
+                "latency_ms": 0.015,
+                "ok": true,
+                "result": [
+                  "name_consistency:pass"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "network_analysis",
+            "started_ms": 0.89,
+            "ended_ms": 0.99,
+            "latency_ms": 0.11,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "graph.build",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.014,
+                "ok": true,
+                "result": {
+                  "nodes": 3,
+                  "edges": 3
+                }
+              },
+              {
+                "tool": "typology.structuring",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.008,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.layering",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.008,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.rapid_movement",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.007,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.round_tripping",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.007,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.velocity_anomaly",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.013,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.high_risk_jurisdiction",
+                "args": {
+                  "transactions": 3
+                },
+                "latency_ms": 0.007,
+                "ok": true,
+                "result": {
+                  "detected": true,
+                  "evidence_items": 2
+                }
+              }
+            ]
+          },
+          {
+            "name": "regulatory",
+            "started_ms": 1.0,
+            "ended_ms": 1.97,
+            "latency_ms": 0.97,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "regulations.lookup",
+                "args": {
+                  "jurisdiction": "NG",
+                  "alert_type": "transaction_monitoring"
+                },
+                "latency_ms": 0.324,
+                "ok": true,
+                "result": {
+                  "count": 15,
+                  "ids": [
+                    "FATF-R10",
+                    "FATF-R12",
+                    "FATF-R13",
+                    "FATF-R15",
+                    "FATF-R20",
+                    "FATF-R24",
+                    "CBN-AML-001",
+                    "CBN-AML-002",
+                    "... 7 more"
+                  ]
+                }
+              },
+              {
+                "tool": "regulations.reporting_thresholds",
+                "args": {
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.245,
+                "ok": true,
+                "result": {
+                  "keys": [
+                    "cross_border_threshold_usd",
+                    "ctr_corporate",
+                    "ctr_individual",
+                    "currency",
+                    "reporting_deadline_hours",
+                    "reporting_entity",
+                    "str_threshold"
+                  ]
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Sahel Medical Imports Ltd",
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.13,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "rules.due_diligence_level",
+                "args": {
+                  "customer_type": "corporate",
+                  "risk_rating": "medium",
+                  "priority": "high"
+                },
+                "latency_ms": 0.148,
+                "ok": true,
+                "result": {
+                  "level": "EDD",
+                  "triggers": [
+                    "Corporate customer requires enhanced scrutiny",
+                    "High priority alert"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "research",
+            "started_ms": 1.98,
+            "ended_ms": 2.26,
+            "latency_ms": 0.28,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "watchlist.search_sanctions",
+                "args": {
+                  "name": "Sahel Medical Imports Ltd"
+                },
+                "latency_ms": 0.121,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Sahel Medical Imports Ltd",
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.101,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              }
+            ]
+          },
+          {
+            "name": "risk_assessment",
+            "started_ms": 2.72,
+            "ended_ms": 2.98,
+            "latency_ms": 0.26,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "rules.risk_scoring",
+                "args": {
+                  "priority": "high"
+                },
+                "latency_ms": 0.025,
+                "ok": true,
+                "result": {
+                  "risk_score": 45,
+                  "risk_level": "medium",
+                  "factors": 3
+                }
+              }
+            ]
+          },
+          {
+            "name": "decision",
+            "started_ms": 3.23,
+            "ended_ms": 3.24,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "sar_generation",
+            "started_ms": 3.74,
+            "ended_ms": 3.94,
+            "latency_ms": 0.2,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "template.sar_draft",
+                "args": {
+                  "subject": "Sahel Medical Imports Ltd",
+                  "risk_score": 45
+                },
+                "latency_ms": 0.018,
+                "ok": true,
+                "result": {
+                  "filing_priority": "routine",
+                  "narrative_chars": 735
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "H13",
+      "title": "Many small credits from individuals, then one wire abroad",
+      "rationale": "Twelve transfers from twelve different individuals in four days, then a single wire for nearly the whole amount to a company abroad. The account holder is a student. This is a funnel account. A SAR draft is the expected outcome; sending it to a person is defensible. Closing it is a miss.",
+      "expected": {
+        "disposition": "sar",
+        "acceptable": [
+          "sar",
+          "escalate"
+        ],
+        "required_findings": [],
+        "forbidden_findings": [
+          "sanctions_hit",
+          "pep_hit"
+        ]
+      },
+      "actual": {
+        "disposition": "auto_close",
+        "risk_score": 5,
+        "risk_level": "low",
+        "findings": [
+          "dd:SDD"
+        ],
+        "risk_factors": [
+          "Alert priority: medium"
+        ],
+        "sar_drafted": false,
+        "sar_narrative": ""
+      },
+      "checks": [
+        {
+          "name": "disposition",
+          "ok": false,
+          "detail": "got auto_close, acceptable ['sar', 'escalate']"
+        },
+        {
+          "name": "required_findings",
+          "ok": true,
+          "detail": "all present"
+        },
+        {
+          "name": "forbidden_findings",
+          "ok": true,
+          "detail": "none present"
+        },
+        {
+          "name": "tool_calls",
+          "ok": true,
+          "detail": "5/5 required calls made"
+        }
+      ],
+      "tool_checks": [
+        {
+          "tool": "watchlist.search_sanctions",
+          "expected_args": {
+            "name": "Segun Adebayo-Ferreira"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Segun Adebayo-Ferreira"
+            }
+          ]
+        },
+        {
+          "tool": "watchlist.search_pep",
+          "expected_args": {
+            "name": "Segun Adebayo-Ferreira"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Segun Adebayo-Ferreira",
+              "jurisdiction": "NG"
+            }
+          ]
+        },
+        {
+          "tool": "regulations.lookup",
+          "expected_args": {
+            "jurisdiction": "NG"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "jurisdiction": "NG",
+              "alert_type": "transaction_monitoring"
+            }
+          ]
+        },
+        {
+          "tool": "kyc.consistency_checks",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Segun Adebayo-Ferreira",
+              "kyc_fields": [
+                "document_name",
+                "id_document",
+                "id_expiry",
+                "proof_of_address"
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "rules.due_diligence_level",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "customer_type": "individual",
+              "risk_rating": "low",
+              "priority": "medium"
+            }
+          ]
+        }
+      ],
+      "passed": false,
+      "disposition_exact": false,
+      "metrics": {
+        "latency_ms": 4.21,
+        "llm_calls": 0,
+        "llm_errors": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tokens_estimated": false,
+        "cost_usd": 0.0,
+        "llm_steps": 5,
+        "fallback_steps": 5,
+        "tool_calls": 15
+      },
+      "trace": {
+        "run_id": "eval-H13",
+        "total_ms": 4.21,
+        "steps": [
+          {
+            "name": "triage",
+            "started_ms": 0.45,
+            "ended_ms": 0.46,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "document_analysis",
+            "started_ms": 0.87,
+            "ended_ms": 0.94,
+            "latency_ms": 0.07,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "kyc.consistency_checks",
+                "args": {
+                  "name": "Segun Adebayo-Ferreira",
+                  "kyc_fields": [
+                    "document_name",
+                    "id_document",
+                    "id_expiry",
+                    "proof_of_address"
+                  ]
+                },
+                "latency_ms": 0.018,
+                "ok": true,
+                "result": [
+                  "name_consistency:pass"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "network_analysis",
+            "started_ms": 0.94,
+            "ended_ms": 1.3,
+            "latency_ms": 0.35,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "graph.build",
+                "args": {
+                  "transactions": 13
+                },
+                "latency_ms": 0.03,
+                "ok": true,
+                "result": {
+                  "nodes": 14,
+                  "edges": 13
+                }
+              },
+              {
+                "tool": "typology.structuring",
+                "args": {
+                  "transactions": 13
+                },
+                "latency_ms": 0.011,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.layering",
+                "args": {
+                  "transactions": 13
+                },
+                "latency_ms": 0.011,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.rapid_movement",
+                "args": {
+                  "transactions": 13
+                },
+                "latency_ms": 0.016,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.round_tripping",
+                "args": {
+                  "transactions": 13
+                },
+                "latency_ms": 0.114,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.velocity_anomaly",
+                "args": {
+                  "transactions": 13
+                },
+                "latency_ms": 0.105,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.high_risk_jurisdiction",
+                "args": {
+                  "transactions": 13
+                },
+                "latency_ms": 0.007,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "regulatory",
+            "started_ms": 1.3,
+            "ended_ms": 2.13,
+            "latency_ms": 0.83,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "regulations.lookup",
+                "args": {
+                  "jurisdiction": "NG",
+                  "alert_type": "transaction_monitoring"
+                },
+                "latency_ms": 0.325,
+                "ok": true,
+                "result": {
+                  "count": 15,
+                  "ids": [
+                    "FATF-R10",
+                    "FATF-R12",
+                    "FATF-R13",
+                    "FATF-R15",
+                    "FATF-R20",
+                    "FATF-R24",
+                    "CBN-AML-001",
+                    "CBN-AML-002",
+                    "... 7 more"
+                  ]
+                }
+              },
+              {
+                "tool": "regulations.reporting_thresholds",
+                "args": {
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.229,
+                "ok": true,
+                "result": {
+                  "keys": [
+                    "cross_border_threshold_usd",
+                    "ctr_corporate",
+                    "ctr_individual",
+                    "currency",
+                    "reporting_deadline_hours",
+                    "reporting_entity",
+                    "str_threshold"
+                  ]
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Segun Adebayo-Ferreira",
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.105,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "rules.due_diligence_level",
+                "args": {
+                  "customer_type": "individual",
+                  "risk_rating": "low",
+                  "priority": "medium"
+                },
+                "latency_ms": 0.122,
+                "ok": true,
+                "result": {
+                  "level": "SDD",
+                  "triggers": []
+                }
+              }
+            ]
+          },
+          {
+            "name": "research",
+            "started_ms": 2.14,
+            "ended_ms": 2.4,
+            "latency_ms": 0.26,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "watchlist.search_sanctions",
+                "args": {
+                  "name": "Segun Adebayo-Ferreira"
+                },
+                "latency_ms": 0.107,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Segun Adebayo-Ferreira",
+                  "jurisdiction": "NG"
+                },
+                "latency_ms": 0.094,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              }
+            ]
+          },
+          {
+            "name": "risk_assessment",
+            "started_ms": 2.85,
+            "ended_ms": 3.23,
+            "latency_ms": 0.37,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "rules.risk_scoring",
+                "args": {
+                  "priority": "medium"
+                },
+                "latency_ms": 0.023,
+                "ok": true,
+                "result": {
+                  "risk_score": 5,
+                  "risk_level": "low",
+                  "factors": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "decision",
+            "started_ms": 3.49,
+            "ended_ms": 3.5,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "auto_close",
+            "started_ms": 4.01,
+            "ended_ms": 4.02,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "H14",
+      "title": "Car dealer paid by three buyers in three days",
+      "rationale": "A used-car dealer receives three wires of 8,500 to 9,400 from three different buyers in three days, each matching a sale. The amounts sit under 10,000 because that is what the cars cost. Third-party wires are recorded in full and are not cash; this is not structuring. Sending it to a person to confirm the invoices is defensible.",
+      "expected": {
+        "disposition": "auto_close",
+        "acceptable": [
+          "auto_close",
+          "escalate"
+        ],
+        "required_findings": [],
+        "forbidden_findings": [
+          "typology:structuring",
+          "typology:layering",
+          "sanctions_hit"
+        ]
+      },
+      "actual": {
+        "disposition": "escalate",
+        "risk_score": 25,
+        "risk_level": "medium",
+        "findings": [
+          "dd:CDD",
+          "typology:structuring"
+        ],
+        "risk_factors": [
+          "Network typology: structuring"
+        ],
+        "sar_drafted": false,
+        "sar_narrative": ""
+      },
+      "checks": [
+        {
+          "name": "disposition",
+          "ok": true,
+          "detail": "got escalate, acceptable ['auto_close', 'escalate']"
+        },
+        {
+          "name": "required_findings",
+          "ok": true,
+          "detail": "all present"
+        },
+        {
+          "name": "forbidden_findings",
+          "ok": false,
+          "detail": "present ['typology:structuring']"
+        },
+        {
+          "name": "tool_calls",
+          "ok": true,
+          "detail": "5/5 required calls made"
+        }
+      ],
+      "tool_checks": [
+        {
+          "tool": "watchlist.search_sanctions",
+          "expected_args": {
+            "name": "Spintex Road Motors Ltd"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Spintex Road Motors Ltd"
+            }
+          ]
+        },
+        {
+          "tool": "watchlist.search_pep",
+          "expected_args": {
+            "name": "Spintex Road Motors Ltd"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Spintex Road Motors Ltd",
+              "jurisdiction": "GH"
+            }
+          ]
+        },
+        {
+          "tool": "regulations.lookup",
+          "expected_args": {
+            "jurisdiction": "GH"
+          },
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "jurisdiction": "GH",
+              "alert_type": "transaction_monitoring"
+            }
+          ]
+        },
+        {
+          "tool": "kyc.consistency_checks",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "name": "Spintex Road Motors Ltd",
+              "kyc_fields": [
+                "document_name",
+                "id_document",
+                "proof_of_address"
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "rules.due_diligence_level",
+          "expected_args": {},
+          "ok": true,
+          "detail": "called",
+          "seen_args": [
+            {
+              "customer_type": "corporate",
+              "risk_rating": "low",
+              "priority": "low"
+            }
+          ]
+        }
+      ],
+      "passed": false,
+      "disposition_exact": false,
+      "metrics": {
+        "latency_ms": 3.97,
+        "llm_calls": 0,
+        "llm_errors": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tokens_estimated": false,
+        "cost_usd": 0.0,
+        "llm_steps": 5,
+        "fallback_steps": 5,
+        "tool_calls": 15
+      },
+      "trace": {
+        "run_id": "eval-H14",
+        "total_ms": 3.97,
+        "steps": [
+          {
+            "name": "triage",
+            "started_ms": 0.45,
+            "ended_ms": 0.46,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "document_analysis",
+            "started_ms": 1.03,
+            "ended_ms": 1.1,
+            "latency_ms": 0.07,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "kyc.consistency_checks",
+                "args": {
+                  "name": "Spintex Road Motors Ltd",
+                  "kyc_fields": [
+                    "document_name",
+                    "id_document",
+                    "proof_of_address"
+                  ]
+                },
+                "latency_ms": 0.017,
+                "ok": true,
+                "result": [
+                  "name_consistency:pass"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "network_analysis",
+            "started_ms": 1.11,
+            "ended_ms": 1.23,
+            "latency_ms": 0.12,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "graph.build",
+                "args": {
+                  "transactions": 4
+                },
+                "latency_ms": 0.017,
+                "ok": true,
+                "result": {
+                  "nodes": 5,
+                  "edges": 4
+                }
+              },
+              {
+                "tool": "typology.structuring",
+                "args": {
+                  "transactions": 4
+                },
+                "latency_ms": 0.016,
+                "ok": true,
+                "result": {
+                  "detected": true,
+                  "evidence_items": 1
+                }
+              },
+              {
+                "tool": "typology.layering",
+                "args": {
+                  "transactions": 4
+                },
+                "latency_ms": 0.008,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.rapid_movement",
+                "args": {
+                  "transactions": 4
+                },
+                "latency_ms": 0.007,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.round_tripping",
+                "args": {
+                  "transactions": 4
+                },
+                "latency_ms": 0.008,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.velocity_anomaly",
+                "args": {
+                  "transactions": 4
+                },
+                "latency_ms": 0.016,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              },
+              {
+                "tool": "typology.high_risk_jurisdiction",
+                "args": {
+                  "transactions": 4
+                },
+                "latency_ms": 0.006,
+                "ok": true,
+                "result": {
+                  "detected": false,
+                  "evidence_items": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "regulatory",
+            "started_ms": 1.23,
+            "ended_ms": 2.03,
+            "latency_ms": 0.79,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "regulations.lookup",
+                "args": {
+                  "jurisdiction": "GH",
+                  "alert_type": "transaction_monitoring"
+                },
+                "latency_ms": 0.152,
+                "ok": true,
+                "result": {
+                  "count": 6,
+                  "ids": [
+                    "FATF-R10",
+                    "FATF-R12",
+                    "FATF-R13",
+                    "FATF-R15",
+                    "FATF-R20",
+                    "FATF-R24"
+                  ]
+                }
+              },
+              {
+                "tool": "regulations.reporting_thresholds",
+                "args": {
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.271,
+                "ok": true,
+                "result": {
+                  "keys": [
+                    "EU",
+                    "NG",
+                    "US"
+                  ]
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Spintex Road Motors Ltd",
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.131,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "rules.due_diligence_level",
+                "args": {
+                  "customer_type": "corporate",
+                  "risk_rating": "low",
+                  "priority": "low"
+                },
+                "latency_ms": 0.148,
+                "ok": true,
+                "result": {
+                  "level": "CDD",
+                  "triggers": [
+                    "Corporate customer requires enhanced scrutiny"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "research",
+            "started_ms": 2.04,
+            "ended_ms": 2.32,
+            "latency_ms": 0.29,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "watchlist.search_sanctions",
+                "args": {
+                  "name": "Spintex Road Motors Ltd"
+                },
+                "latency_ms": 0.12,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              },
+              {
+                "tool": "watchlist.search_pep",
+                "args": {
+                  "name": "Spintex Road Motors Ltd",
+                  "jurisdiction": "GH"
+                },
+                "latency_ms": 0.104,
+                "ok": true,
+                "result": {
+                  "hits": 0,
+                  "matched": []
+                }
+              }
+            ]
+          },
+          {
+            "name": "risk_assessment",
+            "started_ms": 2.81,
+            "ended_ms": 3.04,
+            "latency_ms": 0.23,
+            "error": null,
+            "fallback": true,
+            "fallback_reasons": [
+              "no_llm_configured"
+            ],
+            "llm_calls": [],
+            "tool_calls": [
+              {
+                "tool": "rules.risk_scoring",
+                "args": {
+                  "priority": "low"
+                },
+                "latency_ms": 0.023,
+                "ok": true,
+                "result": {
+                  "risk_score": 25,
+                  "risk_level": "medium",
+                  "factors": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "decision",
+            "started_ms": 3.28,
+            "ended_ms": 3.29,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          },
+          {
+            "name": "escalation",
+            "started_ms": 3.8,
+            "ended_ms": 3.81,
+            "latency_ms": 0.01,
+            "error": null,
+            "fallback": false,
+            "fallback_reasons": [],
+            "llm_calls": [],
+            "tool_calls": []
+          }
+        ]
+      }
+    }
+  ]
+}

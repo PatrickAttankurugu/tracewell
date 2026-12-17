@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from backend.agents.base import BaseAgent
+from backend.agents.context import for_prompt
 from backend.agents.prompts import REGULATORY_AGENT_PROMPT
 from backend.services.tracing import tool
 
@@ -26,31 +27,27 @@ class RegulatoryAgent(BaseAgent):
         relevant_regs = kb.get_regulations(jurisdiction, alert_type)
         reporting_thresholds = kb.get_reporting_thresholds(jurisdiction)
 
-        prompt = f"""Analyze the following case for regulatory compliance:
+        # The rule check runs first so the model sees the level the rules assigned.
+        local_check = self._determine_due_diligence(customer_data, alert_data)
 
-CUSTOMER DATA:
-{json.dumps(customer_data, indent=2, default=str)}
+        prompt = f"""Say which of these regulations apply to this customer and alert.
 
-ALERT DATA:
-{json.dumps(alert_data, indent=2, default=str)}
+CUSTOMER: {for_prompt({k: v for k, v in customer_data.items() if k != "kyc_data"})}
 
-APPLICABLE REGULATIONS:
-{json.dumps(relevant_regs, indent=2, default=str)}
+ALERT: {for_prompt(alert_data)}
+
+REGULATIONS RETURNED BY THE LOOKUP FOR JURISDICTION {jurisdiction}:
+{json.dumps(relevant_regs, default=str, separators=(",", ":"))}
 
 REPORTING THRESHOLDS:
-{json.dumps(reporting_thresholds, indent=2, default=str)}
+{json.dumps(reporting_thresholds, default=str, separators=(",", ":"))}
 
-Determine:
-1. Required due diligence level (SDD/CDD/EDD)
-2. Applicable reporting obligations
-3. Any compliance gaps
-4. Regulatory risk assessment
-Provide your findings as structured JSON."""
+DUE DILIGENCE LEVEL ASSIGNED BY THE RULES: {for_prompt(local_check)}
+
+State the due diligence level, the reporting obligations with their thresholds, and any compliance gaps."""
 
         findings = await self.query_llm_json(prompt)
 
-        # Add local regulatory check results
-        local_check = self._determine_due_diligence(customer_data, alert_data)
         findings["local_regulatory_check"] = local_check
         findings["applicable_regulations_source"] = relevant_regs
         findings["agent"] = "regulatory"

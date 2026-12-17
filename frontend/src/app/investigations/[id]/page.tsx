@@ -223,12 +223,7 @@ function AgentFindingCard({ finding }: { finding: Finding }) {
               {typologies.length} typolog{typologies.length !== 1 ? "ies" : "y"}
             </span>
           )}
-          <div className="text-right">
-            <div className="text-sm font-semibold text-gray-900">
-              {(finding.confidence_score * 100).toFixed(0)}%
-            </div>
-            <div className="text-xs text-gray-500">confidence</div>
-          </div>
+
         </div>
       </div>
 
