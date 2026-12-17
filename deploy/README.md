@@ -1,7 +1,8 @@
 # Deploying Tracewell
 
-Not deployed yet. These steps put the public-data demo on one small VM. Every public
-URL comes from environment variables; nothing in the code names a domain.
+The demo runs at https://tracewell.patrickattankurugu.com on one small VM, set up with
+the steps below. Every public URL comes from environment variables; nothing in the code
+names a domain.
 
 ## What runs
 
@@ -20,7 +21,7 @@ droplet, an Azure B2s, or an Oracle Cloud free-tier Ampere VM). The Next.js buil
 about 2 GB, so add swap on a 1 to 2 GB machine.
 
 1. **DNS.** Pick the hostname, for example `tracewell.patrickattankurugu.com`, and add an
-   A record pointing to the VM's public IP. (Not pointed yet.)
+   A record pointing to the VM's public IP.
 2. **Firewall.** Allow 22, 80 and 443 only.
 3. **Install Docker and Caddy.**
    ```bash
@@ -35,12 +36,10 @@ about 2 GB, so add swap on a 1 to 2 GB machine.
    ```bash
    sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
    ```
-5. **Get the code.** The repo is private, so use a read-only deploy key:
+5. **Get the code.** The repo is public:
    ```bash
-   ssh-keygen -t ed25519 -f ~/.ssh/tracewell_deploy -N ""
-   # add ~/.ssh/tracewell_deploy.pub to GitHub: repo Settings > Deploy keys (read-only)
-   GIT_SSH_COMMAND="ssh -i ~/.ssh/tracewell_deploy" git clone git@github.com:PatrickAttankurugu/tracewell-ai.git
-   cd tracewell-ai
+   git clone https://github.com/PatrickAttankurugu/tracewell.git
+   cd tracewell
    ```
 6. **Environment.** Create `.env` in the repo root:
    ```bash
@@ -93,17 +92,18 @@ about 2 GB, so add swap on a 1 to 2 GB machine.
 Push to GitHub first, then pull on the server:
 
 ```bash
-cd ~/tracewell-ai && GIT_SSH_COMMAND="ssh -i ~/.ssh/tracewell_deploy" git pull
+cd ~/tracewell && git pull
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
 ### Eval results on the server
 
 The dashboard reads `backend/eval/results/*.json`, which ship in the backend image.
-To add a real-model run, run it locally or in CI, commit the result file, and redeploy:
+To add a real-model run, run it with a spend cap, commit the result files, and redeploy:
 
 ```bash
-ANTHROPIC_API_KEY=... python -m backend.eval.run --llm anthropic --out anthropic --max-cost-usd 4
+ANTHROPIC_API_KEY=... python -m backend.eval.run --llm anthropic --out anthropic --max-cost-usd 3
+ANTHROPIC_API_KEY=... python -m backend.eval.run --llm anthropic --case-set heldout --out heldout-anthropic --max-cost-usd 3
 ```
 
 ## Option B: free hosting, split frontend and backend

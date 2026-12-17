@@ -8,6 +8,9 @@ for a human to sign off. The six agents run on Claude (Anthropic) by default. Ev
 path has a deterministic fallback, and the whole graph is measured by an agent eval with
 per-step traces.
 
+Live demo: https://tracewell.patrickattankurugu.com (eval dashboard with per-case traces at
+`/evaluation`).
+
 All data in this repository is synthetic or a paraphrase of public regulation. See
 [docs/DATA.md](docs/DATA.md).
 
@@ -24,17 +27,23 @@ alert -> triage -> research ------------\
 
 | Agent | Deterministic tools it calls | LLM role (Claude by default) |
 |---|---|---|
-| Research | sanctions and PEP search | adverse-media and link reasoning |
-| Document | KYC consistency checks (name, expiry, missing documents) | document anomaly review |
+| Research | sanctions and PEP search | how strong each hit is, and what is still unchecked |
+| Document | KYC consistency checks (name, expiry, missing documents) | review of the KYC record's fields |
 | Regulatory | regulation lookup, reporting thresholds, due-diligence rules | obligations and gaps |
-| Network analysis | transaction graph, six typology detectors | narrative of fund flows |
+| Network analysis | transaction graph, seven typology detectors | narrative of fund flows, and whether each detection holds |
 | Risk assessment | rule-based scorer (used when the model output is missing or invalid) | weighted score with reasoning |
 | SAR | template draft (fallback) | SAR narrative |
 
-- **Decision policy** (`backend/graph/policy.py`): score bands shared with the scorer,
-  plus floors that a weighted sum cannot override: an exact sanctions match or a
-  payment to a comprehensively sanctioned country goes to a SAR draft; a PEP, a possible
-  sanctions match or a failed KYC check always goes to a human.
+- **Decision policy** (`backend/graph/policy.py`), in three layers. Score bands shared
+  with the scorer. Floors a score cannot lower: an exact sanctions match, a payment to a
+  comprehensively sanctioned country or a detected laundering typology goes to a SAR
+  draft; a PEP, a possible sanctions match or a failed KYC check always goes to a human.
+  And a SAR basis: a draft must rest on at least one deterministic finding (a typology,
+  a sanctions hit, a sanctioned jurisdiction), so a high model score with nothing under
+  it goes to a human.
+- **Grounded prompts** (`backend/agents/prompts.py`, `context.py`): each agent reasons
+  over the data in its prompt and is told to say "not checked" for anything it was not
+  given. The risk and SAR agents get the transactions and the typology evidence.
 - **LLM providers** (`backend/agents/llm.py`): Claude through the official `anthropic`
   SDK (default, `LLM_PROVIDER=anthropic`, model `claude-sonnet-5-5`, effort `medium`,
   server-side refusal fallback on), Gemini (`LLM_PROVIDER=gemini`), a scripted fake for
@@ -59,67 +68,103 @@ alert -> triage -> research ------------\
 
 ## Eval
 
-16 hand-written cases, written separately from the demo seeder, with an expected
-disposition, required and forbidden findings, required tool calls and SAR content
-checks for each. Method and case list: [docs/EVAL.md](docs/EVAL.md).
+Two hand-written case sets. Each case has an expected disposition, required and forbidden
+findings, required tool calls and, where a SAR is expected, terms the draft must contain.
+Method: [docs/EVAL.md](docs/EVAL.md).
 
-| Configuration | Case pass rate | Acceptable disposition | SAR recall | False SAR | Tool calls | Fallback rate | Cost per case | Latency per case |
+- **First set, C01 to C16** (`backend/eval/cases.json`), written 16 Dec 2026.
+- **Second set, H01 to H14** (`backend/eval/heldout.json`), written 17 Dec 2026 by a
+  reviewer who had read the engine and not the first set's cases, and committed before
+  that day's fixes.
+
+**Read the numbers with this in mind.** The only held-out number here is the first run of
+the second set, before any fix: **9 of 14 on the rule path**. Every other row was measured
+after fixes made with that set's failures in view, so it is a development-set number. A
+perfect score on cases you have already studied says the known defects are fixed. It does
+not say how the system does on the next unseen case.
+
+| Run | Set | Cases passed | Acceptable disposition | SAR recall | False SAR | Fallback rate | Cost per case | Latency per case |
 |---|---|---|---|---|---|---|---|---|
-| Rule path, before the fixes the eval exposed | 5/16 (31.2%) | 37.5% | 0.0% | 0.0% | 100% | 100% | $0 | 71 ms |
-| Rule path, after fixes | 11/16 (68.8%) | 75.0% | 42.9% | 0.0% | 100% | 100% | $0 | 20 ms |
-| Scripted fake LLM (pipeline check only) | 8/16 | 75.0% | 42.9% | 0.0% | 100% | 19.5% | $0.0118 (estimated tokens, priced as claude-sonnet-5-5) | 14 ms |
-| Claude Sonnet 5.5 (`claude-sonnet-5-5`, effort medium) | 13/16 (81.2%) | 87.5% | 100% | 22.2% | 100% | 0.0% | $0.135 | 50.2 s (p95 63.8 s) |
+| Rule path, original engine | first | 5/16 | 37.5% | 0.0% | 0.0% | 100% | $0 | 71 ms |
+| Rule path, after the 16 Dec fixes | first | 11/16 | 75.0% | 42.9% | 0.0% | 100% | $0 | 20 ms |
+| Claude Sonnet 5.5, 16 Dec | first | 13/16 | 87.5% | 100% | 22.2% | 0.0% | $0.135 | 50.2 s |
+| **Rule path, held out (before the 17 Dec fixes)** | second | **9/14** | 85.7% | 71.4% | 14.3% | 100% | $0 | 6 ms |
+| Rule path, after the 17 Dec fixes | first | 16/16 | 100% | 100% | 0.0% | 100% | $0 | 6 ms |
+| Rule path, after the 17 Dec fixes | second | 14/14 | 100% | 100% | 14.3% | 100% | $0 | 5 ms |
+| Claude Sonnet 5.5, after the 17 Dec fixes | first | 16/16 | 100% | 100% | 0.0% | 1.2% | $0.096 | 36.7 s (p95 48.9 s) |
+| Claude Sonnet 5.5, after the 17 Dec fixes | second | 14/14 | 100% | 100% | 0.0% | 0.0% | $0.097 | 36.2 s (p95 49.2 s) |
 
-All rows measured locally on 16 Dec 2026, n = 16 cases each. Latency for the offline rows
-is graph overhead only and varies run to run on the same machine.
+All Claude rows: `claude-sonnet-5-5`, effort medium, one run each. Result files are in
+`backend/eval/results/` and on `/evaluation`, where each case opens into its trace. The
+14.3% false SAR on the second set's rule path is one case (H06, a listed alias) where a
+SAR draft is an accepted outcome but a human review was the expected one.
 
-**The Claude row.** One run, `backend/eval/results/anthropic.json`. Tokens come from the
-API usage field: on average 20,100 input and 9,466 output tokens per investigation
-(output includes thinking), 5.5 model calls per case, no errors, no fallbacks. Cost per
-investigation ranged from $0.091 (a case that closes) to $0.182 (a case that reaches a
-SAR draft); the 16 cases cost $2.16 in total at list prices (USD 2 per million input
-tokens, 10 per million output). Per-case tokens, cost and latency are in the result file
-and on `/evaluation`.
+**What the second set found on its first run.** Five failures, four of them defects the
+first set had already hinted at:
 
-What changed against the rule path: the model's risk scores move the four typology cases
-(C02, C03, C09, C10) from "escalate" to a SAR draft, as expected. Two new failures
-appeared: the direct PEP (C06) and the PEP-linked company (C07) went to a SAR draft where
-the expected outcome is a human review. The policy floor guarantees a PEP is never
-auto-closed; it does not stop a high model score from reaching a SAR. C14 (importer
-labelled as layering) still fails, because that label comes from the rule detector. These
-are left as found.
+- H02: structuring was detected and still only escalated. The first set showed the same on
+  four cases and it was left as found; a second, independent set repeating it made it a
+  policy gap. A detected laundering typology now sets a SAR floor.
+- H07: an exporter paid from four countries was labelled layering, the mirror of the
+  importer in C14. The detector counted countries and compared total inflow with total
+  outflow. It now needs at least two matched hops: an inbound sent on, nearly whole, to a
+  different counterparty within ten days.
+- H12: the SAR draft could not name the counterparty, because the SAR agent was never
+  given the transactions. It received the risk score and the other agents' summaries. It
+  now gets the transactions and the typology evidence, and so does the template draft.
+- H13: a funnel account (twelve senders in four days, then one wire abroad) was closed
+  with a score of 5. There was no detector for it. There is now.
+- H14: three buyers each paying a car dealer once was labelled structuring. Structuring
+  now needs one party: cash, or the same counterparty.
 
-**Same caveat as above.** These 16 cases were used to find and fix the rule-path defects,
-so they are a development set. The Claude number is not a held-out result.
+**What I got wrong while fixing.** My first layering fix used a 72-hour hop window and
+broke C08, where funds rest four to nine days between hops. My first funnel detector
+flagged C16, a market trader who takes twenty small payments and pays a local wholesaler.
+FinCEN's description of a funnel account has the money leave for a different geographic
+area, and I had left that out. Both are fixed and both are tests now.
 
-**Opus.** A single probe of one case (C02) on `claude-opus-5-5` at medium effort cost
-$0.53 and took 139 s, against $0.16 and 58 s for Sonnet 5.5 on the same case; both
-passed. The full set was not run on Opus. Set `ANTHROPIC_MODEL=claude-opus-5-5` to use it.
-The scripted row checks that traces, token and cost accounting, fallbacks and the SAR
-content check work; its quality numbers are not a model measurement (its SAR narrative
-is canned, so the SAR check correctly fails it).
+**The Claude runs after the fixes.** On average 13,578 input and 6,915 output tokens per
+investigation on the first set (output includes thinking), 5.4 model calls per case. Cost
+per investigation ranged from $0.063 to $0.138; the two runs cost $2.90 in total at list
+prices (USD 2 per million input tokens, 10 per million output). Against the 16 Dec run
+that is 32% fewer input tokens, 29% lower cost and 27% lower latency, because prompts no
+longer carry the full transaction graph and every regulation that was looked up.
+
+- The two PEP cases the first Claude run sent to a SAR (C06, C07) now score 35 and 40 and
+  go to a human, and so does the new PEP associate case (H03, 35). The prompt now says PEP
+  status is not suspicious activity by itself, and the SAR-basis rule would cap them anyway.
+- The model under-scored three cases the policy floors then caught: an exact sanctions
+  match (C04, 45), another exact match (H05, 45) and round-tripping (H09, 44). Floors after
+  the model are doing real work.
+- One model reply could not be parsed as JSON (the regulatory agent on C13), and that step
+  fell back to its rule path. JSON is requested by instruction; see "What I would change".
+- The Claude result files were produced in a container without git, so their commit field
+  was filled in by hand: both ran on commit `86760c6`.
+
+**Opus.** A single probe of one case (C02) on `claude-opus-5-5` at medium effort on 16 Dec
+cost $0.53 and took 139 s, against $0.16 and 58 s for Sonnet 5.5 on the same case; both
+passed. The full sets were not run on Opus.
+
+The scripted row (a fake LLM, `backend/eval/results/scripted.json`) checks that traces,
+token and cost accounting, fallbacks and the SAR content check work. Its quality numbers
+are not a model measurement.
 
 Run it:
 
 ```bash
 pip install -r backend/requirements-dev.txt
-python -m backend.eval.run --llm fallback     # rule path, no model, free
-python -m backend.eval.run --llm scripted     # fake LLM, verifies the pipeline
-ANTHROPIC_API_KEY=... python -m backend.eval.run --llm anthropic --max-cost-usd 4   # Claude
-GEMINI_API_KEY=... python -m backend.eval.run --llm gemini   # Gemini
+python -m backend.eval.run --llm fallback                      # rule path, first set, free
+python -m backend.eval.run --llm fallback --case-set heldout   # rule path, second set, free
+python -m backend.eval.run --llm scripted                      # fake LLM, verifies the pipeline
+ANTHROPIC_API_KEY=... python -m backend.eval.run --llm anthropic --max-cost-usd 3   # Claude
 ```
 
-Results are written to `backend/eval/results/` and shown at `/evaluation`, where each
-case opens into a step-by-step trace.
-
-### What the eval found
+### What the first eval found (16 Dec)
 
 The first run exposed four defects: the decision node and the risk scorer used
 different thresholds, so the rule path could never reach a SAR; expired IDs stored as
 plain dates were silently never flagged; a PEP did not trigger enhanced due diligence;
-and hard findings had no policy floor. All four are fixed and covered by tests. The
-five remaining failures on the rule path (typology cases that escalate instead of drafting a SAR, and an
-importer labelled as layering) are left as found. Details in [docs/EVAL.md](docs/EVAL.md).
+and hard findings had no policy floor. All four are fixed and covered by tests.
 
 ## Run locally
 
@@ -132,29 +177,34 @@ curl -X POST -H "X-Admin-Token: local-dev" http://localhost:8000/api/v1/seed
 # dashboard http://localhost:3000, API docs http://localhost:8000/docs
 ```
 
-Tests: `python -m pytest -q` (62 tests) and `cd frontend && npm run typecheck && npm run build`.
-CI runs both, plus the two offline evals, on every push.
+Tests: `python -m pytest -q` (84 tests) and `cd frontend && npm run typecheck && npm run build`.
+CI runs both, plus the offline evals on both case sets, on every push.
 
-Deployment: [deploy/README.md](deploy/README.md). Not deployed yet.
+Deployment: [deploy/README.md](deploy/README.md). Live at https://tracewell.patrickattankurugu.com.
 
 ## What I would change
 
-- **Let the agents choose tools.** Today each agent calls a fixed set of deterministic
-  tools, so "tool-call correctness" guards against graph regressions; it does not test
-  a model's tool selection. The next version would give the research and network
-  agents function-calling and score their choices.
-- **A second, independent case set.** The current 16 cases found the defects above, so
-  they are now a development set. A fresh set written by someone else, run once, would
-  give a real held-out number.
-- **Score the scorer.** Typology weights are hand-set. Calibrating them needs labelled
-  outcomes, which synthetic data cannot provide.
-- **Route PEP cases to a human.** With Claude, two PEP cases scored into the SAR band.
-  A PEP alone should cap the outcome at human review unless there is separate evidence
-  of suspicious activity; that needs a policy rule and a case that tests it.
-- **Fix the layering detector.** Three or more counterparty countries is not layering
-  on its own; it should require matched in-and-out flows through unrelated parties.
+- **A third case set, written by someone else and run once.** Both sets here have now
+  been used to fix things. The next honest number needs cases I have not seen.
+- **Structured outputs in place of JSON by instruction.** One reply in 162 could not be
+  parsed. A JSON schema on the response would remove that failure and the fence-stripping
+  code with it.
+- **Let the agents choose tools.** Each agent calls a fixed set of deterministic tools, so
+  "tool-call correctness" guards against graph regressions; it does not test a model's
+  tool selection.
+- **A real name matcher.** Watchlist search is a word-overlap check that treats "tessa" as
+  a match for "tessaro". It is a stand-in. Screening quality is measured properly in a
+  separate project (AfricaPEP).
+- **Reporting thresholds for more currencies.** Structuring is checked for NGN and USD
+  only. Other currencies are skipped, which is safer than the old behaviour (the USD
+  figure applied to everything) and still a gap.
+- **Calibrate the scorer.** Typology points are hand-set, and the floors now decide most
+  SAR routes on the rule path. Calibrating either needs labelled outcomes, which synthetic
+  data cannot provide.
+- **Pass-through tolerance and windows are judgement calls.** Ten percent and ten days
+  separate a hop from trade on these cases. Real data would move them.
 - **LLM-judged SAR quality.** The SAR check confirms the draft names the subject and the
-  typology. A rubric-based review (with human-labelled examples) would test whether the
+  typology. A rubric-based review against human-labelled examples would test whether the
   narrative is accurate and complete.
 - **Authentication.** The demo is open because it holds synthetic data only; only the
   seed endpoint needs a token, and model-backed endpoints are rate limited.
