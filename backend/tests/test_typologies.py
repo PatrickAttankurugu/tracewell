@@ -224,6 +224,38 @@ def test_funnel_account_not_triggered_by_a_shop(agent):
     assert agent._detect_funnel_account(few)["detected"] is False
 
 
+def test_detectors_on_random_ordinary_activity(agent):
+    """False positives on the demo seeder's random ordinary accounts (12 transactions
+    among ten counterparties, random direction and amount). The original detectors
+    labelled 99.95% of these as layering. This pins the rates so a looser rule shows up
+    as a failing test, not as a quiet change in the demo."""
+    import asyncio
+    import collections
+    import random
+    import uuid
+
+    from backend import seed
+
+    random.seed(20261217)
+    n = 400
+    seen = collections.Counter()
+    flagged = 0
+    for _ in range(n):
+        txns = [{
+            "amount": t.amount, "currency": t.currency, "direction": t.direction,
+            "transaction_type": t.transaction_type, "counterparty_name": t.counterparty_name,
+            "counterparty_country": t.counterparty_country,
+            "transaction_date": t.transaction_date.isoformat(),
+        } for t in seed._generate_normal_transactions(uuid.uuid4())]
+        found = asyncio.run(agent.analyze({"id": "c", "name": "N"}, {"priority": "low"}, txns))
+        names = [t["typology"] for t in found["typologies_detected"]]
+        flagged += bool(names)
+        seen.update(names)
+    assert seen["layering"] / n < 0.02
+    assert seen["structuring"] == 0 and seen["funnel_account"] == 0
+    assert flagged / n < 0.12
+
+
 def test_rule_score_explanation_matches_the_arithmetic():
     """The points printed for each typology are the points added to the score."""
     import asyncio

@@ -107,8 +107,8 @@ first set had already hinted at:
   policy gap. A detected laundering typology now sets a SAR floor.
 - H07: an exporter paid from four countries was labelled layering, the mirror of the
   importer in C14. The detector counted countries and compared total inflow with total
-  outflow. It now needs at least two matched hops: an inbound sent on, nearly whole, to a
-  different counterparty within ten days.
+  outflow. It now needs at least two matched hops: an inbound sent on, within 5% of its
+  amount, to a different counterparty within ten days.
 - H12: the SAR draft could not name the counterparty, because the SAR agent was never
   given the transactions. It received the risk score and the other agents' summaries. It
   now gets the transactions and the typology evidence, and so does the template draft.
@@ -122,6 +122,23 @@ broke C08, where funds rest four to nine days between hops. My first funnel dete
 flagged C16, a market trader who takes twenty small payments and pays a local wholesaler.
 FinCEN's description of a funnel account has the money leave for a different geographic
 area, and I had left that out. Both are fixed and both are tests now.
+
+**False positives on ordinary activity.** The case sets cannot show how often a detector
+fires on nothing, so I ran the detectors over 2,000 random ordinary accounts from the demo
+seeder (12 transactions among ten counterparties, random direction and amount):
+
+| Engine | Any typology | Layering | Rapid movement | Round-tripping |
+|---|---|---|---|---|
+| Original | 100.0% | 99.95% | 9.00% | 28.55% |
+| After the fixes, amount tolerance 10% | 14.75% | 2.35% | 5.85% | 8.45% |
+| After the fixes, amount tolerance 5% (shipped) | 8.25% | 0.65% | 3.25% | 5.05% |
+| After the fixes, amount tolerance 2% | 3.30% | 0.20% | 1.10% | 2.00% |
+
+The original layering rule fired on almost every account, which no case in the first set
+had been written to catch. At 2% two real layering and round-tripping cases are missed,
+so 5% is the setting. On this random data 5.65% of accounts still reach the SAR floor on
+the rule path, nearly all from a chance out-and-back pair with one counterparty. That is
+the detectors' known false-positive rate and it is not zero. A test pins it.
 
 **The Claude runs after the fixes.** On average 13,578 input and 6,915 output tokens per
 investigation on the first set (output includes thinking), 5.4 model calls per case. Cost
@@ -139,7 +156,10 @@ longer carry the full transaction graph and every regulation that was looked up.
 - One model reply could not be parsed as JSON (the regulatory agent on C13), and that step
   fell back to its rule path. JSON is requested by instruction; see "What I would change".
 - The Claude result files were produced in a container without git, so their commit field
-  was filled in by hand: both ran on commit `86760c6`.
+  was filled in by hand: both ran on commit `86760c6`. After those runs the round-tripping
+  rule was changed to match individual out-and-back pairs and the amount tolerance was
+  tightened from 10% to 5%. The rule path was re-run and no case's detected typologies
+  changed; the Claude runs were not repeated.
 
 **Opus.** A single probe of one case (C02) on `claude-opus-5-5` at medium effort on 16 Dec
 cost $0.53 and took 139 s, against $0.16 and 58 s for Sonnet 5.5 on the same case; both
@@ -177,7 +197,7 @@ curl -X POST -H "X-Admin-Token: local-dev" http://localhost:8000/api/v1/seed
 # dashboard http://localhost:3000, API docs http://localhost:8000/docs
 ```
 
-Tests: `python -m pytest -q` (84 tests) and `cd frontend && npm run typecheck && npm run build`.
+Tests: `python -m pytest -q` (85 tests) and `cd frontend && npm run typecheck && npm run build`.
 CI runs both, plus the offline evals on both case sets, on every push.
 
 Deployment: [deploy/README.md](deploy/README.md). Live at https://tracewell.patrickattankurugu.com.
@@ -201,8 +221,12 @@ Deployment: [deploy/README.md](deploy/README.md). Live at https://tracewell.patr
 - **Calibrate the scorer.** Typology points are hand-set, and the floors now decide most
   SAR routes on the rule path. Calibrating either needs labelled outcomes, which synthetic
   data cannot provide.
-- **Pass-through tolerance and windows are judgement calls.** Ten percent and ten days
-  separate a hop from trade on these cases. Real data would move them.
+- **Round-tripping still fires on chance pairs.** One payment out and a similar one back
+  from the same counterparty within 30 days is enough, and that happens by chance on
+  about 5% of random accounts. Requiring a repeat, or a changed payment description,
+  would cut it and would also miss single round trips like H09.
+- **Tolerance and windows are judgement calls.** Five percent and ten days separate a
+  hop from trade on these cases. Real data would move them.
 - **LLM-judged SAR quality.** The SAR check confirms the draft names the subject and the
   typology. A rubric-based review against human-labelled examples would test whether the
   narrative is accurate and complete.

@@ -136,10 +136,11 @@ which is the first set doing its job as a regression check.
 
 - **Structuring** needs one party: cash, or the same counterparty, in one direction and
   one currency. Currencies with no reporting threshold on file are not checked.
-- **Layering** needs at least two matched hops (an inbound sent on within 10% of its
+- **Layering** needs at least two matched hops (an inbound sent on within 5% of its
   amount to a different counterparty inside ten days) across four counterparties or three
   countries. Counting countries is gone.
-- **Round-tripping** only pairs flows inside its 30-day window.
+- **Round-tripping** matches each return to one earlier payment to the same counterparty,
+  within 5% of its amount and inside the 30-day window. Comparing totals is gone.
 - **Funnel account** is new: eight or more senders in seven days, then a single outbound
   of at least 80% of the total to a different country within three days.
 - **Decision policy.** A detected laundering typology sets a SAR floor. A SAR draft needs
@@ -150,6 +151,20 @@ which is the first set doing its job as a regression check.
   media, document authenticity scores and confidence scores are removed, and so is the
   confidence percentage the UI showed, which was computed from the number of risk factors.
 - **SAR drafts** receive the transactions and the typology evidence.
+
+## False positives on ordinary activity
+
+The demo seeder can generate random ordinary accounts: 12 transactions among ten
+counterparties with random direction and amount. Over 2,000 of them (seed 20261217) the
+original detectors fired on every account and labelled 99.95% as layering. After the
+fixes some detector fires on 8.25% (layering 0.65%, rapid movement 3.25%, round-tripping
+5.05%), and 5.65% reach the SAR floor on the rule path. The amount tolerance was swept
+from 10% to 2%; the table is in the README. `test_detectors_on_random_ordinary_activity`
+pins the rates on 400 accounts.
+
+Random uniform amounts are harsher than real accounts in one way (any two amounts can
+be close) and kinder in another (no salaries, rents or repeated invoices). The figure is
+a regression guard, not an estimate of production precision.
 
 ## Still open
 

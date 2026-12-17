@@ -17,9 +17,12 @@ REPORTING_THRESHOLDS = {"NGN": STRUCTURING_THRESHOLD_NGN, "USD": STRUCTURING_THR
 STRUCTURING_WINDOW_DAYS = 3
 STRUCTURING_MIN_COUNT = 3
 
-# Pass-through: an inbound sent on to a different party, nearly whole. The amounts may
-# differ by at most this share (fees, or a small cut kept back).
-PASS_THROUGH_TOLERANCE = 0.10
+# Pass-through and round trips: an amount sent on, or sent back, nearly whole. The two
+# amounts may differ by at most this share (fees, or a small cut kept back). Measured on
+# 2,000 random ordinary accounts from the demo seeder (docs/EVAL.md): at 10% some
+# detector fired on 14.8% of them, at 5% on 8.3%, at 2% on 3.3% but two real layering
+# and round-tripping cases were then missed. The largest gap in any case is 3.3%.
+PASS_THROUGH_TOLERANCE = 0.05
 # Rapid movement: funds in and out within short period
 RAPID_MOVEMENT_HOURS = 48
 # Layering: at least this many matched hops, each completed inside this window. Layered
@@ -312,8 +315,13 @@ class NetworkAnalysisAgent(BaseAgent):
 
     @tool("typology.round_tripping", args=lambda transactions: {"transactions": len(transactions)}, result=_detector_view)
     def _detect_round_tripping(self, transactions: list[dict]) -> dict:
-        """Round-tripping: money sent to a counterparty and received back from the same
-        counterparty, in a similar amount, inside the round-trip window."""
+        """Round-tripping: an amount sent to a counterparty and received back from the
+        same counterparty, nearly whole, inside the round-trip window.
+
+        Each return is matched to one earlier payment of a similar amount. Comparing a
+        counterparty's total inflow with its total outflow is not enough: on random
+        ordinary activity that test fired on about one account in six.
+        """
         evidence = []
 
         by_counterparty = defaultdict(list)
@@ -322,23 +330,33 @@ class NetworkAnalysisAgent(BaseAgent):
             by_counterparty[cp].append(txn)
 
         for cp, cp_txns in by_counterparty.items():
-            inbound = [t for t in cp_txns if t.get("direction") == "inbound"]
-            outbound = [t for t in cp_txns if t.get("direction") == "outbound"]
-            if not inbound or not outbound:
-                continue
-            # Only flows that fall inside the window of an opposite-direction flow count.
-            near_in = [t for t in inbound if any(
-                self._within_days(t.get("transaction_date", ""), o.get("transaction_date", ""), ROUND_TRIP_WINDOW_DAYS)
-                for o in outbound)]
-            near_out = [t for t in outbound if any(
-                self._within_days(t.get("transaction_date", ""), i.get("transaction_date", ""), ROUND_TRIP_WINDOW_DAYS)
-                for i in inbound)]
-            total_in = sum(t.get("amount", 0) for t in near_in)
-            total_out = sum(t.get("amount", 0) for t in near_out)
-            if total_out > 0 and 0.8 <= total_in / total_out <= 1.2:
+            ordered = sorted(cp_txns, key=lambda t: t.get("transaction_date", ""))
+            used: set[int] = set()
+            pairs = []
+            for i, sent in enumerate(ordered):
+                if sent.get("direction") != "outbound" or sent.get("amount", 0) <= 0:
+                    continue
+                for j in range(i + 1, len(ordered)):
+                    back = ordered[j]
+                    if j in used or back.get("direction") != "inbound":
+                        continue
+                    if back.get("currency") != sent.get("currency"):
+                        continue
+                    if abs(sent["amount"] - back.get("amount", 0)) / sent["amount"] >= PASS_THROUGH_TOLERANCE:
+                        continue
+                    if not self._within_days(sent.get("transaction_date", ""), back.get("transaction_date", ""),
+                                             ROUND_TRIP_WINDOW_DAYS):
+                        continue
+                    used.add(j)
+                    pairs.append((sent, back))
+                    break
+            if pairs:
+                total_out = sum(s.get("amount", 0) for s, _ in pairs)
+                total_in = sum(b.get("amount", 0) for _, b in pairs)
                 evidence.append({
                     "pattern": "round_tripping",
                     "counterparty": cp,
+                    "round_trips": len(pairs),
                     "sent": total_out,
                     "received": total_in,
                     "ratio": round(total_in / total_out, 2),
