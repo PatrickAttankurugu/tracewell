@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from backend.agents.base import BaseAgent
+from backend.agents.context import for_prompt, transaction_rows
 from backend.agents.prompts import RISK_ASSESSMENT_PROMPT
 from backend.services.tracing import mark_fallback, tool
 
@@ -30,34 +31,28 @@ class RiskAssessmentAgent(BaseAgent):
         customer_data: dict,
         alert_data: dict,
         network_findings: dict | None = None,
+        transactions: list[dict] | None = None,
     ) -> dict[str, Any]:
         """Synthesize all findings into a risk assessment."""
-        prompt = f"""Synthesize the following investigation findings into a comprehensive risk assessment:
+        prompt = f"""Score this investigation.
 
-CUSTOMER DATA:
-{json.dumps(customer_data, indent=2, default=str)}
+CUSTOMER: {for_prompt(customer_data)}
 
-ALERT DATA:
-{json.dumps(alert_data, indent=2, default=str)}
+ALERT: {for_prompt(alert_data)}
 
-RESEARCH AGENT FINDINGS:
-{json.dumps(research_findings, indent=2, default=str)}
+TRANSACTIONS ({len(transactions or [])}, oldest first):
+{json.dumps(transaction_rows(transactions), default=str, separators=(",", ":"))}
 
-DOCUMENT AGENT FINDINGS:
-{json.dumps(document_findings, indent=2, default=str)}
+RESEARCH AGENT (watchlist hits and their assessment): {for_prompt(research_findings)}
 
-REGULATORY AGENT FINDINGS:
-{json.dumps(regulatory_findings, indent=2, default=str)}
+DOCUMENT AGENT (KYC record checks): {for_prompt(document_findings)}
 
-NETWORK ANALYSIS FINDINGS:
-{json.dumps(network_findings or {}, indent=2, default=str)}
+REGULATORY AGENT: {for_prompt(regulatory_findings)}
 
-Calculate a risk score (0-100) and provide:
-1. Risk level classification
-2. Weighted risk factors with explainable reasoning
-3. Reasoning chain showing step-by-step how you reached the score
-4. Recommendation (auto_close, escalate, or sar_required)
-Provide your assessment as structured JSON."""
+NETWORK ANALYSIS AGENT (rule detectors and fund-flow narrative): {for_prompt(network_findings)}
+
+Give the risk score (0 to 100), the factors behind it with their evidence, the reasoning
+step by step, and the recommendation."""
 
         assessment = await self.query_llm_json(prompt)
 
@@ -174,16 +169,18 @@ Provide your assessment as structured JSON."""
         else:
             reasoning_chain.append(f"INFO: Due diligence level: {dd_level}")
 
-        # --- Network analysis factors (NEW) ---
+        # --- Network analysis factors ---
         if network_findings:
             typologies = network_findings.get("typologies_detected", [])
             network_contribution = network_findings.get("risk_score_contribution", 0)
+            uncapped = network_findings.get("risk_score_uncapped", network_contribution)
 
+            # The points shown for each typology are the points the network agent
+            # actually added (backend/agents/network.py TYPOLOGY_POINTS).
             for typology in typologies:
                 severity = typology.get("severity", "medium")
                 typology_name = typology.get("typology", "unknown")
-                severity_weights = {"critical": 25, "high": 15, "medium": 8}
-                weight = severity_weights.get(severity, 8)
+                weight = typology.get("score_points", 0)
 
                 risk_factors.append({
                     "factor": f"Network typology: {typology_name}",
@@ -194,6 +191,10 @@ Provide your assessment as structured JSON."""
                 })
                 reasoning_chain.append(
                     f"{severity.upper()}: Transaction typology '{typology_name}' detected (+{weight} points)"
+                )
+            if uncapped > network_contribution:
+                reasoning_chain.append(
+                    f"INFO: Typology points capped at {network_contribution} (uncapped total {uncapped})"
                 )
 
             score += network_contribution
@@ -249,7 +250,7 @@ Provide your assessment as structured JSON."""
             "risk_factors": risk_factors,
             "reasoning_chain": reasoning_chain,
             "recommendation": recommendation,
-            "confidence_score": min(0.95, 0.6 + len(risk_factors) * 0.05),
+
             "summary": f"Risk assessment completed with score {score}/100 ({level}). "
                        f"{len(risk_factors)} risk factors identified across "
                        f"{len(set(f['category'] for f in risk_factors))} categories. "

@@ -11,8 +11,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Tracewell - Compliance AI Dashboard",
-  description: "Autonomous compliance monitoring and investigation platform",
+  title: "Tracewell: multi-agent AML investigation demo",
+  description:
+    "Six agents on a fixed LangGraph state machine investigate an AML alert on synthetic data, with a deterministic fallback under every model call and a published agent eval.",
 };
 
 export default function RootLayout({

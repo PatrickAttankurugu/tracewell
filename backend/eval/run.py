@@ -12,7 +12,7 @@ import sys
 
 from backend.agents.llm import AnthropicProvider, GeminiProvider, ScriptedProvider
 from backend.config import settings
-from backend.eval.runner import run_eval, write_results
+from backend.eval.runner import EVAL_DIR, load_case_file, run_eval, write_results
 
 
 def _fmt(v, pct=False):
@@ -30,6 +30,8 @@ def main(argv=None) -> int:
     parser.add_argument("--max-cost-usd", type=float, default=None,
                         help="Stop before the next case if spend so far plus the costliest case so far would pass this")
     parser.add_argument("--cases", default=None, help="Comma-separated case ids, e.g. C01,C04")
+    parser.add_argument("--case-set", default="cases", choices=["cases", "heldout"],
+                        help="cases: the development set (default). heldout: the second set, backend/eval/heldout.json")
     parser.add_argument("--out", default=None, help="Result file name without .json (default: the mode)")
     parser.add_argument("--fail-agents", default="", help="scripted mode: agents to fail, e.g. RiskAssessmentAgent")
     args = parser.parse_args(argv)
@@ -53,7 +55,9 @@ def main(argv=None) -> int:
         provider = None
 
     case_ids = [c.strip() for c in args.cases.split(",")] if args.cases else None
-    result = asyncio.run(run_eval(provider, args.llm, case_ids, max_cost_usd=args.max_cost_usd))
+    case_file = load_case_file(EVAL_DIR / f"{args.case_set}.json")
+    result = asyncio.run(run_eval(provider, args.llm, case_ids, case_file=case_file,
+                                  max_cost_usd=args.max_cost_usd))
     path = write_results(result, args.out)
 
     s = result["summary"]

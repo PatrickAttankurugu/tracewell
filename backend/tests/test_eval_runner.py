@@ -145,14 +145,35 @@ def test_scripted_llm_records_tokens_cost_and_risk_fallback():
 
 
 def test_llm_score_drives_disposition_when_valid():
-    # A valid model score is used as-is: 90 on a clean case routes to a SAR draft.
+    # A valid model score is used as-is: 30 on a clean case sends it to a human.
     provider = ScriptedProvider(responses={
-        "RiskAssessmentAgent": json.dumps({"risk_score": 90, "risk_level": "critical", "risk_factors": []}),
-        "SARAgent": json.dumps({"narrative": "Draft for Ama Serwaa Boateng."}),
+        "RiskAssessmentAgent": json.dumps({"risk_score": 30, "risk_level": "medium", "risk_factors": []}),
     })
     case = _run(provider, "scripted", ["C01"])["cases"][0]
-    assert case["actual"]["disposition"] == "sar"
+    assert case["actual"]["disposition"] == "escalate"
+    assert case["actual"]["risk_score"] == 30
     assert not _step(case, "risk_assessment")["fallback"]
+
+
+def test_model_score_alone_cannot_draft_a_sar():
+    # 90 on a clean case: no typology, no sanctions hit, so nothing a SAR could rest on.
+    provider = ScriptedProvider(responses={
+        "RiskAssessmentAgent": json.dumps({"risk_score": 90, "risk_level": "critical", "risk_factors": []}),
+    })
+    case = _run(provider, "scripted", ["C01"])["cases"][0]
+    assert case["actual"]["disposition"] == "escalate"
+    assert not case["actual"]["sar_drafted"]
+
+
+def test_detected_typology_drafts_a_sar_whatever_the_model_scores():
+    # The model scores a structuring case at 5. The typology floor still drafts a SAR.
+    provider = ScriptedProvider(responses={
+        "RiskAssessmentAgent": json.dumps({"risk_score": 5, "risk_level": "low", "risk_factors": []}),
+        "SARAgent": json.dumps({"narrative": "Structuring draft."}),
+    })
+    case = _run(provider, "scripted", ["C02"])["cases"][0]
+    assert "typology:structuring" in case["actual"]["findings"]
+    assert case["actual"]["disposition"] == "sar"
     assert not _step(case, "sar_generation")["fallback"]
 
 
@@ -187,3 +208,25 @@ def test_budget_stops_a_paid_run_before_the_next_case():
     assert result["run"]["stopped_early"].startswith("budget")
     full = asyncio.run(run_eval(ScriptedProvider(), "scripted", ["C01", "C02"], max_cost_usd=100))
     assert len(full["cases"]) == 2 and full["run"]["stopped_early"] is None
+
+
+def test_template_sar_cites_transactions_and_typology():
+    """The rule-path SAR used to see only the risk score. It now names the typology and
+    lists the transactions, so a reader can see what happened and for how much."""
+    case = _run(None, "fallback", ["C12"])["cases"][0]
+    narrative = case["actual"]["sar_narrative"]
+    assert case["actual"]["sar_drafted"]
+    assert "Transactions reviewed" in narrative and "(KP)" in narrative
+    assert "high_risk_jurisdiction" in narrative
+
+
+def test_prompts_carry_transactions_not_the_graph_dump():
+    from backend.agents.context import for_prompt, transaction_rows
+
+    findings = {"graph": {"nodes": [1, 2]}, "applicable_regulations_source": ["x"], "kept": {"timestamp": "t", "a": 1}}
+    assert for_prompt(findings) == '{"kept":{"a":1}}'
+    rows = transaction_rows([{"transaction_date": "2026-12-02T10:00:00+00:00", "amount": 5, "direction": "inbound",
+                              "currency": "USD", "counterparty_name": "B"},
+                             {"transaction_date": "2026-12-01T10:00:00+00:00", "amount": 9, "direction": "outbound",
+                              "currency": "USD", "counterparty_name": "A"}])
+    assert [r["counterparty"] for r in rows] == ["A", "B"] and rows[0]["date"] == "2026-12-01T10:00"

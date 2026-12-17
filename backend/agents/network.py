@@ -9,14 +9,44 @@ from backend.services.tracing import tool
 
 logger = logging.getLogger(__name__)
 
-# Structuring threshold: transactions just under reporting limits
+# Reporting thresholds per currency. A currency with no entry is not checked for
+# structuring: applying the USD figure to every other currency would be wrong.
 STRUCTURING_THRESHOLD_NGN = 5_000_000  # NGN 5M reporting threshold
 STRUCTURING_THRESHOLD_USD = 10_000     # USD 10K BSA threshold
+REPORTING_THRESHOLDS = {"NGN": STRUCTURING_THRESHOLD_NGN, "USD": STRUCTURING_THRESHOLD_USD}
 STRUCTURING_WINDOW_DAYS = 3
 STRUCTURING_MIN_COUNT = 3
 
+# Pass-through and round trips: an amount sent on, or sent back, nearly whole. The two
+# amounts may differ by at most this share (fees, or a small cut kept back). Measured on
+# 2,000 random ordinary accounts from the demo seeder (docs/EVAL.md): at 10% some
+# detector fired on 14.8% of them, at 5% on 8.3%, at 2% on 3.3% but two real layering
+# and round-tripping cases were then missed. The largest gap in any case is 3.3%.
+PASS_THROUGH_TOLERANCE = 0.05
 # Rapid movement: funds in and out within short period
 RAPID_MOVEMENT_HOURS = 48
+# Layering: at least this many matched hops, each completed inside this window. Layered
+# funds can rest for days between hops, so the window is ten days; what separates a hop
+# from ordinary trade is that the amount passes on nearly whole.
+LAYERING_HOP_HOURS = 240
+LAYERING_MIN_HOPS = 2
+
+# Funnel account: many senders in a short window, then one sweep out.
+FUNNEL_MIN_SENDERS = 8
+FUNNEL_WINDOW_DAYS = 7
+FUNNEL_SWEEP_DAYS = 3
+FUNNEL_SWEEP_SHARE = 0.8
+
+# Points each detected typology adds to the rule-based risk score (capped in total).
+# The risk scorer reads these, so the explanation it prints matches the arithmetic.
+TYPOLOGY_POINTS = {
+    "structuring": 25, "layering": 30, "rapid_movement": 20, "round_tripping": 25,
+    "funnel_account": 25, "velocity_anomaly": 15, "high_risk_jurisdiction": 20,
+}
+NETWORK_POINTS_CAP = 60
+
+# Transactions listed in an LLM prompt. More than this is summarised by the detectors.
+MAX_PROMPT_TRANSACTIONS = 60
 
 # Round-tripping: funds returning to origin
 ROUND_TRIP_WINDOW_DAYS = 30
@@ -49,40 +79,22 @@ class NetworkAnalysisAgent(BaseAgent):
             # Build transaction graph
             graph_data = self._build_graph(customer_data, transactions)
 
-            # Detect typologies
-            structuring = self._detect_structuring(transactions)
-            if structuring["detected"]:
-                typologies.append(structuring)
-                risk_score_contribution += 25
+            for result in (
+                self._detect_structuring(transactions),
+                self._detect_layering(transactions, graph_data),
+                self._detect_rapid_movement(transactions),
+                self._detect_round_tripping(transactions),
+                self._detect_funnel_account(transactions),
+                self._detect_velocity_anomaly(transactions),
+                self._detect_high_risk_jurisdictions(transactions),
+            ):
+                if result["detected"]:
+                    result["score_points"] = TYPOLOGY_POINTS[result["typology"]]
+                    typologies.append(result)
+                    risk_score_contribution += result["score_points"]
 
-            layering = self._detect_layering(transactions, graph_data)
-            if layering["detected"]:
-                typologies.append(layering)
-                risk_score_contribution += 30
-
-            rapid_movement = self._detect_rapid_movement(transactions)
-            if rapid_movement["detected"]:
-                typologies.append(rapid_movement)
-                risk_score_contribution += 20
-
-            round_tripping = self._detect_round_tripping(transactions)
-            if round_tripping["detected"]:
-                typologies.append(round_tripping)
-                risk_score_contribution += 25
-
-            velocity = self._detect_velocity_anomaly(transactions)
-            if velocity["detected"]:
-                typologies.append(velocity)
-                risk_score_contribution += 15
-
-            high_risk_jurisdictions = self._detect_high_risk_jurisdictions(transactions)
-            if high_risk_jurisdictions["detected"]:
-                typologies.append(high_risk_jurisdictions)
-                risk_score_contribution += 20
-
-        # Cap contribution
-        risk_score_contribution = min(risk_score_contribution, 60)
-
+        uncapped = risk_score_contribution
+        risk_score_contribution = min(risk_score_contribution, NETWORK_POINTS_CAP)
         # Use LLM for deeper analysis if available
         llm_analysis = {}
         if transactions:
@@ -97,8 +109,8 @@ class NetworkAnalysisAgent(BaseAgent):
             "graph": graph_data,
             "network_stats": self._compute_network_stats(transactions, graph_data),
             "risk_score_contribution": risk_score_contribution,
+            "risk_score_uncapped": uncapped,
             "llm_analysis": llm_analysis,
-            "confidence_score": min(0.9, 0.5 + len(typologies) * 0.1),
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -163,39 +175,47 @@ class NetworkAnalysisAgent(BaseAgent):
 
     @tool("typology.structuring", args=lambda transactions: {"transactions": len(transactions)}, result=_detector_view)
     def _detect_structuring(self, transactions: list[dict]) -> dict:
-        """Detect structuring: multiple transactions just below reporting threshold."""
+        """Structuring: one party splitting an amount into several transactions just
+        below a reporting threshold.
+
+        Sub-threshold transactions only count together when they share a direction, a
+        currency and a party: cash (which has no counterparty) or the same named
+        counterparty. Three different buyers each paying a dealer 9,000 once is ordinary
+        trade, not one party splitting an amount.
+        """
         evidence = []
-
-        # Group transactions by date windows
-        sorted_txns = sorted(transactions, key=lambda t: t.get("transaction_date", ""))
-
-        for i, txn in enumerate(sorted_txns):
+        groups: dict[tuple, list[dict]] = defaultdict(list)
+        for txn in transactions:
             amount = txn.get("amount", 0)
             currency = txn.get("currency", "NGN")
-            threshold = STRUCTURING_THRESHOLD_NGN if currency == "NGN" else STRUCTURING_THRESHOLD_USD
+            threshold = REPORTING_THRESHOLDS.get(currency)
+            if threshold is None or not (0.6 * threshold <= amount < threshold):
+                continue
+            is_cash = "cash" in (txn.get("transaction_type") or "").lower()
+            party = "cash" if is_cash else (txn.get("counterparty_name") or txn.get("counterparty_id") or "unknown")
+            groups[(txn.get("direction"), currency, party)].append(txn)
 
-            # Check if amount is 60-99% of threshold (structuring pattern)
-            if 0.6 * threshold <= amount < threshold:
-                # Look for nearby transactions in window
-                txn_date = txn.get("transaction_date", "")
-                nearby = [
-                    t for t in sorted_txns
-                    if t != txn
-                    and 0.6 * threshold <= t.get("amount", 0) < threshold
-                    and self._within_days(txn_date, t.get("transaction_date", ""), STRUCTURING_WINDOW_DAYS)
-                ]
-                if len(nearby) >= STRUCTURING_MIN_COUNT - 1:
-                    total = amount + sum(t.get("amount", 0) for t in nearby)
+        for (direction, currency, party), group in groups.items():
+            group.sort(key=lambda t: t.get("transaction_date", ""))
+            for anchor in group:
+                window = [t for t in group
+                          if self._within_days(anchor.get("transaction_date", ""),
+                                               t.get("transaction_date", ""), STRUCTURING_WINDOW_DAYS)]
+                if len(window) >= STRUCTURING_MIN_COUNT:
                     evidence.append({
                         "pattern": "structuring",
-                        "transaction_count": len(nearby) + 1,
-                        "total_amount": total,
-                        "threshold": threshold,
+                        "transaction_count": len(window),
+                        "total_amount": sum(t.get("amount", 0) for t in window),
+                        "threshold": REPORTING_THRESHOLDS[currency],
                         "currency": currency,
-                        "date_range": f"{txn_date} +{STRUCTURING_WINDOW_DAYS} days",
-                        "amounts": [amount] + [t.get("amount", 0) for t in nearby],
+                        "direction": direction,
+                        "party": party,
+                        "window_days": STRUCTURING_WINDOW_DAYS,
+                        "amounts": [t.get("amount", 0) for t in window],
                     })
-                    break  # One finding is enough
+                    break
+            if evidence:
+                break  # One finding is enough
 
         return {
             "typology": "structuring",
@@ -206,97 +226,84 @@ class NetworkAnalysisAgent(BaseAgent):
             "regulatory_reference": "FATF Recommendation 20; CBN AML/CFT Reg Section 3.1.4; BSA 31 CFR 1010.311",
         }
 
+    def _pass_through_pairs(self, transactions: list[dict], hours: int) -> list[dict]:
+        """Inbound amounts sent on to a different counterparty, nearly whole, within
+        ``hours``. Each outbound is used for at most one inbound."""
+        ordered = sorted(transactions, key=lambda t: t.get("transaction_date", ""))
+        used: set[int] = set()
+        pairs = []
+        for i, txn in enumerate(ordered):
+            if txn.get("direction") != "inbound":
+                continue
+            amount_in = txn.get("amount", 0)
+            if amount_in <= 0:
+                continue
+            for j in range(i + 1, len(ordered)):
+                other = ordered[j]
+                if j in used or other.get("direction") != "outbound":
+                    continue
+                if other.get("currency") != txn.get("currency"):
+                    continue
+                if (other.get("counterparty_name") or "") == (txn.get("counterparty_name") or ""):
+                    continue  # back to the sender is round-tripping, not a hop
+                if abs(amount_in - other.get("amount", 0)) / amount_in >= PASS_THROUGH_TOLERANCE:
+                    continue
+                if not self._within_hours(txn.get("transaction_date", ""), other.get("transaction_date", ""), hours):
+                    continue
+                used.add(j)
+                pairs.append({
+                    "inbound_amount": amount_in,
+                    "outbound_amount": other.get("amount", 0),
+                    "currency": txn.get("currency"),
+                    "inbound_date": txn.get("transaction_date", ""),
+                    "outbound_date": other.get("transaction_date", ""),
+                    "counterparty_in": txn.get("counterparty_name", ""),
+                    "counterparty_out": other.get("counterparty_name", ""),
+                    "country_in": txn.get("counterparty_country", ""),
+                    "country_out": other.get("counterparty_country", ""),
+                })
+                break
+        return pairs
+
     @tool("typology.layering", args=lambda transactions, graph: {"transactions": len(transactions)}, result=_detector_view)
     def _detect_layering(self, transactions: list[dict], graph: dict) -> dict:
-        """Detect layering: complex chain of transactions to obscure fund origin."""
+        """Layering: funds moved on through unrelated parties to hide their origin.
+
+        Requires at least two matched hops (an inbound sent on, nearly whole, to a
+        different counterparty within the layering window) that between them involve at
+        least four distinct counterparties or three countries. Counting countries, or
+        comparing a quarter's total inflow with its total outflow, is not enough: every
+        importer and exporter would match.
+        """
         evidence = []
-
-        # Count unique counterparties
-        unique_counterparties = set()
-        for txn in transactions:
-            cp = txn.get("counterparty_name") or txn.get("counterparty_id", "")
-            if cp:
-                unique_counterparties.add(cp)
-
-        # High ratio of counterparties to transactions suggests layering
-        txn_count = len(transactions)
-        cp_count = len(unique_counterparties)
-
-        # Check for multi-hop patterns: money in from A, out to B, in from C pattern
-        inbound = [t for t in transactions if t.get("direction") == "inbound"]
-        outbound = [t for t in transactions if t.get("direction") == "outbound"]
-
-        if len(inbound) >= 2 and len(outbound) >= 2 and cp_count >= 4:
-            # Check if inbound and outbound amounts are roughly matched
-            total_in = sum(t.get("amount", 0) for t in inbound)
-            total_out = sum(t.get("amount", 0) for t in outbound)
-
-            if total_out > 0 and 0.7 <= total_in / total_out <= 1.3:
+        pairs = self._pass_through_pairs(transactions, LAYERING_HOP_HOURS)
+        if len(pairs) >= LAYERING_MIN_HOPS:
+            parties = {p["counterparty_in"] for p in pairs} | {p["counterparty_out"] for p in pairs}
+            countries = {c for p in pairs for c in (p["country_in"], p["country_out"]) if c}
+            if len(parties) >= 4 or len(countries) >= 3:
                 evidence.append({
                     "pattern": "layering",
-                    "unique_counterparties": cp_count,
-                    "inbound_count": len(inbound),
-                    "outbound_count": len(outbound),
-                    "total_inbound": total_in,
-                    "total_outbound": total_out,
-                    "flow_ratio": round(total_in / total_out, 2),
+                    "hops": len(pairs),
+                    "unique_counterparties": len(parties),
+                    "countries_involved": sorted(countries),
+                    "hop_window_hours": LAYERING_HOP_HOURS,
+                    "pairs": pairs[:5],
                 })
-
-        # Check for international layering
-        countries = set()
-        for txn in transactions:
-            country = txn.get("counterparty_country", "")
-            if country:
-                countries.add(country)
-        if len(countries) >= 3:
-            evidence.append({
-                "pattern": "international_layering",
-                "countries_involved": list(countries),
-                "country_count": len(countries),
-            })
 
         return {
             "typology": "layering",
             "detected": len(evidence) > 0,
             "severity": "critical",
-            "description": "Complex transaction chains across multiple counterparties/jurisdictions to obscure fund origins",
+            "description": "Funds received and sent on through unrelated counterparties or jurisdictions to obscure their origin",
             "evidence": evidence,
             "regulatory_reference": "FATF Recommendation 1, 10; EU 6AMLD Article 3(1); CBN AML/CFT Reg Section 5.2",
         }
 
     @tool("typology.rapid_movement", args=lambda transactions: {"transactions": len(transactions)}, result=_detector_view)
     def _detect_rapid_movement(self, transactions: list[dict]) -> dict:
-        """Detect rapid movement: funds in and out within short period."""
-        evidence = []
-        sorted_txns = sorted(transactions, key=lambda t: t.get("transaction_date", ""))
-
-        for i, txn in enumerate(sorted_txns):
-            if txn.get("direction") != "inbound":
-                continue
-            inbound_date = txn.get("transaction_date", "")
-            inbound_amount = txn.get("amount", 0)
-
-            # Look for quick outbound
-            for j in range(i + 1, len(sorted_txns)):
-                other = sorted_txns[j]
-                if other.get("direction") != "outbound":
-                    continue
-                outbound_amount = other.get("amount", 0)
-                if abs(inbound_amount - outbound_amount) / max(inbound_amount, 1) < 0.15:
-                    if self._within_hours(inbound_date, other.get("transaction_date", ""), RAPID_MOVEMENT_HOURS):
-                        evidence.append({
-                            "pattern": "rapid_movement",
-                            "inbound_amount": inbound_amount,
-                            "outbound_amount": outbound_amount,
-                            "inbound_date": inbound_date,
-                            "outbound_date": other.get("transaction_date", ""),
-                            "counterparty_in": txn.get("counterparty_name", ""),
-                            "counterparty_out": other.get("counterparty_name", ""),
-                        })
-                        break
-            if len(evidence) >= 3:
-                break
-
+        """Rapid movement: an inbound amount sent on, nearly whole, within 48 hours."""
+        evidence = [{"pattern": "rapid_movement", **p}
+                    for p in self._pass_through_pairs(transactions, RAPID_MOVEMENT_HOURS)[:3]]
         return {
             "typology": "rapid_movement",
             "detected": len(evidence) > 0,
@@ -308,31 +315,53 @@ class NetworkAnalysisAgent(BaseAgent):
 
     @tool("typology.round_tripping", args=lambda transactions: {"transactions": len(transactions)}, result=_detector_view)
     def _detect_round_tripping(self, transactions: list[dict]) -> dict:
-        """Detect round-tripping: funds returning to origin through intermediaries."""
+        """Round-tripping: an amount sent to a counterparty and received back from the
+        same counterparty, nearly whole, inside the round-trip window.
+
+        Each return is matched to one earlier payment of a similar amount. Comparing a
+        counterparty's total inflow with its total outflow is not enough: on random
+        ordinary activity that test fired on about one account in six.
+        """
         evidence = []
 
-        # Group by counterparty
         by_counterparty = defaultdict(list)
         for txn in transactions:
             cp = txn.get("counterparty_name") or txn.get("counterparty_id", "unknown")
             by_counterparty[cp].append(txn)
 
         for cp, cp_txns in by_counterparty.items():
-            inbound = [t for t in cp_txns if t.get("direction") == "inbound"]
-            outbound = [t for t in cp_txns if t.get("direction") == "outbound"]
-
-            if inbound and outbound:
-                total_in = sum(t.get("amount", 0) for t in inbound)
-                total_out = sum(t.get("amount", 0) for t in outbound)
-
-                if total_out > 0 and 0.8 <= total_in / total_out <= 1.2:
-                    evidence.append({
-                        "pattern": "round_tripping",
-                        "counterparty": cp,
-                        "sent": total_out,
-                        "received": total_in,
-                        "ratio": round(total_in / total_out, 2),
-                    })
+            ordered = sorted(cp_txns, key=lambda t: t.get("transaction_date", ""))
+            used: set[int] = set()
+            pairs = []
+            for i, sent in enumerate(ordered):
+                if sent.get("direction") != "outbound" or sent.get("amount", 0) <= 0:
+                    continue
+                for j in range(i + 1, len(ordered)):
+                    back = ordered[j]
+                    if j in used or back.get("direction") != "inbound":
+                        continue
+                    if back.get("currency") != sent.get("currency"):
+                        continue
+                    if abs(sent["amount"] - back.get("amount", 0)) / sent["amount"] >= PASS_THROUGH_TOLERANCE:
+                        continue
+                    if not self._within_days(sent.get("transaction_date", ""), back.get("transaction_date", ""),
+                                             ROUND_TRIP_WINDOW_DAYS):
+                        continue
+                    used.add(j)
+                    pairs.append((sent, back))
+                    break
+            if pairs:
+                total_out = sum(s.get("amount", 0) for s, _ in pairs)
+                total_in = sum(b.get("amount", 0) for _, b in pairs)
+                evidence.append({
+                    "pattern": "round_tripping",
+                    "counterparty": cp,
+                    "round_trips": len(pairs),
+                    "sent": total_out,
+                    "received": total_in,
+                    "ratio": round(total_in / total_out, 2),
+                    "window_days": ROUND_TRIP_WINDOW_DAYS,
+                })
 
         return {
             "typology": "round_tripping",
@@ -343,6 +372,66 @@ class NetworkAnalysisAgent(BaseAgent):
             "regulatory_reference": "FATF Recommendation 20; FinCEN Advisory FIN-2014-A005",
         }
 
+    @tool("typology.funnel_account", args=lambda transactions: {"transactions": len(transactions)}, result=_detector_view)
+    def _detect_funnel_account(self, transactions: list[dict]) -> dict:
+        """Funnel account: credits from many different senders in a few days, then one
+        outbound transfer that removes most of the total to a different country.
+
+        FinCEN's description of a funnel account has funds collected in one geographic
+        area and withdrawn in another. Without that condition a market trader who takes
+        twenty customer payments and then pays a local wholesaler looks the same. Where
+        the currency has a reporting threshold, the sweep must also reach it.
+        """
+        evidence = []
+        inbound = sorted((t for t in transactions if t.get("direction") == "inbound"),
+                         key=lambda t: t.get("transaction_date", ""))
+        outbound = [t for t in transactions if t.get("direction") == "outbound"]
+        for anchor in inbound:
+            window = [t for t in inbound
+                      if t.get("transaction_date", "") >= anchor.get("transaction_date", "")
+                      and self._within_days(anchor.get("transaction_date", ""), t.get("transaction_date", ""),
+                                            FUNNEL_WINDOW_DAYS)]
+            senders = {t.get("counterparty_name") for t in window if t.get("counterparty_name")}
+            if len(senders) < FUNNEL_MIN_SENDERS:
+                continue
+            total_in = sum(t.get("amount", 0) for t in window)
+            last_in = max(t.get("transaction_date", "") for t in window)
+            for out in outbound:
+                if out.get("transaction_date", "") < anchor.get("transaction_date", ""):
+                    continue
+                if not self._within_days(last_in, out.get("transaction_date", ""), FUNNEL_SWEEP_DAYS):
+                    continue
+                sender_countries = {(t.get("counterparty_country") or "").upper() for t in window}
+                out_country = (out.get("counterparty_country") or "").upper()
+                if not out_country or out_country in sender_countries:
+                    continue
+                threshold = REPORTING_THRESHOLDS.get(out.get("currency"))
+                if threshold is not None and out.get("amount", 0) < threshold:
+                    continue
+                if total_in > 0 and out.get("amount", 0) >= FUNNEL_SWEEP_SHARE * total_in:
+                    evidence.append({
+                        "pattern": "funnel_account",
+                        "senders": len(senders),
+                        "inbound_count": len(window),
+                        "total_inbound": total_in,
+                        "window_days": FUNNEL_WINDOW_DAYS,
+                        "outbound_amount": out.get("amount", 0),
+                        "outbound_counterparty": out.get("counterparty_name", ""),
+                        "outbound_country": out.get("counterparty_country", ""),
+                        "outbound_date": out.get("transaction_date", ""),
+                    })
+                    break
+            if evidence:
+                break
+
+        return {
+            "typology": "funnel_account",
+            "detected": len(evidence) > 0,
+            "severity": "high",
+            "description": "Credits from many unrelated senders consolidated into one outbound transfer",
+            "evidence": evidence,
+            "regulatory_reference": "FATF Recommendation 20; FinCEN Advisory FIN-2014-A005",
+        }
     @tool("typology.velocity_anomaly", args=lambda transactions: {"transactions": len(transactions)}, result=_detector_view)
     def _detect_velocity_anomaly(self, transactions: list[dict]) -> dict:
         """Detect unusual transaction velocity."""
@@ -441,18 +530,29 @@ class NetworkAnalysisAgent(BaseAgent):
     ) -> dict:
         """Use LLM for deeper narrative analysis of network patterns."""
         import json
-        prompt = f"""Analyze this transaction network for financial crime patterns:
 
-CUSTOMER: {customer_data.get('name')} ({customer_data.get('customer_type')})
-JURISDICTION: {customer_data.get('jurisdiction')}
+        rows = [
+            {"date": (x.get("transaction_date") or "")[:16], "direction": x.get("direction"),
+             "amount": x.get("amount"), "currency": x.get("currency"), "type": x.get("transaction_type"),
+             "counterparty": x.get("counterparty_name"), "country": x.get("counterparty_country")}
+            for x in sorted(transactions, key=lambda x: x.get("transaction_date", ""))[:MAX_PROMPT_TRANSACTIONS]
+        ]
+        detected = [{"typology": t["typology"], "evidence": t.get("evidence", [])} for t in typologies]
+        prompt = f"""Describe the fund flows on this account. Use only the transactions and detector results below.
 
-TRANSACTION SUMMARY: {len(transactions)} transactions
-DETECTED TYPOLOGIES: {json.dumps([t['typology'] for t in typologies])}
+CUSTOMER: {customer_data.get('name')} ({customer_data.get('customer_type')}), jurisdiction {customer_data.get('jurisdiction')}
+ALERT: {json.dumps(alert_data.get('raw_data', {}), default=str)}
 
-Provide a brief narrative analysis of the network patterns observed.
-Focus on: fund flow patterns, counterparty relationships, and risk indicators.
-Respond as JSON with fields: narrative, key_findings (list), risk_indicators (list)."""
+TRANSACTIONS ({len(transactions)} in total, oldest first{', first ' + str(MAX_PROMPT_TRANSACTIONS) + ' shown' if len(transactions) > MAX_PROMPT_TRANSACTIONS else ''}):
+{json.dumps(rows, default=str)}
 
+RULE DETECTOR RESULTS:
+{json.dumps(detected, default=str)}
+
+Say whether each detected typology is supported by the transactions, and whether an ordinary
+business or personal explanation fits them. Do not state anything the data above does not show.
+Respond as JSON with fields: narrative, key_findings (list), risk_indicators (list),
+plausible_legitimate_explanation (string, empty if none)."""
         return await self.query_llm_json(prompt)
 
     def _within_days(self, date1: str, date2: str, days: int) -> bool:
@@ -461,7 +561,7 @@ Respond as JSON with fields: narrative, key_findings (list), risk_indicators (li
             d1 = datetime.fromisoformat(date1.replace("Z", "+00:00")) if date1 else None
             d2 = datetime.fromisoformat(date2.replace("Z", "+00:00")) if date2 else None
             if d1 and d2:
-                return abs((d1 - d2).days) <= days
+                return abs((d1 - d2).total_seconds()) <= days * 86400
         except (ValueError, TypeError):
             pass
         return False

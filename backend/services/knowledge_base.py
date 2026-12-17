@@ -112,58 +112,30 @@ class KnowledgeBase:
         result=lambda r: {"count": len(r), "ids": [x.get("id") or x.get("number") or x.get("title") for x in r]},
     )
     def get_regulations(self, jurisdiction: str, alert_type: str) -> list[dict]:
-        """Get applicable regulations for a jurisdiction and alert type.
+        """Regulations for a jurisdiction: the FATF baseline plus that jurisdiction's own.
 
-        Now supports multi-jurisdiction: NG (Nigeria), US, EU, GB, and FATF global baseline.
+        ``alert_type`` is recorded in the trace and does not filter the result. An
+        earlier version had a filter on it in which every branch appended the
+        regulation, so it never filtered anything; it is removed and this says so.
+        Jurisdictions with no file here (Ghana, Kenya, South Africa and others) get the
+        FATF baseline only.
         """
         regs = []
 
-        # Always include FATF (global baseline)
         fatf = self._load_json("regulations/fatf_recommendations.json")
         regs.extend(fatf.get("key_recommendations", []))
 
         jurisdiction_upper = jurisdiction.upper() if jurisdiction else ""
 
-        # Nigerian regulations
         if jurisdiction_upper in ("NG", "NGA", "NIGERIA", ""):
-            cbn = self._load_json("regulations/cbn_aml_cft.json")
-            for reg in cbn.get("regulations", []):
-                if alert_type == "transaction_monitoring" and reg.get("category") in (
-                    "reporting", "due_diligence", "wire_transfer"
-                ):
-                    regs.append(reg)
-                elif alert_type == "onboarding_screening" and reg.get("category") in (
-                    "due_diligence", "record_keeping"
-                ):
-                    regs.append(reg)
-                else:
-                    regs.append(reg)
+            regs.extend(self._load_json("regulations/cbn_aml_cft.json").get("regulations", []))
+            regs.extend(self._load_json("regulations/nigerian_compliance.json").get("laws", []))
 
-            ng_compliance = self._load_json("regulations/nigerian_compliance.json")
-            regs.extend(ng_compliance.get("laws", []))
-
-        # EU regulations (6AMLD + AMLA)
         if jurisdiction_upper in ("EU", "DE", "FR", "IT", "ES", "NL", "BE", "AT", "IE", "PT", ""):
-            eu = self._load_json("regulations/eu_amld.json")
-            for reg in eu.get("regulations", []):
-                if alert_type == "transaction_monitoring" and reg.get("category") in (
-                    "reporting", "due_diligence", "criminal_liability"
-                ):
-                    regs.append(reg)
-                else:
-                    regs.append(reg)
+            regs.extend(self._load_json("regulations/eu_amld.json").get("regulations", []))
 
-        # US regulations (BSA/FinCEN)
         if jurisdiction_upper in ("US", "USA", ""):
-            bsa = self._load_json("regulations/fincen_bsa.json")
-            for reg in bsa.get("regulations", []):
-                if alert_type == "transaction_monitoring" and reg.get("category") in (
-                    "reporting", "due_diligence", "wire_transfer"
-                ):
-                    regs.append(reg)
-                else:
-                    regs.append(reg)
-
+            regs.extend(self._load_json("regulations/fincen_bsa.json").get("regulations", []))
         return regs
 
     @tool(

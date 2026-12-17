@@ -183,10 +183,10 @@ export default function DashboardPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">
-            Command Center
+            Dashboard
           </h1>
           <p className="text-sm text-gray-500 mt-0.5">
-            Real-time compliance monitoring & investigation overview
+            Alerts, investigations and SAR drafts on the synthetic demo data
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -220,10 +220,10 @@ export default function DashboardPage() {
         </div>
         <div className="flex-1">
           <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-            New here? Watch the AI investigate in real time.
+            Start here: run one investigation, then read how the system scores.
           </p>
           <p className="text-xs text-gray-600 dark:text-gray-400">
-            Open any investigation and hit <span className="font-medium">Run Investigation</span> to see 6 specialised agents work a case live.
+            Open any investigation and press <span className="font-medium">Run Investigation</span> to watch six agents work the case step by step. The Agent Eval page shows the pass rate, the failures, and the cost per case.
           </p>
         </div>
         <span className="text-sm font-medium text-blue-600 group-hover:translate-x-0.5 transition-transform">
@@ -381,7 +381,7 @@ export default function DashboardPage() {
         <div className="divide-y divide-gray-100">
           {activity.length === 0 ? (
             <div className="px-6 py-8 text-center text-gray-500 text-sm">
-              No recent activity. Click &quot;Load Demo Data&quot; to get started.
+              No recent activity yet. Run an investigation to see it here.
             </div>
           ) : (
             activity.slice(0, 10).map((log) => (

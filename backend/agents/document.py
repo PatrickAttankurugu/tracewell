@@ -1,9 +1,9 @@
-import json
 import logging
 from datetime import datetime, timezone
 from typing import Any
 
 from backend.agents.base import BaseAgent
+from backend.agents.context import for_prompt
 from backend.agents.prompts import DOCUMENT_AGENT_PROMPT
 from backend.services.tracing import tool
 
@@ -18,28 +18,23 @@ class DocumentAgent(BaseAgent):
         """Analyze KYC documents for a customer."""
         kyc_data = customer_data.get("kyc_data", {})
 
-        prompt = f"""Analyze the following KYC data for document verification and anomaly detection:
+        # The rule checks run first so the model reviews them with the record.
+        local_checks = self._run_consistency_checks(customer_data, kyc_data)
 
-CUSTOMER DATA:
-{json.dumps(customer_data, indent=2, default=str)}
+        prompt = f"""Review this customer's KYC record. Today is {datetime.now(timezone.utc).date().isoformat()}.
 
-KYC DOCUMENTS/DATA:
-{json.dumps(kyc_data, indent=2, default=str)}
+CUSTOMER: {for_prompt({k: v for k, v in customer_data.items() if k != "kyc_data"})}
 
-ALERT CONTEXT:
-{json.dumps(alert_data, indent=2, default=str)}
+KYC RECORD (structured fields, no document images): {for_prompt(kyc_data)}
 
-Perform document analysis:
-1. Check data consistency across all provided fields
-2. Identify any anomalies or red flags
-3. Note missing required documents
-4. Assess overall document authenticity
-Provide your findings as structured JSON."""
+RULE CHECKS ALREADY RUN: {for_prompt({"checks": local_checks})}
+
+ALERT: {for_prompt(alert_data)}
+
+Check the fields against each other, note anything inconsistent, expired or missing, and say what a person should request."""
 
         findings = await self.query_llm_json(prompt)
 
-        # Add local consistency checks
-        local_checks = self._run_consistency_checks(customer_data, kyc_data)
         findings["local_consistency_checks"] = local_checks
         findings["agent"] = "document_analysis"
         findings["timestamp"] = datetime.now(timezone.utc).isoformat()

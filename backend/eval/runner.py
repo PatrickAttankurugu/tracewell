@@ -40,9 +40,22 @@ LLM_AGENT_STEPS = {
 DECISION_TO_DISPOSITION = {"high": "sar", "critical": "sar", "medium": "escalate", "low": "auto_close"}
 TYPOLOGY_CLASSES = [
     "structuring", "layering", "round_tripping", "rapid_movement",
-    "velocity_anomaly", "high_risk_jurisdiction",
+    "velocity_anomaly", "high_risk_jurisdiction", "funnel_account",
 ]
 
+
+# What each case set can and cannot claim. Shown beside every run of that set.
+CASE_SET_NOTES = {
+    "tracewell-heldout-v1": (
+        "First case set (C01 to C16). It was used to find and fix defects, so every run "
+        "on it is a development-set number."
+    ),
+    "tracewell-heldout-v2": (
+        "Second case set (H01 to H14), written before the 17 Dec 2026 fixes. Only its "
+        "first run (heldout-fallback-before-fixes) is a held-out number. The fixes were "
+        "made with its failures in view, so later runs on it are development-set numbers."
+    ),
+}
 
 # ---------------------------------------------------------------- case loading
 
@@ -391,6 +404,7 @@ async def run_eval(provider: LLMProvider | None, mode: str, case_ids: list[str] 
             "provider": getattr(provider, "name", None) or "none",
             "model": getattr(provider, "model", None),
             "case_set": case_file.get("name"),
+            "case_set_note": CASE_SET_NOTES.get(case_file.get("name"), ""),
             "started_at": started.isoformat(),
             "git_sha": _git_sha(),
             "max_cost_usd": max_cost_usd,

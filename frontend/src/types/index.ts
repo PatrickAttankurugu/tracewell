@@ -139,6 +139,7 @@ export interface EvalSummary {
 }
 
 export interface EvalRunInfo {
+  case_set_note?: string;
   mode: string;
   provider: string;
   model: string | null;

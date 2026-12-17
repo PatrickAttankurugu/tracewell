@@ -96,27 +96,81 @@ traces showed four defects:
 After the fixes the same path passes 11 of 16. Both runs are kept in
 `backend/eval/results/` (`baseline-before-fixes.json`, `fallback.json`).
 
-**Caveat.** These cases were used to find the defects, so the 11 of 16 is now a
-development-set number, not a held-out one. The next step is a second case set written
-by someone else and run once.
+**Caveat.** These cases were used to find the defects, so the 11 of 16 is a
+development-set number, not a held-out one.
 
-## Claude run (16 Dec 2026)
+## First Claude run (16 Dec 2026)
 
 `claude-sonnet-5-5` at effort medium passed 13 of 16 cases (SAR recall 100%, false SAR
 rate 22.2%, no fallbacks), at $0.135 and 50 s per investigation on average, $2.16 for the
-run (`backend/eval/results/anthropic.json`). The model's scores fixed the four typology
-escalations listed below; the two PEP cases (C06, C07) went to a SAR draft where a human
-review is expected. The caveat above applies: this is a development-set number.
+run (`backend/eval/results/anthropic-2026-12-16-before-fixes.json`). The two PEP cases
+(C06, C07) went to a SAR draft where a human review is expected, and C14 (an importer
+labelled as layering) failed on every configuration.
 
-## Remaining failures, left as found
+## The second case set (17 Dec 2026)
 
-On the rule path:
+`backend/eval/heldout.json` holds 14 more cases, H01 to H14. They were written by a
+reviewer who had read the engine code and the one-line titles of the first set, and had
+not read the first set's cases. The file was committed before any fix and has not been
+edited since.
 
-- C02, C03, C09, C10: structuring, pass-through and round-tripping are detected, but the
-  rule scorer gives them 30 to 40 points, so they escalate to a human instead of drafting
-  a SAR. That is conservative, and it is still a miss against the expected outcome.
-- C14: the layering detector fires whenever counterparties span three or more countries,
-  so a normal importer is labelled layering.
+| Kind | Cases |
+|---|---|
+| Should close | H01 salaried teacher, H07 exporter paid from four countries, H10 shop with a supplier refund, H14 car dealer paid by three buyers |
+| Should go to a human | H03 PEP associate with ordinary activity, H06 listed alias, H11 expired ID and name mismatch |
+| Should draft a SAR | H02 cash structuring, H04 PEP with structured deposits, H05 exact sanctions match, H08 layering, H09 round-tripping, H12 payments to a comprehensively sanctioned country, H13 funnel account |
 
-These were not tuned away. Changing weights until the set passes would only teach the
-engine this set.
+Run it with `--case-set heldout`.
+
+**First run, rule path, before any fix: 9 of 14.** That is the one held-out number in
+this repository (`backend/eval/results/heldout-fallback-before-fixes.json`). The five
+failures and what each led to are in the README.
+
+**After the fixes** the rule path passes 16 of 16 and 14 of 14, and Claude passes 16 of 16
+and 14 of 14 (`fallback.json`, `heldout-fallback.json`, `anthropic.json`,
+`heldout-anthropic.json`). These are development-set numbers: the fixes were made with
+both sets in view. Two of my first attempts at a fix broke first-set cases (C08 and C16),
+which is the first set doing its job as a regression check.
+
+## What changed on 17 Dec
+
+- **Structuring** needs one party: cash, or the same counterparty, in one direction and
+  one currency. Currencies with no reporting threshold on file are not checked.
+- **Layering** needs at least two matched hops (an inbound sent on within 5% of its
+  amount to a different counterparty inside ten days) across four counterparties or three
+  countries. Counting countries is gone.
+- **Round-tripping** matches each return to one earlier payment to the same counterparty,
+  within 5% of its amount and inside the 30-day window. Comparing totals is gone.
+- **Funnel account** is new: eight or more senders in seven days, then a single outbound
+  of at least 80% of the total to a different country within three days.
+- **Decision policy.** A detected laundering typology sets a SAR floor. A SAR draft needs
+  a deterministic basis; a model score alone goes to a human.
+- **Scorer explanation.** The points printed for each typology are now the points added.
+  Before, the explanation said +15 for a typology that added 25.
+- **Prompts.** The model is asked only about data it was given. Requests for adverse
+  media, document authenticity scores and confidence scores are removed, and so is the
+  confidence percentage the UI showed, which was computed from the number of risk factors.
+- **SAR drafts** receive the transactions and the typology evidence.
+
+## False positives on ordinary activity
+
+The demo seeder can generate random ordinary accounts: 12 transactions among ten
+counterparties with random direction and amount. Over 2,000 of them (seed 20261217) the
+original detectors fired on every account and labelled 99.95% as layering. After the
+fixes some detector fires on 8.25% (layering 0.65%, rapid movement 3.25%, round-tripping
+5.05%), and 5.65% reach the SAR floor on the rule path. The amount tolerance was swept
+from 10% to 2%; the table is in the README. `test_detectors_on_random_ordinary_activity`
+pins the rates on 400 accounts.
+
+Random uniform amounts are harsher than real accounts in one way (any two amounts can
+be close) and kinder in another (no salaries, rents or repeated invoices). The figure is
+a regression guard, not an estimate of production precision.
+
+## Still open
+
+- Both sets are now development sets. A third, written by someone else and run once, is
+  the next step.
+- JSON is requested by instruction. One reply in 162 could not be parsed and that step
+  fell back to its rule path.
+- The typology detector table on `/evaluation` scores detectors only on cases that
+  require or forbid a typology, so its support counts are small.
